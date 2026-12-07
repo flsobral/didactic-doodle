@@ -47,6 +47,12 @@ dirty checkouts and default branches were not edited.
 - [x] 2026-12-07: M1 preserved ABI-2 and added the versioned
   Board/Magic/Doodle contracts, bounded events, frame discard, Canvas/resource
   providers, and headless lifecycle coverage. See M1 validation below.
+- [~] 2026-12-07: M2 started from MDB M1 commit
+  5c0ead84fa723e3a3285b47d36b8e5e0f907a892. The exact TotalCross integration
+  source is bdd93f07fa1d59ede729d3d4db674215a045ea21, and its depot pin is
+  0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. Resolved matrix and runner limits
+  are recorded under M2 below; implementation and mobile build/link gates are
+  still open.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -374,16 +380,50 @@ exists. Preserve the existing demo and renderer profiles.
 
 ### M2 — Add SDL2 and qualify native toolchains
 
-Add explicit BOARD_BACKEND=SDL2 and Board::Sdl2 using SDL2::SDL2 from the pinned
-depot ref. Implement owned-window event delivery, wake, input, text, resize,
-scale, and CPU presentation. Keep SDL3 profiles separate. Compare TotalCross
-and depot Linux image/libc baselines, Win32 x86 generator/CRT, NDK/API, and
-Xcode/iOS deployment settings before accepting a static package.
+Use TotalCross revision bdd93f07fa1d59ede729d3d4db674215a045ea21 as the exact
+integration source and depot revision 0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a
+as the dependency source. The SDK pins SDL2 2.32.8-r2 and Skia
+158dc9d7-r8, plus libpng 1.6.48-r3, zlib-ng 2.1.6-r3, and zlib 1.3.1-r3.
+Use SDL2 only for desktop; Android and iOS keep their native Board hosts.
+Add explicit BOARD_BACKEND=SDL2 and Board::Sdl2 using SDL2::SDL2, implement
+owned-window event delivery, wake, input, text, resize, scale, and CPU
+presentation, and keep SDL3 profiles separate.
 
-Gate: build and clean-link the required Linux, Win32 x86, macOS arm64, Android
-arm64-v8a, iOS arm64 device, and iOS arm64 simulator static consumers. Run
-desktop SDL2, and mobile smoke where runners are available. A disabled
-linux-arm32v7-cross job does not replace the active QEMU matrix lane.
+The canonical Linux SDK jobs use Ubuntu 22.04 and totalcross/linux images
+v1.0.7, while depot's native-build policy uses totalcross/linux images v2.0.4.
+Qualify glibc and ARMv7 compatibility from the actual static consumers before
+accepting those artifacts. The required Windows target is Win32 x86 on
+windows-2022 with Visual Studio 17 2022, -A Win32, /MT Release and /MTd Debug.
+The required macOS target is arm64 on xcode-27. Android uses ubuntu-24.04,
+SDK/target 36, minimum API 24, arm64-v8a, and NDK 28.2.13676358. iOS uses
+xcode-27, arm64 device and arm64 simulator as separate builds, and deployment
+target 13.0. The SDK source workflow currently builds only the device archive;
+M2 must add the separate simulator consumer in MDB.
+
+For every CMake profile, preserve outputs under
+build/mdb-<target>-<board>-<magic>-<doodle>; stage eventual M4 artifacts under
+artifacts/mdb-luna/<target>/ so device and simulator archives cannot overwrite
+one another. Build aggregation is compile evidence only; launch and runtime
+smokes are recorded independently.
+
+The local host is Apple silicon with Xcode 27.2 (Build 27B52), iOS SDKs 27.2,
+CMake 4.3.0, Ninja 1.11.1, Android SDK 36, and NDK 28.2.13676358. iOS 27.2
+simulator runtime and devices are available, but iOS 13 runtime is not
+installed. No Android device or emulator executable/AVD is available. Docker,
+Podman, and a Windows/Visual Studio runner are unavailable locally. Do not
+represent modern simulator execution as iOS 13 runtime evidence, or a build as
+a device smoke. Continue local lanes; do not dispatch remote CI or publish
+artifacts.
+
+M2 first closes the mobile build/link gate only after an API 24 Android APK
+and clean static consumer link, plus separate iOS arm64 device and simulator
+builds and clean consumer links, pass with the pinned Skia r8 dependency.
+Inspect Android minimum SDK and iOS platform/minimum-version metadata in the
+resulting binaries. Runtime evidence is a separate report; use the available
+iOS 27.2 simulator only as a modern-runtime smoke. The complete M2 gate also
+requires the SDL2 desktop smoke and all available Linux and Win32 x86 consumer
+build/link checks. A disabled linux-arm32v7-cross job does not replace the
+active QEMU matrix lane.
 
 ### M3 — Add portable Java API and JVM/JNI route
 
@@ -502,6 +542,16 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   with Zulu JDK 17.0.12, so it cannot validate Windows x86 JNI execution.
 - The SDK/depot Linux image tags, Android API defaults, and iOS Xcode/deployment
   metadata differ; M2 and M4 must resolve them with actual link/run evidence.
+- At the exact TotalCross source SHA, Gradle already declares SDK/target 36,
+  minSdk 24, NDK 28.2.13676358, and iOS 13.0 on xcode-27. MDB Gradle still
+  declares SDK/target 35 and its mobile workflows only inspect source files.
+- The selected depot source has API 23 as its global Android build default and
+  Skia r8 Android build input. The requested API 24 integration baseline needs
+  a source-config change; already published immutable archives must remain
+  untouched and must be accepted or rejected by clean API 24 consumer links.
+- The TotalCross workflow has no iOS simulator archive/consumer job. MDB must
+  build device and simulator slices separately; only iOS 27.2 runtime is
+  locally available, so iOS 13 runtime behavior remains unverified.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. Depot Skia does publish an arm64 simulator
   artifact, which still needs a clean consumer.
@@ -524,11 +574,19 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Decision: keep Java 17 as the first JVM and portable-class target.
   Rationale: it matches the SDK build and package workflows, and the Java 17
   converter fixture passed under the SDK converter.
-- Decision: keep the application Android minimum at API 24 while retaining the
-  depot-wide NDK API default at 23.
-  Rationale: the SDK Gradle modules declare minSdk 24; the lower static library
-  build target is not the app's deployment minimum and will be verified by
-  consumer tests.
+- Decision (M0, superseded by M2): keep the application Android minimum at API
+  24 while retaining the depot-wide NDK API default at 23.
+  Rationale: the initial plan treated the lower static build target as
+  independent of app deployment. The user's M2 requirement explicitly calls
+  for an API 24 depot build/consumer profile, so M2 will update the depot
+  default and Skia build input while leaving existing immutable release
+  artifacts unchanged.
+- Decision: treat Android API 24 and both iOS arm64 destinations as a mobile
+  build/link gate independent of runtime availability.
+  Rationale: the local machine has the required NDK and Xcode toolchains but no
+  Android emulator/device and no iOS 13 runtime. This permits verifiable
+  build/link conclusions while keeping API 24 device and iOS 13 runtime claims
+  distinct.
 - Decision: qualify the SDK/depot Linux image mismatch and iOS prebuilt
   deployment floor before accepting artifacts; do not change central policies
   based on names alone.
