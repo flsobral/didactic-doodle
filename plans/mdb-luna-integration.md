@@ -453,6 +453,11 @@ active QEMU matrix lane.
 
 #### M2 local evidence (2026-12-07)
 
+The reconstructed cross-build and clean-consumer procedure, per-target
+toolchains, cache boundaries, dependency checksums, artifact locations, and
+known unrecoverable details are recorded in
+[M2 Local Cross-Compilation Record](m2-cross-compilation-record.md).
+
 - The freshly configured HEADLESS/CPU/NONE profile built and passed CTest 10/10.
   `python3 tests/configuration/check_combinations.py . cmake` also passed the
   supported/rejected backend configuration matrix.
