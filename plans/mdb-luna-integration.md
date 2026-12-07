@@ -55,9 +55,10 @@ dirty checkouts and default branches were not edited.
   that adds reproducible Android API and iOS deployment-target policy while
   preserving the SDK source/base pin. SDL2 desktop, Android API 24, iOS device
   13.0, and iOS simulator 14.0 build/link gates pass locally, as does the
-  modern iOS 27.2 simulator smoke. Linux and Win32 x86 consumer gates remain
-  unverified because their builders are unavailable on this host; M2 remains
-  open pending those gates.
+  modern iOS 27.2 simulator smoke. A Win32 x86 Release package and clean
+  consumer link also pass with clang-cl/LLD and the xwin SDK. Linux consumers,
+  canonical Visual Studio validation, and mobile runtime gates remain open;
+  M2 is not complete.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -477,10 +478,29 @@ active QEMU matrix lane.
   shows the Doodle scene and native controls. Evidence:
   `artifacts/final/ios-cpu-simulator.png`. This is modern-runtime evidence only;
   it does not establish iOS 13 runtime behavior.
+- Win32 x86 static link: LLVM clang-cl 23.1.7, LLD 23.1.7, CMake 4.3.0, xwin
+  0.10.0 with Windows SDK 10.0.26100 and CRT version macros 14.44.35220. The full
+  SDL2/CPU/Skia Release package built with the static `/MT` runtime, installed,
+  and linked a clean consumer against the exported Board, Magic, and Doodle
+  packages. Its executable is PE32/I386 (`IMAGE_FILE_MACHINE_I386`) and imports
+  only Win32 system DLLs. Object directives confirm
+  `RuntimeLibrary=MT_StaticRelease`. The repeatable check is
+  `scripts/test-win32-x86-static-consumer.sh`; it builds, installs, and links
+  but deliberately does not attempt to execute PE32 on macOS. The Skia Windows
+  x86 r8 archive SHA-256 is
+  `27d9a34f721340d5bf45181fc087568022433683830cd8526ceb38b857f27d3a`; SDL2,
+  libpng, and zlib-ng archive hashes are `764aed2ee3b8dde0339b458fe716fc8d1ca2ff8293b68be0aac22072d122f0a1`,
+  `79964d1c1b595489cdc56a12fcc54b64303d777e1c86af104f26945d9cbd9811`, and
+  `23a7460da4789fd9aed22f5b945ad0fa8ee2d109408b2116de2ecb336b62be30`.
+  The consumer executable SHA-256 is
+  `4e82509a10bd7fb1b6a5e25e18aebd2606ed931875038330f1512b2d0c6d2342`.
+  Build and consumer logs are under
+  `build/mdb-win32-x86-sdl2-cpu-skia-clang-release/`. This cross-link catches target
+  architecture and package-export issues; Windows execution and the canonical
+  Visual Studio 17 2022 builder remain unverified.
 - Android has no local device or emulator. Linux x86_64, armv7l, and aarch64
-  consumers need Docker/Podman or SDK image runners; Win32 x86 needs Windows
-  and Visual Studio. These are unavailable locally, and remote CI was not
-  dispatched. Their M2 gates remain open.
+  consumers need Docker/Podman or SDK image runners, which are unavailable.
+  Remote CI was not dispatched. Linux and mobile-runtime M2 gates remain open.
 
 ### M3 — Add portable Java API and JVM/JNI route
 
@@ -651,6 +671,16 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Vulkan validation exposed that Skia's default semaphore wait takes ownership
   of the acquire semaphore. The provider now passes `false`, leaving the
   semaphore owned and destroyed by Magic as required by the interop lifetime.
+- On this macOS host, xwin plus clang-cl/LLD could produce a real Win32 x86
+  static consumer. The first clean link found two Windows-only export defects:
+  the installed Doodle package selected the x64 Skia archive and omitted
+  `opengl32`. The package config now selects by pointer size and exports that
+  Windows system library; a fresh Release consumer then linked successfully.
+- A Debug `/MTd` attempt is not supported by the locally fetched xwin payload:
+  it does not include `libcmtd.lib`, and the published Skia archive is a
+  Release build with `_ITERATOR_DEBUG_LEVEL=0`. Only Release `/MT` is claimed
+  from this cross toolchain; the canonical Visual Studio builder must validate
+  its separate Debug profile.
 
 ## Decision Log
 
@@ -702,6 +732,13 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Decision: keep Windows x64 optional and separate from required Win32 x86.
   Rationale: current SDK ships Win32 x86 TCVM; a 64-bit Java host cannot load
   an I386 JNI library.
+- Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
+  Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
+  windows-2022 as the canonical target lane.
+  Rationale: no Windows runner is available locally, but the cross toolchain
+  can consume the pinned I386 archives and verify the installed static package
+  ABI without claiming Windows runtime or MSVC validation. The failed Debug
+  attempt is recorded separately and is not accepted as a gate.
 - Decision: implement Board event delivery with a fixed-capacity 256-event
   queue guarded by a short C11 atomic lock. Coalesce only adjacent compatible
   resize, scale, pointer-move, and scroll events; never evict critical events;
@@ -834,7 +871,8 @@ operations with a recorder and immutable image/text resources. The acceptance
 and locally available native profile checks passed as listed above.
 
 M2 has passed SDL2 desktop, Android API 24 APK/link, rebuilt iOS device 13.0
-and simulator 14.0 archive/consumer gates, and a modern iOS simulator smoke.
-The published iOS r8 archives remain incompatible with the target floors.
-Android hardware/API 24 runtime, iOS 13 device runtime, Linux consumer lanes,
-and Win32 x86 remain open.
+and simulator 14.0 archive/consumer gates, a modern iOS simulator smoke, and a
+Win32 x86 Release cross-build/clean static consumer link. The published iOS r8
+archives remain incompatible with the target floors. Android hardware/API 24
+runtime, iOS 13 device runtime, Linux consumer lanes, and canonical Windows
+Visual Studio validation remain open.
