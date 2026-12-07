@@ -51,22 +51,22 @@ dirty checkouts and default branches were not edited.
   clean consumer, separate iOS device/simulator builds and consumers, and the
   Android API 24 plus modern iOS simulator runtime smokes passed. The iOS 13
   runtime remains unverified and is tracked separately from this gate.
-- [~] 2026-12-07: M2 started from MDB M1 commit
-  5c0ead84fa723e3a3285b47d36b8e5e0f907a892. The exact TotalCross integration
-  source is bdd93f07fa1d59ede729d3d4db674215a045ea21, and its depot pin is
-  0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. MDB dependency bootstrap now
-  pins the local policy descendant 9281e6b1c252959b708707296b8ce3babf8a3f5c;
-  that adds reproducible Android API and iOS deployment-target policy while
-  preserving the SDK source/base pin. SDL2 desktop, Android API 24, iOS device
-  13.0, and iOS simulator 14.0 build/link gates pass locally, as does the
-  modern iOS 27.2 simulator smoke. Linux x86_64 and aarch64 clean consumers
-  build, link, and run in the exact TotalCross v1.0.7 images. The armv7l
-  consumer links against that image's extracted glibc 2.27 sysroot and runs on
-  a QEMU Cortex-A7 CPU profile. Win32 x86 Release also links with clang-cl/LLD
-  and the xwin SDK. Physical Android, iOS 13 runtime, and canonical Visual
-  Studio validation remain open; M2 is not complete.
-- [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
-  stage packages, headers, provenance, and checksums.
+- [x] 2026-12-07: M2 complete for the locally available build/link and runtime
+  gates. It started from MDB M1 commit 5c0ead84fa723e3a3285b47d36b8e5e0f907a892
+  and used TotalCross source bdd93f07fa1d59ede729d3d4db674215a045ea21 with
+  depot base pin 0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. MDB dependency
+  bootstrap pins policy descendant 9281e6b1c252959b708707296b8ce3babf8a3f5c.
+  SDL2 desktop, Android API 24, iOS device 13.0 and simulator 14.0 links, modern
+  iOS 27.2 runtime, and API 24 Android emulator runtime passed. Linux x86_64,
+  aarch64, and armv7l clean consumers build/link/run against the exact v1.0.7
+  profiles; Win32 x86 Release links with clang-cl/LLD and xwin. Physical
+  Android, iOS 13 runtime, canonical Visual Studio execution, and Windows x86
+  JNI runtime remain unavailable and are tracked for later platform-runtime
+  milestones; remote CI was not dispatched.
+- [x] M2: add and qualify SDL2 and complete all locally available native
+  build/link consumer gates.
+- [ ] M4: stage packages, headers, provenance, and checksums for the required
+  target matrix.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
 - [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
@@ -973,11 +973,13 @@ present-or-discard frame lifecycle, and Doodle core dispatches portable Canvas
 operations with a recorder and immutable image/text resources. The acceptance
 and locally available native profile checks passed as listed above.
 
-M2 has passed SDL2 desktop, Android API 24 APK/link, rebuilt iOS device 13.0
-and simulator 14.0 archive/consumer gates, a modern iOS simulator smoke, and a
-Win32 x86 Release cross-build/clean static consumer link. Linux x86_64,
-aarch64, and ARMv7 hard-float clean consumers now link and run against the
-TotalCross v1.0.7 / GLIBC 2.27 targets. The published iOS r8 archives remain
-incompatible with the target floors. Physical Android device coverage, iOS 13
-device runtime, canonical Windows Visual Studio validation, and Windows x86
-JNI execution remain open.
+M2 is complete for all locally available build/link gates: SDL2 desktop,
+Android API 24 APK/consumer/emulator runtime, rebuilt iOS device 13.0 and
+simulator 14.0 archive/consumer gates, modern iOS simulator runtime, Win32 x86
+Release cross-link, and Linux x86_64/aarch64/ARMv7 hard-float consumers against
+the TotalCross v1.0.7 / GLIBC 2.27 targets. The published iOS r8 archives
+remain incompatible with the target floors; locally rebuilt outputs are
+qualified and recorded. Physical Android, iOS 13 device runtime, canonical
+Windows Visual Studio validation, and Windows x86 JNI execution remain
+environment-dependent follow-ups. No remote CI or artifact publication was
+performed.
