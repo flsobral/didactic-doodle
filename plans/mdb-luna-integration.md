@@ -1,0 +1,579 @@
+<!--
+SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+SPDX-License-Identifier: LGPL-2.1-only
+-->
+
+# Execute the MDB Luna integration plan
+
+This ExecPlan follows AGENTS.md and the existing plans/ convention. It records
+the M0 contract and remains the source of truth for the cross-repository pilot.
+The staged work is not a release.
+
+## Purpose / Big Picture
+
+Produce two outputs from one Magic Doodle Board revision: a desktop JVM JAR
+with the portable Java API, JVM-only bootstrap, and shared JNI libraries; and
+separate static C/C++ packages consumed by TotalCross. A portable class
+projection is derived from the same compiled classes. The simulator calls
+shared C through JNI. TCVM converts the projection to TCZ and calls statically
+linked MDB through generated native method registration and NMParams. The TCVM
+boundary does not use JNI or FFI.
+
+One SDK fixture will exercise a negotiated session, surface metrics, bounded
+event delivery, frame request/acquire/present/discard, Canvas drawing, input,
+and close. The same fixture, assets, logical coordinates, and event trace will
+be used for M5 through M7.
+
+## Working Set and Resume Protocol
+
+This file is the canonical cross-repository plan. On continuation, read its
+active milestone, then the relevant repository companion:
+
+- TotalCross/.agent/plans/mdb-luna-totalcross.md records the SDK matrix,
+  converter evidence, and M5-M7 TotalCross gates.
+- totalcross-depot-tools/.agent/plans/mdb-luna-native-artifacts.md records
+  release pins, native artifact targets, and ABI qualification work.
+- TotalCross/TotalCrossSDK/agent-logs/20261207-132523-test-full.log records the
+  focused Java 17 converter test output in the local M0 worktree.
+
+M0 was executed in isolated worktrees. Commits were not pushed. The original
+dirty checkouts and default branches were not edited.
+
+## Progress
+
+- [x] 2026-12-07: M0 source audit, profile matrix, pilot contract, fixture, and
+  entry/exit gates committed in all three repositories. See the source commits
+  in M0 Baselines and the companion plans.
+- [ ] M1: preserve ABI-2, add the minimal versioned Board/Magic/Doodle
+  contracts, complete the headless recorder and lifecycle tests.
+- [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
+  stage packages, headers, provenance, and checksums.
+- [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
+  deliver the simulator slice, and verify native device behavior.
+- [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
+  styled control and animation path before writing promotion criteria.
+
+## Current Architecture and Scope
+
+The runtime stays exactly Board -> Magic -> Doodle. Board owns hosting,
+surfaces, lifecycle, events, and scheduling. Magic owns frame acquisition,
+device state, presentation, and discard. Doodle owns the public Canvas API and
+renderer providers. The application or private composition code coordinates
+these public C APIs.
+
+All three public C ABIs are version 2 at the M0 source revision. Preserve
+existing ABI-2 layouts and entry points. New or changed representations use
+additive, versioned APIs. Do not create an MDB/common/runtime C ABI or a fourth
+runtime layer. The Java pilot bridge is private integration code; its Java
+Native class is the only declaration source for JNI and TCVM native methods.
+No Java, JNI, SDL, Skia, graphics API, or platform type enters an installed C
+header.
+
+The desktop TotalCross profile is SDL2 2.32.8-r2 + Magic CPU + Doodle Skia.
+SDL3 remains available only in separate MDB profiles. Android and iOS retain
+native Board hosting and lifecycle integration. The existing standalone
+MDB Web/WebGL2 profile remains outside the TotalCross gate. An SDL2/Emscripten
+variant stays optional and must meet the same public contract before support is
+claimed.
+
+## M0 Baselines and Source Revisions
+
+| Repository | Approved and observed base | Isolated worktree and M0 commit |
+|---|---|---|
+| didactic-doodle | main and origin/main: c82ae744016f447fccb78087eed89f11b3eec0ff | ../didactic-doodle-mdb-luna-m0; this plan is committed on codex/mdb-luna-m0 |
+| TotalCross | upstream master: bdd93f07fa1d59ede729d3d4db674215a045ea21; this is also the depot ref selected by that SDK revision | ../totalcross-mdb-luna-m0; 204ee9b23bfbd4b042aaf1cf700dea309dd6afe7, docs(sdk): record MDB pilot baseline and gates |
+| totalcross-depot-tools | upstream main and TotalCross pinned ref: 0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a | ../totalcross-depot-tools-mdb-luna-m0; b0ffb884c8bb37a180f27500c8de482aaa5da540, docs(deps): map MDB pilot artifact profiles |
+
+The existing TotalCross checkout was dirty on codex/trusted-clock-corrections
+at fe5e9769ae32b3148e443e5bb1fff783aae2c3ae. Its cached github/master
+ref pointed to a2d4106ac5f8642b8353b14edef271de85f7a721, while a direct remote
+query and fetch verified bdd93f07fa1d59ede729d3d4db674215a045ea21 as current
+master. The existing depot checkout was dirty on main at
+36f66e619298da9472c3c04aff759e61abb67d84; the SDK pin and remote main are
+0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. Work used the exact approved
+reference commits in new branches and did not bring changes from either dirty
+checkout into the M0 plans.
+
+The SDK pins SDL2 release sdl2-2.32.8-r2 and Skia release
+skia-158dc9d7-r8 through its depot ref and deps.yml. SDL2 r2 resolves to
+release commit e9ce760e3a4ba23f3af926a0c0260f4b175009a8. Skia r8 resolves to
+babd51140af6927f2222bf68ee5e747112be756f. Both release commits are ancestors
+of the pinned depot revision. SDL2 source is 2.32.8, tag release-2.32.8,
+revision 98d1f3a45aae568ccd6ed5fec179330f47d4d356. Skia source revision is
+158dc9d7d4cafb177b99b68c5dc502f8f4282092; its depot_tools revision is
+e868546ad82d7d25eb0a925825d033c355e28152.
+
+## M0 Verified Target Matrix
+
+The current TotalCross build.yml and package.yml are the canonical SDK build
+and packaging workflows at bdd93f07f. They build Linux x86_64, Linux armv7l,
+Linux aarch64, Windows Win32 x86, macOS arm64, Android arm64-v8a, and iOS
+arm64 device. The SDK declares Android minSdk 24 with NDK 28.2.13676358,
+compileSdk 36, and targetSdk 36. Its iOS app deployment target is 13.0. The
+Windows TCVM lane uses Visual Studio 17 2022, -A Win32, /MT Release and /MTd
+Debug. See the TotalCross companion for exact workflow paths and target
+commands.
+
+The Linux arm32v7-cross workflow job is disabled, but the full release matrix
+has an active linux-arm32v7 container build under QEMU and package.yml consumes
+its linux-arm32v7 artifact. The lane is active through that path.
+
+The following profile rows freeze each profile's entry and exit behavior.
+Passing a build entry criterion does not count as runtime or package
+validation.
+
+| Profile | Entry criterion | Exit criterion |
+|---|---|---|
+| Headless / CPU / NONE | Use the exact M1 CMake configuration below on a supported Linux x86_64 host | Configure, build, and CTest pass; ABI, header, boundary, event, scheduler, resize, and frame lifecycle checks pass |
+| Linux x86_64 JVM | JDK 17 x86_64; pinned SDL2, CPU Magic, Skia Doodle; shared JNI binary matches process architecture | Desktop JAR opens the owned SDL2 window, runs the fixture, loads libraries by absolute path, and matches the event/drawing acceptance |
+| Windows Win32 x86 JVM | JDK 17 x86 and I386 JNI DLL on Windows; Visual Studio 17 2022 Win32 static runtime | A 32-bit JVM reports data model 32, loads only x86 native libraries, and completes the fixture. An x64 JVM cannot pass this row |
+| Windows Win32 x86 TCVM | Canonical VS 17 2022 Win32 build with /MT and the SDK's TCVM wrapper | A clean static consumer links into Win32 TCVM and the fixture runs through NMParams |
+| macOS arm64 JVM | JDK 17 arm64; pinned SDL2, CPU Magic, Skia Doodle; arm64 JNI dylib | JAR loads native resources and completes the fixture in a clean JVM process |
+| macOS arm64 TCVM | Xcode 27 SDK workflow, arm64 static MDB package | Clean static consumer links and the TCVM fixture reports expected events and output |
+| Linux armv7l static TCVM | Active linux/arm/v7 SDK container/QEMU lane and matching static package | Static package links with matching ARMv7 calling convention and libc; report execution separately if no armv7l runner exists |
+| Linux aarch64 static TCVM | Active ubuntu-22.04-arm SDK lane and matching static package | Static package links with the target ABI; report runtime separately if no aarch64 SDK fixture runner exists |
+| Android arm64-v8a TCVM | NDK 28.2.13676358, arm64-v8a, consumer minSdk 24, native Board host | Static app builds and links at M4; M7 runs the fixture on physical Android through pause/detach/resume |
+| iOS arm64 device | iOS device sysroot, arm64, consumer deployment target 13.0, native Board view | Static app builds and links at M4; M7 records physical device lifecycle and input evidence |
+| iOS arm64 simulator | iphonesimulator sysroot, arm64 Apple silicon, static Skia simulator slice | Build and link a separate simulator consumer; run the fixture in simulator when an available runner supports the chosen host API |
+| Additional Windows x64 JVM host | Optional Java 17 x64 process profile; separate x64 native artifacts if built | Report as its own profile. It never satisfies Windows Win32 x86 |
+| Existing Web/WebGL2 | Keep the current standalone MDB Web profile and browser frame callback | Continue using its existing smoke. Web is outside the TotalCross gate |
+| Existing SDL3 profiles | Keep each explicit SDL3 MDB profile separately selected | Continue its own smoke; SDL3 never fills a missing SDL2 lane |
+
+Current package.yml additionally exercises the assembled SDK on Windows x64,
+macOS arm64, and Linux x86_64 with JDK 17. Its Windows x64 package test runs
+the deployer for Win32; it does not load an x64 TCVM or JNI binary. Current
+depot manifests also contain SDL2 Windows x64/arm64 and Skia Windows x64/arm64
+and wasm32 artifacts. These are verified additional native artifact lanes,
+not required TotalCross device targets. The selected SDK does not ship
+Windows x64/ARM64 TCVM or macOS Intel. WinCE is excluded.
+
+M0 recorded three compatibility differences for later gates:
+
+- TotalCross Linux VM jobs use totalcross/linux images v1.0.7. The pinned
+  depot native-build policy resolves v2.0.4 images. M2 must align the images
+  or prove glibc and ARMv7 link compatibility for SDL2, Skia, and MDB.
+- TotalCross app and VM minimum Android API is 24. Depot's global NDK default
+  and pinned Skia Android build use API 23. Keep minSdk 24 at the app/profile
+  boundary; verify the lower-built static dependency link and runtime on API 24.
+- TotalCross iOS uses xcode-27 and deployment target 13.0. The pinned Skia
+  release build manifests show Xcode 16.4 with iOS 18.5 device and simulator
+  SDK roots, but do not state a minimum deployment target. M4 must inspect the
+  linked result and qualify both arm64 slices.
+
+## M0 Frozen Pilot Contract
+
+### Public shape and status
+
+The Java package is com.totalcross.mdb. The portable façade contains
+MdbSession, MdbFrame, MdbImage, MdbEvent, and SurfaceMetrics. Internal.Native
+is package-private and owns the stable native method declarations. The JVM-only
+bootstrap lives under com.totalcross.mdb.jvm and is excluded from the portable
+projection.
+
+The private bridge ABI is version 1. The Board, Magic, and Doodle public C
+ABIs remain version 2. Native.open negotiates the bridge version and required
+capabilities, then reports the three C ABI versions. It returns no token when a
+version or required capability is unsupported.
+
+The bridge's stable status values are: 0 OK; -1 invalid argument or range;
+-2 ABI mismatch; -3 unsupported backend/capability; -4 wrong thread;
+-5 stale/closed handle; -6 stale surface generation; -7 device lost;
+-8 out of memory; -9 backend/renderer failure; -10 capacity or queue limit.
+Java façade methods translate nonzero statuses into MdbException while
+preserving the numeric status for tests. These values are private to the Java
+bridge, not a shared C ABI.
+
+Capability bits are OFFSCREEN 0x01, OWNED_WINDOW 0x02, CPU 0x04, SKIA 0x08,
+PNG_IMAGE 0x10, TEXT 0x20, POINTER_INPUT 0x40, and FRAME_DISCARD 0x80.
+Each build returns only the bits it actually implements.
+
+All Java long handle values are positive generation-checked tokens allocated by
+a native-owned table; they are never cast pointers. Tokens for sessions, frames,
+and images are scoped and validated against the owning session. The table frees
+resources only after outstanding frames and callbacks release their references.
+
+### Units, pixels, and threads
+
+- Logical coordinates are finite float32 values in logical pixels, origin at
+  top-left with positive y downward. Pointer event coordinates use the same
+  unit. A radius is a logical-pixel value.
+- Surface metrics return logical width/height as float32, drawable width/height
+  as integer physical pixels, scale as float32 pixels per logical pixel, and a
+  uint64 generation. A drawable replacement, resize, or scale change advances
+  the generation. An acquired frame records its generation.
+- The pilot uses CPU output as 8-bit RGBA sRGB, premultiplied alpha, with stride
+  in bytes at least drawable_width * 4. Java paint colors are straight-alpha
+  sRGB 0xAARRGGBB byte values. DoodleColor values are normalized channels.
+- The fixture's PNG is decoded to immutable image pixels. Image creation copies
+  or decodes input before returning. Doodle retains any renderer resources
+  needed by an outstanding frame until the frame ends.
+- open and native surface changes run on the platform UI/host thread. On mobile
+  this is the UI thread. Event drain and event callbacks run on Board's
+  authorized consumer thread. Frame acquisition, drawing, present, and discard
+  run on the graphics-owner thread. M1 starts with coincident Board/CPU
+  graphics affinity; any later split uses a bounded full-scene handoff.
+- requestFrame is thread-safe, nonblocking, and coalesced. It wakes Board and
+  survives an empty-queue-to-sleep race.
+- close is idempotent. When called inside an event/frame callback it prevents
+  new work immediately and defers destruction until that callback unwinds.
+  When called outside callbacks it waits for quiescence before freeing callback
+  state. Close discards outstanding frames and releases session-owned images.
+
+### Stable Java native descriptors
+
+Every raw Native method returns an int status. Java façade objects hide all
+native tokens.
+
+| Native method and descriptor | Inputs and outputs | Ownership, thread, and error rule |
+|---|---|---|
+| open(int, long, long[]) — (IJ[J)I | requested bridge ABI, required capability mask; out[0..5] = session token, negotiated bridge ABI, granted caps, Board ABI, Magic ABI, Doodle ABI | Host/UI thread. out length >= 6. On error no session is created and out is unchanged |
+| surfaceMetrics(long, float[], int[], float[], long[]) — (J[F[I[F[J)I | output arrays hold logical width/height, drawable width/height, scale, and generation | Snapshot query; arrays need lengths 2, 2, 1, 1. No pointers escape |
+| drainEvents(long, int, int[], float[], long[], int[]) — (JI[I[F[J[I)I | max 1..64; records have 4 ints/event [type,pointerId,button,keyCode]; values have 5 floats/event [x,y,width,height,scale]; timestamps are monotonic ns; outCount[0] is the count | Board consumer thread. Validate all arrays and multiplication before dequeue. Write only prefixes; errors leave queue and arrays unchanged |
+| requestFrame(long) — (J)I | session token | Any thread; nonblocking and coalesced. Invalid/closed token returns stale handle |
+| acquireFrame(long, long[]) — (J[J)I | out[0..2] = frame token, surface generation, sequence | Graphics-owner thread. out length >= 3; frame owns one acquired target until one terminal action |
+| present(long, long) — (JJ)I | session and frame tokens | Graphics-owner thread. Success consumes the frame. Stale generation consumes by discard and returns stale surface |
+| discard(long, long) — (JJ)I | session and frame tokens | Graphics-owner thread. Releases CPU maps, drawables, and backend sync without presentation; consumes the frame |
+| clear(long, long, int) — (JJI)I | session, frame, ARGB | Graphics-owner thread and active frame only. Immediate validation; renderer failure is returned at frame completion |
+| clipRect(long, long, float, float, float, float) — (JJFFFF)I | logical x, y, width, height | Graphics-owner thread; finite positive bounds; active frame |
+| roundRect(long, long, float, float, float, float, float, int) — (JJFFFFFI)I | logical rect, logical radius, ARGB | Graphics-owner thread; active frame; invalid geometry returns invalid argument |
+| createImage(long, byte[], int, int, long[]) — (J[BII[J)I | session, PNG bytes and checked offset/length; out[0] = image token | Session control thread, before drawing. Copy bytes synchronously; reject null, short, overflow, unsupported PNG, or allocation failure |
+| drawImage(long, long, long, float, float, float, float) — (JJJFFFF)I | session, frame, image token, destination rect in logical pixels | Graphics-owner thread and active frame. Image is immutable; renderer retains it through the frame |
+| releaseImage(long, long) — (JJ)I | session and image token | Idempotent Java Image.close releases the table owner reference; frame references defer destruction |
+| drawLabel(long, long, String, float, float, float, int) — (JJLjava/lang/String;FFFI)I | session, frame, Java text, baseline x/y, logical size, ARGB | Graphics-owner thread and active frame. Uses the session's bundled Roboto Regular font |
+| close(long) — (J)I | session token | Host/UI thread. Idempotent façade close; callback close defers final destruction until callback unwind |
+
+The bridge uses JNI names generated from this same Native class for the desktop
+JVM. TCVM's generator consumes the compiled portable class projection and
+creates native wrappers that read NMParams, validate values, and call the same
+private C operation helpers directly. Java long values are passed as signed
+64-bit integers; no FFI buffer or JNI object is used by TCVM.
+
+Array marshalling copies only the validated slice into native-owned memory.
+JNI array/string pointers are released before queueing, waiting, invoking Java,
+or calling a Board callback. Output arrays are fully capacity-checked before
+native state changes. UTF-16 String length is measured in 16-bit code units;
+valid surrogate pairs are converted to UTF-8 for Doodle, unpaired surrogates
+and U+0000 are rejected, and no Java character pointer is retained. A byte[]
+image slice is bounds-checked with overflow-safe arithmetic and copied before
+decode. TCVM performs the equivalent copy from NMParams using the same
+descriptor and helper validation.
+
+One acquired frame has exactly one terminal action: present or discard.
+Repeated terminal calls return stale handle. A presentation that detects a
+stale surface generation releases the frame as discard and reports stale
+surface. Session close also discards any outstanding frame. No Doodle renderer
+presents directly.
+
+## M0 Lookup: Call, Owner, Source, and Test
+
+This table maps every pilot call to its owning public API, implementation
+location, and narrow test. Paths marked new are planned additions; all current
+ABI-2 entry points remain available.
+
+| Pilot call | Owning API and implementation path | Narrow test |
+|---|---|---|
+| Open and ABI/capability handshake | Private composition in bindings/native/mdb_session.c; Board board_backend_create in board/src/board_core.c; Magic magic_context_create in magic/src/magic_context.c; ABI macros in each layer's version header | New tests/integration/session_open_test.c and existing tests/integration/consumer |
+| Owned window or offscreen surface | Board backend config and board_backend_surface; new board/backends/sdl2/board_sdl2_backend.c for desktop; existing board/backends/headless/board_headless_backend.c for offscreen | Existing board/tests/board_headless_test.c; new SDL2 backend smoke |
+| Surface metrics and generation | New versioned BoardSurfaceMetrics query in board/include/board/board_surface.h and board/src/board_core.c | New board/tests/board_surface_metrics_test.c: ABI mismatch, resize, generation |
+| Bounded event drain | New board_backend_drain_events in board/include/board/board_backend.h and a bounded queue helper in board/src/board_event_queue.c | New board/tests/board_event_queue_test.c: limit, order, capacity, coalescing |
+| Frame request | board_scheduler_request_frame in board/include/board/board_scheduler.h and board/src/board_core.c | New board/tests/board_scheduler_test.c: coalescing and empty-to-sleep wake |
+| Acquire frame | magic_context_begin_frame in magic/include/magic/magic_context.h and magic/src/magic_context.c | Existing magic/tests/magic_cpu_test.c, extended for generation and ownership |
+| Present or discard | magic_context_end_frame for present; new magic_context_discard_frame in magic/include/magic/magic_context.h and magic/src/magic_context.c | magic/tests/magic_cpu_test.c: exactly one terminal action and no present on discard |
+| Clear, clip, and round rect | doodle_canvas_clear, doodle_canvas_clip_rect, doodle_canvas_draw_round_rect in doodle/include/doodle/doodle_canvas.h and doodle/src/doodle_renderer.c | Existing doodle/tests/doodle_provider_test.c and tests/integration/headless_skia.cpp |
+| One image and lifetime | New DoodleImage creation/release and doodle_canvas_draw_image in doodle/include/doodle/doodle_image.h, doodle/include/doodle/doodle_canvas.h, doodle/src/doodle_image.c, and renderer provider ops | New doodle/tests/doodle_image_test.c: copy, retain, release, draw |
+| One label | doodle_canvas_draw_text in doodle/include/doodle/doodle_canvas.h; immutable layout/measure additions in doodle/include/doodle/doodle_text.h and Doodle Skia provider | New doodle/tests/doodle_text_test.c for metrics and UTF-8; Java marshalling test for UTF-16 |
+| Pointer down/up | BoardEvent values and bounded drain; no Java pointer or platform types | New board/tests/board_event_queue_test.c and TotalCrossSDK/src/test/java/com/totalcross/mdb/NativeMarshallingTest.java |
+| Idempotent close | Private composition cleanup in bindings/native/mdb_session.c; destroy in Board, Magic, and Doodle owners | New tests/integration/session_lifecycle_test.c: repeated close, close in callback, late work |
+
+The Java sources are planned under bindings/java/api and bindings/java/jvm.
+The generated JNI header and private adapter live under bindings/java/jni.
+The TotalCross fixture source and the two hashed assets are staged under
+TotalCrossSDK/src/smokeTest/java/com/totalcross/mdb and
+TotalCrossSDK/src/smokeTest/resources/mdb-luna. M5 adds the SDK projection
+input and converter/bridge checks. Its native static adapter lives under
+TotalCrossVM/src/nm/mdb and is registered through the existing bridge generator.
+These locations do not create another public runtime layer.
+
+## M0 Shared Fixture
+
+The TotalCross fixture uses the exact asset bytes recorded by M0:
+
+- TotalCrossSDK/src/main/resources/Roboto Regular.ttf, SHA-256
+  79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95.
+- TotalCrossSDK/src/smokeTest/resources/image-compact/alpha-gradient.png,
+  8 x 6 RGBA, SHA-256
+  22aba9434bd6a2c101c69efa34da456599db9764b95e88777855d44b7dbd7afd.
+
+Bundle the same font/image bytes for the M5-M7 fixture and include a manifest of
+their hashes. Preserve the existing font license notice. Use one 320 x 240
+logical view, origin top-left, scale 1 for the final frame.
+
+The scene clears 0xFFF4F1EA, clips to [16,16,288,208], draws a filled round
+rect [24,24,272,192] with radius 16 and color 0xFF233B68, draws the 8 x 6
+image at [40,64,64,48] using nearest sampling, and draws the single label
+Luna · café Ω · 1 at baseline (120,80), size 18, white, using the bundled font.
+The final count of one records the scripted pointer up. Use the same drawing
+order on every renderer and no platform fonts.
+
+Before the final frame, resize the same logical view to drawable 640 x 480 at
+scale 2, query generation 2, restore drawable 320 x 240 at scale 1, query
+generation 3, then inject one pointer down/up pair. The expected drained event
+trace is:
+
+    RESIZE(320x240, scale=2, generation=2)
+    RESIZE(320x240, scale=1, generation=3)
+    POINTER_DOWN(id=7, LEFT, x=48, y=160, t=1033333334 ns)
+    POINTER_UP(id=7, LEFT, x=48, y=160, t=1050000001 ns)
+
+Resize events are drained before each generation assertion. Drain the input pair
+with maxEvents=1 twice to prove bounded delivery and preserved order. The four
+timestamps are monotonic: 1000000000, 1016666667, 1033333334, and 1050000001
+ns. The fixture calls requestFrame after input and records the resulting
+coalesced frame sequence. Every acquired frame is explicitly presented or
+discarded.
+
+The CPU output is sRGB premultiplied RGBA8888. M1 creates a deterministic
+same-profile golden and stores its hash under artifacts/mdb-luna. Compare exact
+bytes only when Skia source/build flags, font, size, scale, and CPU profile are
+equivalent. For different supported raster builds, geometry bounds may differ
+by at most 1 logical pixel; opaque interior color channels by at most 2/255;
+antialiased edge and alpha coverage by at most 12/255. Compare text bounds
+within 1 logical pixel and keep the same bundled font. Record the measured
+goldens and tolerances in the fixture manifest; do not infer a common hash
+across different Skia builds.
+
+## Plan of Work and Gates
+
+### M0 — Contract, matrix, fixture and acceptance criteria
+
+Completed in planning-only commits in MDB, TotalCross, and depot. Sources and
+revisions are listed above. The TotalCross Java17ClassFileTest passed with
+Zulu 17.0.12. Local plans record target resolution, build/package sources, and
+all identified toolchain differences.
+
+### M1 — Evolve Board, Magic and Doodle
+
+Preserve ABI-2, add versioned metrics and bounded event drain, monotonic event
+timestamps, critical ordering, safe coalescing, and a wake handshake. Add exactly
+one present/discard terminal action for every acquired frame. Keep callbacks
+outside locks and deliver them on Board's authorized consumer thread. Move
+portable Canvas dispatch into Doodle core, add Skia and recorder provider
+coverage, immutable text layout/measurement, image creation, and resource
+lifetime.
+
+Acceptance commands:
+
+    cmake -S . -B build/mdb-headless -DBOARD_BACKEND=HEADLESS -DMAGIC_BACKEND=CPU -DDOODLE_RENDERER=NONE -DMDB_BUILD_TESTS=ON -DMDB_BUILD_EXAMPLES=OFF
+    cmake --build build/mdb-headless
+    ctest --test-dir build/mdb-headless --output-on-failure
+
+Also pass C/C++ public headers, boundary checks, provider/consumer tests, close,
+resize, discard, late-work and managed exception-path tests when that boundary
+exists. Preserve the existing demo and renderer profiles.
+
+### M2 — Add SDL2 and qualify native toolchains
+
+Add explicit BOARD_BACKEND=SDL2 and Board::Sdl2 using SDL2::SDL2 from the pinned
+depot ref. Implement owned-window event delivery, wake, input, text, resize,
+scale, and CPU presentation. Keep SDL3 profiles separate. Compare TotalCross
+and depot Linux image/libc baselines, Win32 x86 generator/CRT, NDK/API, and
+Xcode/iOS deployment settings before accepting a static package.
+
+Gate: build and clean-link the required Linux, Win32 x86, macOS arm64, Android
+arm64-v8a, iOS arm64 device, and iOS arm64 simulator static consumers. Run
+desktop SDL2, and mobile smoke where runners are available. A disabled
+linux-arm32v7-cross job does not replace the active QEMU matrix lane.
+
+### M3 — Add portable Java API and JVM/JNI route
+
+Compile the portable API once at Java 17. Use javac -h on the internal Native
+class and adapters to the same private C helpers. Package one desktop JAR with
+platform/architecture native resources under META-INF/mdb/natives. Extract to
+an immutable hash/variant directory, validate the manifest, and load by
+absolute path. Keep the JVM bootstrap separate and excluded from the portable
+class projection. Select native resources by OS and process architecture, not
+by Java pointer width assumptions. Validate Java 17 converter compatibility
+independently and reject unsupported APIs and JVM-only class references.
+
+Gate: run the fixture and ABI/error tests in clean JVM processes on available
+Linux x86_64, Windows x86, and macOS arm64 hosts. Windows x86 is only validated
+when a 32-bit Java 17 runtime loads the I386 JNI binary. Verify class digests
+for the portable projection and absence of JVM bootstrap classes/resources.
+
+### M4 — Package and verify the artifact handoff
+
+Install versioned static archives, public headers, CMake configs/targets, and
+transitive dependency identities separately from the desktop JAR. Stage every
+required target and the iOS arm64 simulator slice. Record OS/arch, ABI/API,
+compiler/CRT, backend/profile, dependency pins, checksums, and provenance. Test
+clean consumers, link maps for duplicate Skia/SDL major versions, and
+wrong-architecture diagnostics.
+
+Gate: every mandatory static package and the local JAR/projection has a
+checksum and clean-consumer result. Record exact artifact paths and pins. A
+missing mandatory artifact keeps downstream gates closed.
+
+### M5 — Prove the JVM/TCVM bridge with a headless SDK app
+
+Add an explicit MDB portable-class allowlist/projection input to Gradle, J2TC
+validation, and NativeBridgeGenerator. Register generated NMParams wrappers in
+TCVM after declaration/definition and 32-character encoded-symbol collision
+checks. Link MDB only into opt-in VM builds. Keep one descriptor source and one
+C helper per semantic operation. Feed the portable classes once into the pilot
+TCZ conversion input; do not expand to shared SDK TCZ packaging in this pilot.
+
+Gate: run the fixture on JVM and headless TCVM for handshake, 64-bit token,
+array slice, UTF-16 text, error, input order, and close. Compare class digests
+before conversion and status/event traces after it. Confirm the stock TCVM
+without MDB still builds. Run 32-bit TCVM execution on Win32 or armv7l if a
+runner is available.
+
+### M6 — Deliver the opt-in Java simulator slice
+
+Route a real SDK application through MDB in the current simulator. Begin with
+an owned SDL2 CPU/Skia window. Preserve launcher and event-thread contracts.
+Use offscreen MDB with PreviewFrameSink for IDE preview and define the pixel
+format, row stride, and immutable snapshot lifetime. On macOS arm64 verify
+initial process thread, AWT EDT, managed event thread, graphics ownership, and
+reopen/classloader behavior. Keep the 7.x default unchanged and retain the
+legacy simulator as recovery.
+
+Gate: the app opens, draws, receives input, resizes, closes and reopens.
+Preview and multi-session/classloader smoke pass separately. Windows Win32
+requires a compatible 32-bit JVM run; Windows x64 cannot stand in for it.
+
+### M7 — Prove static device slice and advance 7.x integration
+
+Run the same fixture and Java implementation as TCZ on desktop TCVM with SDL2
+and on physical Android using the native host. Verify redraw, pause/detach/
+resume, stale-frame rejection, input, scale, and shutdown. Build/link MDB on
+the full static matrix and verify physical iOS plus an embedded Linux reference
+before promoting a profile. Compare current 7.x path and pilot for event order,
+CPU frame p50/p95/p99, memory, Java allocations, and readbacks using the same
+scene and assets.
+
+Gate: one fixture and API behave consistently in JVM and TCVM, every required
+static target has build/link evidence, hardware evidence is explicit, and a
+rollback procedure is recorded.
+
+### M8 — Add asynchronous modal callbacks
+
+Implement a scoped result dispatcher for issue #574 and callback variant for
+issue #423. Keep legacy popup() behavior. New modal flow blocks parent focus
+without a nested pump, returns a dismiss/cancel handle, restores focus, and
+delivers one result on a later UI turn.
+
+Gate: button, back, programmatic cancel, suspend, termination, repeated cancel,
+and modal-during-composition cases pass on the current simulator and a native
+TCVM profile. Keep biometric and permission APIs outside this change.
+
+### M9 — Add structured text editing
+
+Add UTF-16 edit/snapshot handling for Edit and MultiEdit while preserving
+physical keyboard paths. Bind Android InputConnection and iOS editor integration
+to a session/revision with local surrounding text, selection, and caret
+snapshot. Test replacement, deletion, committed/composing text, stale
+acknowledgements, focus, rotation, autocorrect, accented and supplementary
+characters, ZWJ input, and selection on real keyboards.
+
+Gate: emulator protocol tests and physical Android/iOS keyboard validation pass;
+report unavailable hardware explicitly.
+
+### M10 — Prove styles, animation, and promotion criteria
+
+Move one real styled control through shared drawing and animation while keeping
+current Graphics behavior outside the fixture. Extend the scene with transition,
+clip, image, and text coverage. Measure redraw, scale, idle, interruption,
+allocations, and regression budgets on physical hardware. Keep GPU optional and
+qualify by host. Keep the current backend default throughout the pilot.
+
+Gate: the control and fixture pass on JVM and TCVM. Record profile support,
+recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
+
+## Surprises & Discoveries
+
+- The SDK pin already selects the exact SDL2 2.32.8-r2 and Skia
+  158dc9d7-r8 releases named by the pilot. Depot target resolution maps Win32
+  to Visual Studio 17 2022 and MultiThreaded.
+- The active Linux armv7l SDK matrix uses QEMU/container builds even though its
+  separate cross-build job is disabled.
+- Azul Zulu lists a Windows x86 32-bit JDK 17. The local host is macOS arm64
+  with Zulu JDK 17.0.12, so it cannot validate Windows x86 JNI execution.
+- The SDK/depot Linux image tags, Android API defaults, and iOS Xcode/deployment
+  metadata differ; M2 and M4 must resolve them with actual link/run evidence.
+- The SDK package workflow configures Pods for arm64 simulator architecture but
+  only packages an iOS device build. Depot Skia does publish an arm64 simulator
+  artifact, which still needs a clean consumer.
+
+## Decision Log
+
+- Decision: keep Java 17 as the first JVM and portable-class target.
+  Rationale: it matches the SDK build and package workflows, and the Java 17
+  converter fixture passed under the SDK converter.
+- Decision: keep the application Android minimum at API 24 while retaining the
+  depot-wide NDK API default at 23.
+  Rationale: the SDK Gradle modules declare minSdk 24; the lower static library
+  build target is not the app's deployment minimum and will be verified by
+  consumer tests.
+- Decision: qualify the SDK/depot Linux image mismatch and iOS prebuilt
+  deployment floor before accepting artifacts; do not change central policies
+  based on names alone.
+  Rationale: images and manifests identify different toolchains, but M0 has not
+  built or linked the resulting artifacts.
+- Decision: keep Windows x64 optional and separate from required Win32 x86.
+  Rationale: current SDK ships Win32 x86 TCVM; a 64-bit Java host cannot load
+  an I386 JNI library.
+
+## Validation and Acceptance
+
+M0 used source inspection at the three stated revisions, remote ref checks,
+depot target resolution, asset hashes, current Azul Zulu availability, and the
+focused converter test below. No release, package build, runtime demo, JNI
+launch, or platform cross-build was run because M0 is planning-only.
+
+From TotalCrossSDK on the clean bdd93f07f worktree:
+
+    ./gradlew-agent test --tests tc.tools.converter.modernjava.Java17ClassFileTest
+
+Result: passed in 17 seconds with Zulu JDK 17.0.12. The wrapper log is
+TotalCrossSDK/agent-logs/20261207-132523-test-full.log in the local M0
+worktree. The Java 17 fixture compiles and reaches J2TC construction; it does
+not prove full MDB API conversion or TCZ runtime behavior.
+
+M1 entry command:
+
+    cmake -S . -B build/mdb-headless -DBOARD_BACKEND=HEADLESS -DMAGIC_BACKEND=CPU -DDOODLE_RENDERER=NONE -DMDB_BUILD_TESTS=ON -DMDB_BUILD_EXAMPLES=OFF
+    cmake --build build/mdb-headless
+    ctest --test-dir build/mdb-headless --output-on-failure
+
+## Risks and Open Questions
+
+- Resolve Linux v1.0.7 versus v2.0.4 container ABI compatibility, especially
+  glibc symbol requirements and ARMv7 calling convention, before M2 claims.
+- Verify Skia static library compatibility with the API 24 Android app minimum.
+- Verify Skia device/simulator link compatibility with xcode-27 and the iOS
+  deployment target 13.0; the release build manifest reports Xcode 16.4 and
+  SDK 18.5 roots, but no minimum deployment version.
+- Carry the selected Roboto font's license notice into the pilot fixture.
+- Build and run the required Windows x86 JNI profile only with an actual
+  32-bit Java 17 process and I386 library.
+
+## Idempotence and Recovery
+
+Keep all follow-up work in isolated feature worktrees based on reviewed
+integration commits. Use focused additive APIs, inspect staged paths, and run
+git diff --cached --check before every commit. Never amend, rebase, force-push,
+push, merge, publish artifacts, or create issues/PRs without explicit
+authorization. Preserve the pre-existing dirty checkouts and local artifacts.
+
+The M0 source plan and matrix can be re-read and inspected without side effects.
+The converter test is safe to rerun; the SDK wrapper writes its logs under
+TotalCrossSDK/agent-logs. Native build/package outputs are not part of M0.
+
+## Outcomes & Retrospective
+
+M0 committed a revision-pinned plan and profile matrix in all three planning
+repositories. The Java 17 converter test and depot target-resolution checks
+passed. M0 did not change runtime code, build profiles, package metadata, or
+published artifacts. M1 is the next runnable milestone; SDL2 and packaging
+gates remain dependent on M1.
