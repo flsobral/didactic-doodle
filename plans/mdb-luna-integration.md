@@ -47,6 +47,10 @@ dirty checkouts and default branches were not edited.
 - [x] 2026-12-07: M1 preserved ABI-2 and added the versioned
   Board/Magic/Doodle contracts, bounded events, frame discard, Canvas/resource
   providers, and headless lifecycle coverage. See M1 validation below.
+- [x] 2026-12-07: M2 mobile build/link gate closed after Android API 24 APK and
+  clean consumer, separate iOS device/simulator builds and consumers, and the
+  Android API 24 plus modern iOS simulator runtime smokes passed. The iOS 13
+  runtime remains unverified and is tracked separately from this gate.
 - [~] 2026-12-07: M2 started from MDB M1 commit
   5c0ead84fa723e3a3285b47d36b8e5e0f907a892. The exact TotalCross integration
   source is bdd93f07fa1d59ede729d3d4db674215a045ea21, and its depot pin is
@@ -57,7 +61,7 @@ dirty checkouts and default branches were not edited.
   13.0, and iOS simulator 14.0 build/link gates pass locally, as does the
   modern iOS 27.2 simulator smoke. A Win32 x86 Release package and clean
   consumer link also pass with clang-cl/LLD and the xwin SDK. Linux consumers,
-  canonical Visual Studio validation, and mobile runtime gates remain open;
+  canonical Visual Studio validation, and iOS 13 runtime coverage remain open;
   M2 is not complete.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
@@ -426,11 +430,12 @@ smokes are recorded independently.
 The local host is Apple silicon with Xcode 27.2 (Build 27B52), iOS SDKs 27.2,
 CMake 4.3.0, Ninja 1.11.1, Android SDK 36, and NDK 28.2.13676358. iOS 27.2
 simulator runtime and devices are available, but iOS 13 runtime is not
-installed. No Android device or emulator executable/AVD is available. Docker,
-Podman, and a Windows/Visual Studio runner are unavailable locally. Do not
-represent modern simulator execution as iOS 13 runtime evidence, or a build as
-a device smoke. Continue local lanes; do not dispatch remote CI or publish
-artifacts.
+installed. The Android Emulator 36.3.10 and Android 7/API 24 arm64 system image
+are installed; a dedicated API 24 AVD passed the app smoke. No physical Android
+device is available. Docker, Podman, and a Windows/Visual Studio runner are
+unavailable locally. Do not represent modern iOS simulator execution as iOS
+13 runtime evidence, or a build as a device smoke. Continue local lanes; do
+not dispatch remote CI or publish artifacts.
 
 M2 first closes the mobile build/link gate only after an API 24 Android APK
 and clean static consumer link, plus separate iOS arm64 device and simulator
@@ -459,6 +464,16 @@ active QEMU matrix lane.
   reports `sdkVersion:'24'`, `targetSdkVersion:'36'`, and `arm64-v8a`.
   `scripts/test-mobile-static-consumers.sh android-arm64-v8a` also built and
   linked a clean installed-package consumer at API 24.
+- API 24 runtime: Android Emulator 36.3.10 booted the Android 7.0/API 24
+  `default;arm64-v8a` system image, revision 9, in the new
+  `MDB_M2_API24_ARM64` AVD. The APK installed successfully and
+  `MagicDoodleBoardActivity` launched in the foreground; logcat records
+  `native overlay slot attached` and no fatal exception. Screenshot:
+  `build/mdb-luna-m2/android-api24-runtime/api24-emulator.png` (SHA-256
+  `5e5922b0914b42f4e185a79885af8762506d60ca176175fee6c22129160d6013`). APK
+  SHA-256: `470c13366dddff1f16e85c8d509a8408708f251b0e05b1442d2162a08d86c43a`.
+  This is API 24 emulator evidence; no physical device was available. Logs are
+  under `build/mdb-luna-m2/android-api24-runtime/`.
 - `scripts/build-mdb-ios-skia.sh ios-arm64` rebuilt pinned Skia source
   `158dc9d7d4cafb177b99b68c5dc502f8f4282092`. The 723-object archive has
   maximum minimum OS 13.0, SHA-256
@@ -498,9 +513,10 @@ active QEMU matrix lane.
   `build/mdb-win32-x86-sdl2-cpu-skia-clang-release/`. This cross-link catches target
   architecture and package-export issues; Windows execution and the canonical
   Visual Studio 17 2022 builder remain unverified.
-- Android has no local device or emulator. Linux x86_64, armv7l, and aarch64
-  consumers need Docker/Podman or SDK image runners, which are unavailable.
-  Remote CI was not dispatched. Linux and mobile-runtime M2 gates remain open.
+- Linux x86_64, armv7l, and aarch64 consumers need Docker/Podman or SDK image
+  runners, which are unavailable. No physical Android device was available;
+  API 24 emulator coverage passed. Remote CI was not dispatched. Linux and iOS
+  13 runtime M2 gates remain open.
 
 ### M3 — Add portable Java API and JVM/JNI route
 
@@ -837,8 +853,8 @@ published and no change was merged into a default branch.
 
 - Resolve Linux v1.0.7 versus v2.0.4 container ABI compatibility, especially
   glibc symbol requirements and ARMv7 calling convention, before M2 claims.
-- Run the Android app on API 24 hardware or an emulator; its APK metadata and
-  clean static consumer are verified, but runtime is not.
+- Run the Android app on physical API 24 hardware when available; APK metadata,
+  clean static consumer link, and Android 7/API 24 arm64 emulator smoke pass.
 - Run on an iOS 13 device/runtime. M2 verified the iOS 13 device archive and
   consumer link, plus a modern iOS 27.2 simulator smoke.
 - Carry the selected Roboto font's license notice into the pilot fixture.
@@ -873,6 +889,6 @@ and locally available native profile checks passed as listed above.
 M2 has passed SDL2 desktop, Android API 24 APK/link, rebuilt iOS device 13.0
 and simulator 14.0 archive/consumer gates, a modern iOS simulator smoke, and a
 Win32 x86 Release cross-build/clean static consumer link. The published iOS r8
-archives remain incompatible with the target floors. Android hardware/API 24
-runtime, iOS 13 device runtime, Linux consumer lanes, and canonical Windows
+archives remain incompatible with the target floors. Physical Android device
+coverage, iOS 13 device runtime, Linux consumer lanes, and canonical Windows
 Visual Studio validation remain open.
