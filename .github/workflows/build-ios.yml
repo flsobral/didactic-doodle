@@ -10,12 +10,16 @@ on:
   workflow_dispatch:
   workflow_call:
 jobs:
-  layout:
-    runs-on: macos-latest
+  ios-static-consumers:
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      - name: Verify native iOS composition sources
+      - name: Record Apple toolchain
         run: |
-          test -f board/backends/ios/board_ios_backend.mm
-          test -f magic/backends/metal/magic_metal_context.mm
-          test -f examples/ios/magic_doodle_board_ios_demo.mm
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Build and link iOS 13 device consumer
+        run: bash scripts/test-ios-static-consumer.sh ios-arm64
+      - name: Build and link arm64 simulator consumer
+        run: bash scripts/test-ios-static-consumer.sh ios-simulator-arm64

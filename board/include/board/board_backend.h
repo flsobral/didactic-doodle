@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 typedef struct BoardBackend BoardBackend;
-typedef enum BoardBackendKind { BOARD_BACKEND_HEADLESS, BOARD_BACKEND_SDL3, BOARD_BACKEND_GLFW, BOARD_BACKEND_WEB, BOARD_BACKEND_WINIT, BOARD_BACKEND_ANDROID, BOARD_BACKEND_IOS } BoardBackendKind;
+typedef enum BoardBackendKind { BOARD_BACKEND_HEADLESS = 0, BOARD_BACKEND_SDL3 = 1, BOARD_BACKEND_GLFW = 2, BOARD_BACKEND_WEB = 3, BOARD_BACKEND_WINIT = 4, BOARD_BACKEND_ANDROID = 5, BOARD_BACKEND_IOS = 6, BOARD_BACKEND_SDL2 = 7 } BoardBackendKind;
 typedef struct BoardBackendConfig { uint32_t struct_size; uint32_t abi_version; BoardBackendKind kind; const char *title; uint32_t width, height; float scale; uint8_t resizable; BoardHostMode host_mode; } BoardBackendConfig;
 BoardResult board_backend_create(const BoardBackendConfig *config, BoardBackend **out_backend);
 void board_backend_destroy(BoardBackend *backend);

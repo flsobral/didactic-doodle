@@ -112,6 +112,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.amalgam.magicdoodleboard.demo/.MagicDoodleBoardActivity
 ```
 
+The pinned Android profile uses SDK/target 36, minSdk 24, and NDK
+28.2.13676358. `bash scripts/test-android-api24.sh` builds and inspects the
+APK and links a clean static consumer against the installed Board, Magic, and
+Doodle packages.
+
 For the OpenGL ES variant, add `-PmdbAndroidMagicBackend=OPENGL` to the Gradle
 command. For Vulkan, use `-PmdbAndroidMagicBackend=VULKAN` and a Skia archive
 downloaded by the current `scripts/fetch-totalcross-skia.sh` release, which
@@ -127,6 +132,23 @@ The Android app has `minSdk 24`. Its convenience Activity hosts an embeddable
 conversion, and `AChoreographer` frame loop private. Magic CPU presents through
 the versioned Board CPU surface interface, while Magic OpenGL ES uses the Board
 EGL capability.
+
+On Xcode 27, validate the iOS device and arm64 simulator consumers separately:
+
+```sh
+bash scripts/test-ios-static-consumer.sh ios-arm64
+bash scripts/test-ios-static-consumer.sh ios-simulator-arm64
+```
+
+These commands rebuild Skia from the TotalCross-pinned source revision and
+check every archive object's minimum OS version before linking. The device
+slice targets iOS 13.0; the arm64 simulator slice targets iOS 14.0.
+To run the CPU demo on an available simulator, set `MDB_IOS_SKIA_ROOT`,
+`MDB_IOS_PNG_ROOT`, and `MDB_IOS_ZLIB_ROOT` to those matching simulator
+prefixes, then run `bash scripts/test-ios-cpu-skia.sh`. It installs the app,
+launches it, and saves a screenshot under `artifacts/final/`. The demo uses the
+UIKit scene lifecycle required by recent iOS SDKs. A modern simulator run does
+not verify iOS 13 device runtime behavior.
 
 Run the Web demo with the pinned wasm32 Skia archive and Emscripten 2.0.6:
 

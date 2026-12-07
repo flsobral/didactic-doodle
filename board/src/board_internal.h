@@ -22,6 +22,9 @@ struct BoardApp { BoardBackend *backend; BoardAppCallbacks callbacks; void *user
 extern "C" {
 #endif
 BoardResult board_headless_backend_init(BoardBackend *backend, const BoardBackendConfig *config);
+#if BOARD_BUILD_SDL2
+BoardResult board_sdl2_backend_init(BoardBackend *backend, const BoardBackendConfig *config);
+#endif
 #if BOARD_BUILD_SDL3
 BoardResult board_sdl3_backend_init(BoardBackend *backend, const BoardBackendConfig *config);
 #endif

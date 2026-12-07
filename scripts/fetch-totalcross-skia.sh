@@ -7,7 +7,7 @@ set -euo pipefail
 # Downloads an externally published, pinned Skia build through the pinned
 # TotalCross depot. It keeps generated headers and libraries outside Git.
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-destination=${1:-"$root/.cache/skia-158dc9d7-r5"}
+destination=${1:-"$root/.cache/mdb-luna-m2/skia-158dc9d7-r8-macos-arm64"}
 target=${2:-macos-arm64}
 depot_fetch="$root/deps/fetch-depot-tools.sh"
 depot_dir=${TOTALCROSS_DEPOT_TOOLS_DIR:-"$root/deps/totalcross-depot-tools"}
@@ -57,7 +57,8 @@ dev_bundle=$(printf '%s\n' "$dev_info" | sed -n '3p')
 [[ -n "$dev_repo" && -n "$dev_tag" && -n "$dev_bundle" ]] || { echo "Invalid Skia development-bundle metadata" >&2; exit 1; }
 dev_archive=$(mktemp "${TMPDIR:-/tmp}/skia-dev-headers.XXXXXX.zip")
 dev_extract=$(mktemp -d "${TMPDIR:-/tmp}/skia-dev-headers.XXXXXX")
-trap 'rm -f "$dev_archive"; rm -rf "$dev_extract"' EXIT
+stage_dir=
+trap 'rm -f "$dev_archive"; rm -rf "$dev_extract"; if [[ -n "$stage_dir" ]]; then rm -rf "$stage_dir"; fi' EXIT
 curl -L --fail --retry 3 -o "$dev_archive" "https://github.com/$dev_repo/releases/download/$dev_tag/$dev_bundle"
 python3 - "$dev_archive" "$dev_extract" "$skia/local" <<'PY'
 import pathlib
@@ -85,10 +86,43 @@ PY
 source_root="$skia/local"
 source_library="$source_root/out/Release/$artifact"
 [[ -f "$source_root/include/core/SkCanvas.h" && -f "$source_library" ]] || { echo "Incomplete Skia depot artifact for $target" >&2; exit 1; }
-rm -rf "$destination"
-mkdir -p "$destination/headers/modules/skia"
-cp -R "$source_root/include" "$destination/headers/modules/skia/include"
-cp -R "$source_root/src" "$destination/headers/modules/skia/src"
-cp "$source_library" "$destination/libskia-$target.$extension"
-if [[ "$target" == wasm32 ]]; then curl -L --fail --retry 3 -o "$destination/Roboto-Regular.ttf" "$font"; fi
+source_sha=$(python3 - "$source_library" <<'PY'
+import hashlib
+import pathlib
+import sys
+
+digest = hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()
+print(digest)
+PY
+)
+if [[ -e "$destination" ]]; then
+  if [[ -f "$destination/.mdb-skia-artifact" ]] &&
+     grep -qx "release=skia-158dc9d7-r8" "$destination/.mdb-skia-artifact" &&
+     grep -qx "target=$target" "$destination/.mdb-skia-artifact" &&
+     grep -qx "depot_ref=0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a" "$destination/.mdb-skia-artifact" &&
+     grep -qx "sha256=$source_sha" "$destination/.mdb-skia-artifact" &&
+     [[ -f "$destination/headers/modules/skia/include/core/SkCanvas.h" ]] &&
+     [[ -f "$destination/libskia-$target.$extension" ]]; then
+    echo "Reusing Skia 158dc9d7-r8/$target at $destination"
+    exit 0
+  fi
+  echo "Refusing to replace existing Skia destination: $destination" >&2
+  echo "Choose a new destination or remove the incomplete M2 cache explicitly." >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$destination")"
+stage_dir=$(mktemp -d "$(dirname "$destination")/.skia-mdb-luna.XXXXXX")
+mkdir -p "$stage_dir/headers/modules/skia"
+cp -R "$source_root/include" "$stage_dir/headers/modules/skia/include"
+cp -R "$source_root/src" "$stage_dir/headers/modules/skia/src"
+cp "$source_library" "$stage_dir/libskia-$target.$extension"
+if [[ "$target" == wasm32 ]]; then curl -L --fail --retry 3 -o "$stage_dir/Roboto-Regular.ttf" "$font"; fi
+{
+  printf '%s\n' 'release=skia-158dc9d7-r8'
+  printf 'target=%s\n' "$target"
+  printf 'depot_ref=%s\n' '0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a'
+  printf 'sha256=%s\n' "$source_sha"
+} > "$stage_dir/.mdb-skia-artifact"
+mv "$stage_dir" "$destination"
+stage_dir=
 echo "Skia ready at $destination"

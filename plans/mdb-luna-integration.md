@@ -50,9 +50,14 @@ dirty checkouts and default branches were not edited.
 - [~] 2026-12-07: M2 started from MDB M1 commit
   5c0ead84fa723e3a3285b47d36b8e5e0f907a892. The exact TotalCross integration
   source is bdd93f07fa1d59ede729d3d4db674215a045ea21, and its depot pin is
-  0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. Resolved matrix and runner limits
-  are recorded under M2 below; implementation and mobile build/link gates are
-  still open.
+  0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a. MDB dependency bootstrap now
+  pins the local policy descendant 9281e6b1c252959b708707296b8ce3babf8a3f5c;
+  that adds reproducible Android API and iOS deployment-target policy while
+  preserving the SDK source/base pin. SDL2 desktop, Android API 24, iOS device
+  13.0, and iOS simulator 14.0 build/link gates pass locally, as does the
+  modern iOS 27.2 simulator smoke. Linux and Win32 x86 consumer gates remain
+  unverified because their builders are unavailable on this host; M2 remains
+  open pending those gates.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -140,8 +145,8 @@ validation.
 | Linux armv7l static TCVM | Active linux/arm/v7 SDK container/QEMU lane and matching static package | Static package links with matching ARMv7 calling convention and libc; report execution separately if no armv7l runner exists |
 | Linux aarch64 static TCVM | Active ubuntu-22.04-arm SDK lane and matching static package | Static package links with the target ABI; report runtime separately if no aarch64 SDK fixture runner exists |
 | Android arm64-v8a TCVM | NDK 28.2.13676358, arm64-v8a, consumer minSdk 24, native Board host | Static app builds and links at M4; M7 runs the fixture on physical Android through pause/detach/resume |
-| iOS arm64 device | iOS device sysroot, arm64, consumer deployment target 13.0, native Board view | Static app builds and links at M4; M7 records physical device lifecycle and input evidence |
-| iOS arm64 simulator | iphonesimulator sysroot, arm64 Apple silicon, static Skia simulator slice | Build and link a separate simulator consumer; run the fixture in simulator when an available runner supports the chosen host API |
+| iOS arm64 device | iOS device sysroot, arm64, consumer deployment target 13.0, native Board view | Static app builds and links at M4; every linked object must support iOS 13; M7 records physical device lifecycle and input evidence |
+| iOS arm64 simulator | iphonesimulator sysroot, arm64 Apple silicon, static Skia simulator slice | Build/link separately; Xcode 27.2 emitted minimum 14.0 despite a requested 13.0. Every linked object must support the emitted minimum; run on the available modern simulator |
 | Additional Windows x64 JVM host | Optional Java 17 x64 process profile; separate x64 native artifacts if built | Report as its own profile. It never satisfies Windows Win32 x86 |
 | Existing Web/WebGL2 | Keep the current standalone MDB Web profile and browser frame callback | Continue using its existing smoke. Web is outside the TotalCross gate |
 | Existing SDL3 profiles | Keep each explicit SDL3 MDB profile separately selected | Continue its own smoke; SDL3 never fills a missing SDL2 lane |
@@ -161,11 +166,18 @@ M0 recorded three compatibility differences for later gates:
   or prove glibc and ARMv7 link compatibility for SDL2, Skia, and MDB.
 - TotalCross app and VM minimum Android API is 24. Depot's global NDK default
   and pinned Skia Android build use API 23. Keep minSdk 24 at the app/profile
-  boundary; verify the lower-built static dependency link and runtime on API 24.
+  boundary. M2 changed the local source-build default and Skia input to API 24,
+  then passed the clean API 24 static consumer; runtime on API 24 hardware is
+  still unverified.
 - TotalCross iOS uses xcode-27 and deployment target 13.0. The pinned Skia
   release build manifests show Xcode 16.4 with iOS 18.5 device and simulator
-  SDK roots, but do not state a minimum deployment target. M4 must inspect the
-  linked result and qualify both arm64 slices.
+  SDK roots, but do not state a minimum deployment target. M2's Xcode 27.2
+  links emitted repeated warnings that Skia r8 objects were built for iOS 18.5
+  while MDB targets iOS 13.0. The arm64 simulator consumer reports minimum
+  14.0 even when passed 13.0. M2 rebuilt from the same pinned Skia source with
+  explicit iOS 13.0 device and 14.0 simulator GN/compiler minimums, then passed
+  archive-object checks and clean consumer links. Published r8 release
+  artifacts remain unchanged.
 
 ## M0 Frozen Pilot Contract
 
@@ -381,8 +393,11 @@ exists. Preserve the existing demo and renderer profiles.
 ### M2 — Add SDL2 and qualify native toolchains
 
 Use TotalCross revision bdd93f07fa1d59ede729d3d4db674215a045ea21 as the exact
-integration source and depot revision 0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a
-as the dependency source. The SDK pins SDL2 2.32.8-r2 and Skia
+integration source. That SDK source selects depot base revision
+0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a; MDB's dependency bootstrap pins the
+tested M2 policy descendant 9281e6b1c252959b708707296b8ce3babf8a3f5c. The
+descendant preserves the SDK-selected dependency/source revisions while adding
+the API 24 and iOS deployment-target policy required by MDB. The SDK pins SDL2 2.32.8-r2 and Skia
 158dc9d7-r8, plus libpng 1.6.48-r3, zlib-ng 2.1.6-r3, and zlib 1.3.1-r3.
 Use SDL2 only for desktop; Android and iOS keep their native Board hosts.
 Add explicit BOARD_BACKEND=SDL2 and Board::Sdl2 using SDL2::SDL2, implement
@@ -396,9 +411,10 @@ accepting those artifacts. The required Windows target is Win32 x86 on
 windows-2022 with Visual Studio 17 2022, -A Win32, /MT Release and /MTd Debug.
 The required macOS target is arm64 on xcode-27. Android uses ubuntu-24.04,
 SDK/target 36, minimum API 24, arm64-v8a, and NDK 28.2.13676358. iOS uses
-xcode-27, arm64 device and arm64 simulator as separate builds, and deployment
-target 13.0. The SDK source workflow currently builds only the device archive;
-M2 must add the separate simulator consumer in MDB.
+xcode-27 and separate arm64 device and simulator builds. The device minimum is
+13.0; Xcode 27.2 emits simulator arm64 minimum 14.0 when passed 13.0. The SDK
+source workflow currently builds only the device archive; M2 must add the
+separate simulator consumer in MDB.
 
 For every CMake profile, preserve outputs under
 build/mdb-<target>-<board>-<magic>-<doodle>; stage eventual M4 artifacts under
@@ -417,13 +433,54 @@ artifacts.
 
 M2 first closes the mobile build/link gate only after an API 24 Android APK
 and clean static consumer link, plus separate iOS arm64 device and simulator
-builds and clean consumer links, pass with the pinned Skia r8 dependency.
-Inspect Android minimum SDK and iOS platform/minimum-version metadata in the
-resulting binaries. Runtime evidence is a separate report; use the available
-iOS 27.2 simulator only as a modern-runtime smoke. The complete M2 gate also
+builds and clean consumer links, pass with Skia built from the pinned r8 source
+revision at supported deployment minimums. The published r8 iOS archives do
+not meet that criterion. Inspect Android minimum SDK, iOS platform and minimum
+version metadata, and Skia archive object metadata. Runtime evidence is a
+separate report; use the available iOS 27.2 simulator only as a modern-runtime
+smoke. The complete M2 gate also
 requires the SDL2 desktop smoke and all available Linux and Win32 x86 consumer
 build/link checks. A disabled linux-arm32v7-cross job does not replace the
 active QEMU matrix lane.
+
+#### M2 local evidence (2026-12-07)
+
+- The freshly configured HEADLESS/CPU/NONE profile built and passed CTest 10/10.
+  `python3 tests/configuration/check_combinations.py . cmake` also passed the
+  supported/rejected backend configuration matrix.
+- `scripts/test-sdl2-cpu-skia.sh` passed its three-frame SDL2 2.32.8 desktop
+  smoke. The demo reported Board SDL2, Magic CPU, and Doodle Skia.
+- `bash scripts/tests/test_fetch_depot_tools.sh` passed: fresh pinned fetch,
+  reuse with untracked generated caches, and safe rejection of tracked edits or
+  an existing checkout at a different ref.
+- `bash scripts/test-android-api24.sh` built the Android arm64-v8a APK with
+  minimum API 24, target SDK 36, and NDK 28.2.13676358. The APK manifest
+  reports `sdkVersion:'24'`, `targetSdkVersion:'36'`, and `arm64-v8a`.
+  `scripts/test-mobile-static-consumers.sh android-arm64-v8a` also built and
+  linked a clean installed-package consumer at API 24.
+- `scripts/build-mdb-ios-skia.sh ios-arm64` rebuilt pinned Skia source
+  `158dc9d7d4cafb177b99b68c5dc502f8f4282092`. The 723-object archive has
+  maximum minimum OS 13.0, SHA-256
+  `9a19db58e000dc66e079ba3ea785702e6ec21df71a13558af693fd18cb232264`.
+  `scripts/test-ios-static-consumer.sh ios-arm64` passed; the linked Mach-O
+  reports the iOS device platform and minimum 13.0. Log:
+  `build/mdb-luna-m2/ios-arm64-consumer.log`.
+- `scripts/build-mdb-ios-skia.sh ios-simulator-arm64` rebuilt the same source
+  for Xcode 27.2's arm64 simulator minimum 14.0. The 723-object archive has
+  maximum minimum OS 14.0, SHA-256
+  `6f5a4986d55c7472b73289a745f13358d25b1b7a0af6b7ed25cfe531cb7be9c5`.
+  `scripts/test-ios-static-consumer.sh ios-simulator-arm64` passed; its linked
+  Mach-O reports the iOS Simulator platform and minimum 14.0. Log:
+  `build/mdb-luna-m2/ios-simulator-arm64-consumer.log`.
+- `scripts/test-ios-cpu-skia.sh` built, installed, and launched the CPU/Skia
+  demo on the available iPhone 18 Pro / iOS 27.2 simulator. The captured screen
+  shows the Doodle scene and native controls. Evidence:
+  `artifacts/final/ios-cpu-simulator.png`. This is modern-runtime evidence only;
+  it does not establish iOS 13 runtime behavior.
+- Android has no local device or emulator. Linux x86_64, armv7l, and aarch64
+  consumers need Docker/Podman or SDK image runners; Win32 x86 needs Windows
+  and Visual Studio. These are unavailable locally, and remote CI was not
+  dispatched. Their M2 gates remain open.
 
 ### M3 — Add portable Java API and JVM/JNI route
 
@@ -545,22 +602,47 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - At the exact TotalCross source SHA, Gradle already declares SDK/target 36,
   minSdk 24, NDK 28.2.13676358, and iOS 13.0 on xcode-27. MDB Gradle still
   declares SDK/target 35 and its mobile workflows only inspect source files.
-- The selected depot source has API 23 as its global Android build default and
-  Skia r8 Android build input. The requested API 24 integration baseline needs
-  a source-config change; already published immutable archives must remain
-  untouched and must be accepted or rejected by clean API 24 consumer links.
+- The selected depot base source had API 23 as its global Android build default
+  and Skia r8 Android build input. M2 changed the local source-build policy to
+  API 24 and the clean consumer passed; published archives remain untouched.
 - The TotalCross workflow has no iOS simulator archive/consumer job. MDB must
   build device and simulator slices separately; only iOS 27.2 runtime is
   locally available, so iOS 13 runtime behavior remains unverified.
+- The MDB depot bootstrap file deps/totalcross-depot-tools.ref contains the
+  Skia release label skia-158dc9d7-r7, but deps/fetch-depot-tools.sh
+  interprets its value as a Git commit. M2 replaced the mismatched label with
+  the policy descendant recorded in the Decision Log; TotalCross's base pin is
+  unchanged.
+- The first SDL2 demo build linked successfully but backend creation returned
+  BOARD_ERROR_PLATFORM with an empty SDL error. Inspection showed the port had
+  reused SDL3's boolean SDL_Init condition; SDL2 returns zero on success. The
+  backend must follow each SDL2 function's actual return contract, and the
+  runtime smoke must pass after correction.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. Depot Skia does publish an arm64 simulator
   artifact, which still needs a clean consumer.
-- Local Skia caches available for M1 were 158dc9d7-r4, r5, and r7 rather than
-  the pilot-pinned r8 archive. The integration builds prove compatibility with
-  those local API revisions, not the pinned release artifact.
+- Both published Skia r8 iOS archives contain objects marked for iOS 18.5. The
+  Xcode 27.2 clean device consumer links with output minimum 13.0 but emits
+  linker warnings about those objects. The arm64 simulator consumer links
+  with output minimum 14.0 despite `-mios-simulator-version-min=13.0`, and its
+  Skia objects are marked 18.5. Neither published slice currently qualifies
+  the intended deployment floor.
+- The first local rebuild set GN's `ios_min_target=13.0` but still produced
+  objects marked iOS 27.2. That GN value alone does not set the compiler's
+  deployment target for this static-library build. Rebuild with the matching
+  `IPHONEOS_DEPLOYMENT_TARGET` exported to GN and Ninja; corrected archives
+  now report minimums 13.0 (device) and 14.0 (simulator).
+- The first iOS 27.2 launch stayed on SpringBoard because this SDK requires
+  scene lifecycle adoption. The iOS demo now declares a UIWindowScene
+  configuration and creates its window in a scene delegate; the repeated
+  simulator smoke reached the rendered scene and native controls.
+- M1 used available Skia r4/r5/r7 caches. M2 separately rebuilt the exact
+  pinned r8 source revision for iOS; the published r8 archive remains
+  incompatible with the deployment floors and was not rewritten.
 - The installed NDK sysroot has `libvulkan.so` from API 26 upward, not at API
-  24. The local Android arm64 CPU/Skia compile therefore used API 26; the
-  application's API 24 deployment floor still needs a clean API-24 link check.
+  24. The local Android arm64 CPU/Skia compile therefore used API 26; the clean
+  installed-package consumer separately linked the app at API 24. Device
+  runtime evidence remains unavailable.
 - The SDL3/OpenGL smoke initially blocked in Cocoa's swap wait with a
   non-active window. SDL3 now leaves GL swap nonblocking because Board's
   scheduler owns the desktop frame cadence; the isolated three-frame smoke
@@ -587,11 +669,35 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Android emulator/device and no iOS 13 runtime. This permits verifiable
   build/link conclusions while keeping API 24 device and iOS 13 runtime claims
   distinct.
+- Decision: keep TotalCross's source pin at depot base
+  0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a, and set MDB's
+  deps/totalcross-depot-tools.ref to tested local policy descendant
+  9281e6b1c252959b708707296b8ce3babf8a3f5c.
+  Rationale: the original Skia r7 label was a package release tag, not a Git
+  source revision. The descendant retains the selected source/dependency
+  revisions while carrying the M2 API 24 and iOS deployment-target policies
+  required by MDB's reproducible builders. The TotalCross source itself remains
+  unchanged.
+- Decision: implement the SDL2 provider against SDL2's zero-success return
+  convention and keep SDL3-specific conventions isolated in its adapter.
+  Rationale: the source APIs have materially different signatures and success
+  values; the first linked runtime exposed this mismatch before the SDL2 lane
+  was accepted.
 - Decision: qualify the SDK/depot Linux image mismatch and iOS prebuilt
   deployment floor before accepting artifacts; do not change central policies
   based on names alone.
-  Rationale: images and manifests identify different toolchains, but M0 has not
-  built or linked the resulting artifacts.
+  Rationale: image and manifest labels identify different toolchains. Linux
+  consumer evidence remains open; M2 now has object and consumer evidence for
+  locally rebuilt iOS slices.
+- Decision: keep published Skia r8 artifacts immutable and rebuild locally
+  from its exact pinned source revision with explicit iOS 13.0 device and 14.0
+  arm64 simulator minimums. Pass each minimum through both the GN argument and
+  `IPHONEOS_DEPLOYMENT_TARGET`; accept a slice only when its archive objects
+  and clean consumer agree with that platform minimum.
+  Rationale: Xcode 27.2 reports iOS 18.5 object minimums in published r8
+  archives, and the first GN-only local rebuild produced 27.2 objects. The
+  arm64 simulator consumer emitted 14.0 even when passed 13.0. These artifacts
+  cannot prove either deployment floor without compile-target verification.
 - Decision: keep Windows x64 optional and separate from required Win32 x86.
   Rationale: current SDK ships Win32 x86 TCVM; a 64-bit Java host cannot load
   an I386 JNI library.
@@ -632,10 +738,11 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   frames at its normal cadence.
   Rationale: a blocking Cocoa swap stalled the local headless smoke runner and
   duplicated the pacing already performed by Board's event loop.
-- Decision: retain the pinned TotalCross dependency versions as the gate, even
-  though local M1 tests used available Skia r4/r5/r7 caches.
-  Rationale: local build evidence does not replace the exact r8 package/link
-  qualification in later artifact milestones.
+- Decision: retain the pinned TotalCross dependency source revisions as the
+  gate while leaving published release assets immutable.
+  Rationale: M1 used local Skia r4/r5/r7 caches; M2 rebuilt exact Skia r8 source
+  for the iOS floors. Original archive versions remain separately identified
+  in provenance and are not silently replaced.
 
 ## Validation and Acceptance
 
@@ -692,10 +799,10 @@ published and no change was merged into a default branch.
 
 - Resolve Linux v1.0.7 versus v2.0.4 container ABI compatibility, especially
   glibc symbol requirements and ARMv7 calling convention, before M2 claims.
-- Verify Skia static library compatibility with the API 24 Android app minimum.
-- Verify Skia device/simulator link compatibility with xcode-27 and the iOS
-  deployment target 13.0; the release build manifest reports Xcode 16.4 and
-  SDK 18.5 roots, but no minimum deployment version.
+- Run the Android app on API 24 hardware or an emulator; its APK metadata and
+  clean static consumer are verified, but runtime is not.
+- Run on an iOS 13 device/runtime. M2 verified the iOS 13 device archive and
+  consumer link, plus a modern iOS 27.2 simulator smoke.
 - Carry the selected Roboto font's license notice into the pilot fixture.
 - Build and run the required Windows x86 JNI profile only with an actual
   32-bit Java 17 process and I386 library.
@@ -723,6 +830,10 @@ M1 is complete in the local isolated MDB worktree. ABI-2 remains intact; Board
 now exposes bounded/coalesced event delivery and metrics, Magic provides a
 present-or-discard frame lifecycle, and Doodle core dispatches portable Canvas
 operations with a recorder and immutable image/text resources. The acceptance
-and locally available native profile checks passed as listed above. SDL2 and
-packaging gates remain dependent on later milestones, and the exact pinned
-Skia r8 artifact and mobile runtime checks remain open.
+and locally available native profile checks passed as listed above.
+
+M2 has passed SDL2 desktop, Android API 24 APK/link, rebuilt iOS device 13.0
+and simulator 14.0 archive/consumer gates, and a modern iOS simulator smoke.
+The published iOS r8 archives remain incompatible with the target floors.
+Android hardware/API 24 runtime, iOS 13 device runtime, Linux consumer lanes,
+and Win32 x86 remain open.

@@ -78,8 +78,8 @@ static void ios_demo_frame(void *data, uint64_t timestamp_ns, double delta_secon
     DoodleRendererConfig renderer_config = {sizeof(DoodleRendererConfig), DOODLE_ABI_VERSION, 0};
     BoardAppCallbacks callbacks = {sizeof(BoardAppCallbacks), BOARD_ABI_VERSION, NULL, ios_demo_event, ios_demo_update, ios_demo_frame, NULL};
     BoardAppConfig app_config;
-    CGRect bounds = UIScreen.mainScreen.bounds;
-    CGFloat scale = UIScreen.mainScreen.scale;
+    CGRect bounds;
+    CGFloat scale;
     void *view = NULL;
     UIView *board_view;
     UIView *container;
@@ -88,6 +88,8 @@ static void ios_demo_frame(void *data, uint64_t timestamp_ns, double delta_secon
     UIButton *overlay_button;
     BoardNativeViewSlotConfig slot_config;
     [super viewDidLoad];
+    bounds = self.view.bounds;
+    scale = self.view.traitCollection.displayScale;
     backend_config = (BoardBackendConfig){sizeof(BoardBackendConfig), BOARD_ABI_VERSION, BOARD_BACKEND_IOS, "Magic Doodle Board", (uint32_t)(bounds.size.width * scale), (uint32_t)(bounds.size.height * scale), (float)scale, 0, BOARD_HOST_MODE_HYBRID_OVERLAY};
     if (board_backend_create(&backend_config, &_demo.backend) != BOARD_OK || magic_context_create(board_backend_surface(_demo.backend), &magic_config, &_demo.magic) != MAGIC_OK || doodle_renderer_create(doodle_skia_provider(), _demo.magic, &renderer_config, &_demo.renderer) != DOODLE_OK || board_ios_view_get(_demo.backend, &view) != BOARD_OK) { NSLog(@"Magic Doodle Board: initialization failed"); return; }
     magic_doodle_board_scene_init(&_demo.scene, backend_config.width, backend_config.height);
@@ -128,16 +130,26 @@ static void ios_demo_frame(void *data, uint64_t timestamp_ns, double delta_secon
 @end
 
 @interface MagicDoodleBoardAppDelegate : UIResponder <UIApplicationDelegate>
-@property(nonatomic, strong) UIWindow *window;
 @end
 @implementation MagicDoodleBoardAppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
     (void)application;
     (void)options;
-    self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    return YES;
+}
+@end
+
+@interface MagicDoodleBoardSceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property(nonatomic, strong) UIWindow *window;
+@end
+@implementation MagicDoodleBoardSceneDelegate
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
+    (void)session;
+    (void)options;
+    if (![scene isKindOfClass:UIWindowScene.class]) return;
+    self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
     self.window.rootViewController = [MagicDoodleBoardViewController new];
     [self.window makeKeyAndVisible];
-    return YES;
 }
 @end
 int main(int argc, char *argv[]) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass(MagicDoodleBoardAppDelegate.class)); } }
