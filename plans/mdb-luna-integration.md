@@ -65,6 +65,13 @@ dirty checkouts and default branches were not edited.
   milestones; remote CI was not dispatched.
 - [x] M2: add and qualify SDL2 and complete all locally available native
   build/link consumer gates.
+- [x] 2026-12-07: M3 portable Java/JNI implementation and locally available
+  macOS arm64 and Linux x86_64 JVM gates passed. The combined desktop JAR and
+  portable projection were checked on both runtimes. Windows x86 JNI is built
+  and packaged as I386; execution remains pending a 32-bit Java 17 Windows
+  host. See M3 validation below.
+- [x] M3: add the portable Java API, generated JNI declarations, and the
+  macOS/Linux JVM artifact path; keep Windows x86 execution separately gated.
 - [ ] M4: stage packages, headers, provenance, and checksums for the required
   target matrix.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -585,6 +592,54 @@ Linux x86_64, Windows x86, and macOS arm64 hosts. Windows x86 is only validated
 when a 32-bit Java 17 runtime loads the I386 JNI binary. Verify class digests
 for the portable projection and absence of JVM bootstrap classes/resources.
 
+For the desktop SDL2 profile, the JVM bootstrap enters the existing
+`board_app_run` loop on the caller thread and invokes a Java frame callback
+from Board's frame callback. This is the host integration point for explicit
+acquire/draw/present operations; it keeps SDL polling private and preserves the
+M1 UI/graphics thread affinity. The callback is bounded by a frame limit for
+the reference smoke and may close the session to request loop exit.
+
+#### M3 validation record
+
+- Java API, JVM bootstrap, and tests compiled with Zulu Java 17.0.12. `javac
+  -h` generated the JNI header from `Internal.Native`; the portable projection
+  contains 8 byte-identical classes and excludes JVM bootstrap classes and
+  native resources.
+- Configuring `MDB_BUILD_JNI=ON` with HEADLESS/CPU/NONE failed at configure
+  time with the required SDL2/CPU/Skia profile message.
+- macOS arm64: `scripts/build-mdb-jvm-macos-arm64.sh` and
+  `scripts/test-mdb-jvm.sh` passed. CTest passed 12/12, `BridgeSmoke` passed,
+  and the reference scene reported ABI 1 with C ABI 2/2/2 and 3 rendered
+  frames. Cocoa required `-XstartOnFirstThread`.
+- Linux x86_64: built and ran with Java 17.0.12 in
+  `totalcross/linux-amd64:v1.0.7`
+  (`sha256:d8917b7e05abd410dcf5ba640d686312ae6015af9b70076a2ed82007d11b766e`)
+  under x86 emulation. `scripts/test-mdb-jvm-linux-x86_64.sh` passed with
+  `SDL_VIDEODRIVER=dummy`; `BridgeSmoke` passed and the reference scene
+  reported ABI 1, C ABI 2/2/2, and 3 frames. This is a headless/container run,
+  not a physical Linux desktop/display run.
+- Windows x86: clang-cl 23.1.7 + LLD + xwin produced an I386 PE32 JNI DLL and
+  the DLL is present in the combined JAR. The DLL exports the generated JNI
+  declarations and uses the static CRT. No 32-bit Java 17 Windows process or
+  Windows runtime was available, so load and execution are not claimed.
+- The combined JAR SHA-256 is
+  `27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df`; the
+  portable JAR SHA-256 is
+  `ecf7faed1b4c873fa52445ce049bf496cd2af43a57d0a5138b4dd6ddab5eae96`.
+  The JAR contains `macos-arm64`, `linux-x86_64`, and `windows-x86` variants.
+  Linux's `libpng16.so.16` is bundled and SHA-256 checked before loading.
+- JNI library hashes: macOS arm64
+  `807e3b0f1cde02da26dcecd78622a2c7383fb338dd04b91cc29e6f76b08bd5df`, Linux
+  x86_64 `7eeec1246f10204316bb8d884fb73e8c2ce5c811a5805500a137e9fdeb7de5e6`,
+  and Windows x86
+  `6d1cca32b1968b8312741143bb764bad23644f71370623f338ca87f097b5efab`.
+- The selected Roboto Regular asset is bundled with its OFL notice and
+  registered for each JVM process through CoreText, Fontconfig, or the Windows
+  private-font API before a session opens. Its SHA-256 is
+  `79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95`.
+- No remote CI was dispatched and no artifact was published. The Windows x86
+  runtime gate remains open for a real 32-bit Java 17 Windows host.
+
 ### M4 — Package and verify the artifact handoff
 
 Install versioned static archives, public headers, CMake configs/targets, and
@@ -839,6 +894,26 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Decision: keep Windows x64 optional and separate from required Win32 x86.
   Rationale: current SDK ships Win32 x86 TCVM; a 64-bit Java host cannot load
   an I386 JNI library.
+- Decision (M3): expose a bounded JVM-only run-loop entry through the private
+  `Internal.Native` declaration class and call the Java frame callback from
+  Board's existing frame callback on the caller thread.
+  Rationale: SDL2 event polling is private to `board_app_run`; no public
+  nonblocking pump exists. A callback keeps event polling private and makes
+  frame operations execute on the SDL/UI thread without adding another public
+  C ABI. The descriptor is additive to the M0 list and is excluded from
+  TotalCross-specific behavior; it uses only `java.lang.Runnable`.
+- Decision (M3): register the bundled Roboto Regular font in each JVM process
+  before opening the native session. The loader extracts the licensed font to
+  an immutable, hash-named location and invokes a private per-platform
+  registration method.
+  Rationale: a JAR-only font resource is not visible to the selected Skia text
+  provider. Process registration keeps the Java fixture's expected text face
+  stable without adding a public C font API.
+- Decision (M3): bundle Linux `libpng16.so.16` as a manifest-verified JNI
+  dependency and load it by absolute path before `libmdb_jni.so`.
+  Rationale: the Linux JNI library uses the pinned system PNG build while the
+  macOS JNI library links the static PNG archive; explicit dependency loading
+  avoids relying on a build-time loader path.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -988,3 +1063,10 @@ qualified and recorded. Physical Android, iOS 13 device runtime, canonical
 Windows Visual Studio validation, and Windows x86 JNI execution remain
 environment-dependent follow-ups. No remote CI or artifact publication was
 performed.
+
+M3 is complete for the locally available implementation and JVM gates. The
+portable Java projection and combined desktop JAR passed the macOS arm64 and
+Linux x86_64 Java 17.0.12 smokes; macOS CTest passed all 12 tests. The combined
+JAR also carries the Win32 x86 I386 DLL, but Windows runtime loading remains
+unverified until a 32-bit Java 17 Windows host is available. No remote CI was
+dispatched and no artifact was published.
