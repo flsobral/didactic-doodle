@@ -153,7 +153,7 @@ static DoodleResult skia_text_create(void *, const char *text, DoodleTextStyle s
   if(style.family&&style.family[0]) layout->font.setTypeface(SkTypeface::MakeFromName(style.family,SkFontStyle::Normal()));
   layout->font.setSize(style.size); layout->paint.setColor4f(skia_color(style.color),nullptr); layout->paint.setAntiAlias(true);
   SkRect bounds=SkRect::MakeEmpty(); SkFontMetrics font_metrics{};
-  float advance=layout->font.measureText(layout->text.data(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
+  float advance=layout->font.measureText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
   layout->font.getMetrics(&font_metrics);
   *out_metrics=(DoodleTextMetrics){sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-font_metrics.fAscent,font_metrics.fDescent,font_metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
   *out_layout=layout; return DOODLE_OK;
@@ -161,7 +161,7 @@ static DoodleResult skia_text_create(void *, const char *text, DoodleTextStyle s
 static void skia_text_destroy(void *, void *layout) { delete static_cast<DoodleSkiaText *>(layout); }
 static DoodleResult skia_draw_text(void *, void *canvas, void *layout_value, float x, float baseline_y) {
   auto *c=skia_canvas(canvas); auto *layout=static_cast<DoodleSkiaText *>(layout_value); if(!c||!c->native||!layout)return DOODLE_ERROR_INVALID_ARGUMENT;
-  c->native->drawSimpleText(layout->text.data(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
+  c->native->drawSimpleText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
 }
 
 static const DoodleRendererCanvasOps canvas_ops = {

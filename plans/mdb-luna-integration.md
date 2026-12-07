@@ -59,10 +59,12 @@ dirty checkouts and default branches were not edited.
   that adds reproducible Android API and iOS deployment-target policy while
   preserving the SDK source/base pin. SDL2 desktop, Android API 24, iOS device
   13.0, and iOS simulator 14.0 build/link gates pass locally, as does the
-  modern iOS 27.2 simulator smoke. A Win32 x86 Release package and clean
-  consumer link also pass with clang-cl/LLD and the xwin SDK. Linux consumers,
-  canonical Visual Studio validation, and iOS 13 runtime coverage remain open;
-  M2 is not complete.
+  modern iOS 27.2 simulator smoke. Linux x86_64 and aarch64 clean consumers
+  build, link, and run in the exact TotalCross v1.0.7 images. The armv7l
+  consumer links against that image's extracted glibc 2.27 sysroot and runs on
+  a QEMU Cortex-A7 CPU profile. Win32 x86 Release also links with clang-cl/LLD
+  and the xwin SDK. Physical Android, iOS 13 runtime, and canonical Visual
+  Studio validation remain open; M2 is not complete.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -455,7 +457,9 @@ active QEMU matrix lane.
   `python3 tests/configuration/check_combinations.py . cmake` also passed the
   supported/rejected backend configuration matrix.
 - `scripts/test-sdl2-cpu-skia.sh` passed its three-frame SDL2 2.32.8 desktop
-  smoke. The demo reported Board SDL2, Magic CPU, and Doodle Skia.
+  smoke. After the GCC 7 compatibility fix it passed CTest 12/12, linked a
+  clean installed-package consumer, and repeated the three-frame runtime smoke.
+  The demo reported Board SDL2, Magic CPU, and Doodle Skia.
 - `bash scripts/tests/test_fetch_depot_tools.sh` passed: fresh pinned fetch,
   reuse with untracked generated caches, and safe rejection of tracked edits or
   an existing checkout at a different ref.
@@ -466,12 +470,13 @@ active QEMU matrix lane.
   linked a clean installed-package consumer at API 24.
 - API 24 runtime: Android Emulator 36.3.10 booted the Android 7.0/API 24
   `default;arm64-v8a` system image, revision 9, in the new
-  `MDB_M2_API24_ARM64` AVD. The APK installed successfully and
-  `MagicDoodleBoardActivity` launched in the foreground; logcat records
-  `native overlay slot attached` and no fatal exception. Screenshot:
-  `build/mdb-luna-m2/android-api24-runtime/api24-emulator.png` (SHA-256
-  `5e5922b0914b42f4e185a79885af8762506d60ca176175fee6c22129160d6013`). APK
-  SHA-256: `470c13366dddff1f16e85c8d509a8408708f251b0e05b1442d2162a08d86c43a`.
+  `MDB_M2_API24_ARM64` AVD. After the GCC 7 compatibility fix, the APK
+  reinstalled successfully and `MagicDoodleBoardActivity` resumed in the
+  foreground; logcat records `native overlay slot attached` and no fatal
+  exception. Screenshot:
+  `build/mdb-luna-m2/android-api24-runtime/api24-emulator-post-cstr.png`
+  (SHA-256 `b969a2f0c3edb86f3deb6d2d59cdab7605cda7e1a2f304b9df777b1a57282f8e`).
+  APK SHA-256: `87a4eabd781942968a345cfde03712d3eae036d2bb7e8b92d1333a43d39893b3`.
   This is API 24 emulator evidence; no physical device was available. Logs are
   under `build/mdb-luna-m2/android-api24-runtime/`.
 - `scripts/build-mdb-ios-skia.sh ios-arm64` rebuilt pinned Skia source
@@ -488,6 +493,12 @@ active QEMU matrix lane.
   `scripts/test-ios-static-consumer.sh ios-simulator-arm64` passed; its linked
   Mach-O reports the iOS Simulator platform and minimum 14.0. Log:
   `build/mdb-luna-m2/ios-simulator-arm64-consumer.log`.
+- After the GCC 7 compatibility fix, Android API 24 APK/consumer and both iOS
+  device/simulator installed-package consumers were rebuilt. The iOS linked
+  consumers still report device minimum 13.0 and simulator minimum 14.0. The
+  two iOS clean-consumer commands used the already-qualified pinned r8 caches
+  and dependency artifacts; the depot's current documentation-only commit
+  differs from the revision recorded in those Skia cache markers.
 - `scripts/test-ios-cpu-skia.sh` built, installed, and launched the CPU/Skia
   demo on the available iPhone 18 Pro / iOS 27.2 simulator. The captured screen
   shows the Doodle scene and native controls. Evidence:
@@ -507,16 +518,51 @@ active QEMU matrix lane.
   libpng, and zlib-ng archive hashes are `764aed2ee3b8dde0339b458fe716fc8d1ca2ff8293b68be0aac22072d122f0a1`,
   `79964d1c1b595489cdc56a12fcc54b64303d777e1c86af104f26945d9cbd9811`, and
   `23a7460da4789fd9aed22f5b945ad0fa8ee2d109408b2116de2ecb336b62be30`.
-  The consumer executable SHA-256 is
-  `4e82509a10bd7fb1b6a5e25e18aebd2606ed931875038330f1512b2d0c6d2342`.
+  The post-compatibility-fix consumer executable SHA-256 is
+  `7485e81e249dde7de222bfdfb9dd8614853e590e201dff6d834ead6c4b8679b7`.
   Build and consumer logs are under
   `build/mdb-win32-x86-sdl2-cpu-skia-clang-release/`. This cross-link catches target
   architecture and package-export issues; Windows execution and the canonical
   Visual Studio 17 2022 builder remain unverified.
-- Linux x86_64, armv7l, and aarch64 consumers need Docker/Podman or SDK image
-  runners, which are unavailable. No physical Android device was available;
-  API 24 emulator coverage passed. Remote CI was not dispatched. Linux and iOS
-  13 runtime M2 gates remain open.
+- Linux x86_64 clean consumer: built, installed, linked, and executed in
+  `totalcross/linux-amd64:v1.0.7` under QEMU x86_64 on the local Lima arm64 VM.
+  The image uses GCC 7.5.0 and GLIBC 2.27. ELF machine is X86-64, maximum
+  required GLIBC is 2.27, consumer SHA-256
+  `176678f5e731d7ada76c5d3002a94f23255d7393e820c94b4fb245e0ec1975d4`, and
+  pinned Skia archive SHA-256
+  `cf91ad98d7f20365245cb2aa84dce825402b2838c05dee8d6d2b9cdbf076f8c3`.
+  Build and link logs are under
+  `build/mdb-linux-x86_64-totalcross-v1.0.7-headless-cpu-skia/`.
+- Linux aarch64 clean consumer: built, installed, linked, and executed in
+  `totalcross/linux-arm64:v1.0.7`. The image uses GCC 7.5.0 and GLIBC 2.27.
+  ELF machine is AArch64, maximum required GLIBC is 2.27, consumer SHA-256
+  `937c7303021cda20721db441eba28dc410b777d47f8dc352fae101cd1ae4f513`, and
+  pinned Skia archive SHA-256
+  `9c034d320313f3ce83868391fde6d01b1e8834fe97f42743727b72b2d0f66b26`.
+  Build and link logs are under
+  `build/mdb-linux-aarch64-totalcross-v1.0.7-headless-cpu-skia/`.
+- Linux armv7l clean consumer: built and installed with the exact v1.0.7
+  armhf rootfs sysroot, GCC 11.4 hard-float cross tools, and pinned r8 Skia,
+  libpng, and zlib-ng; the updated Skia renderer additionally compiled in
+  GCC 7.5 C++17 mode from the exact image. The consumer linked against the
+  exported packages and ran with `qemu-arm-static -cpu cortex-a7`. ELF is
+  32-bit ARM EABI5 with `Tag_ABI_VFP_args=VFP registers` and maximum GLIBC
+  2.27. Its merged CPU attribute says v8 because zlib-ng includes two
+  runtime-dispatched ARMv8 objects; all project, Skia, and libpng objects are
+  v7. The headless Skia pixel smoke passed with hash `b4a6c6d43e590ffe`, and
+  the PNG decode/text layout/render resource smoke also passed under the
+  Cortex-A7 model. Consumer SHA-256
+  `75eac80d42a6d1f8f11752ac6555fbd9259ea7cd4d08b97a76ac3e00150c442b`; Skia
+  archive SHA-256
+  `630ce8030425e9b91a88a8dc55e13020f36c438a68853433f2e5046e270d0e98`.
+  Build, clean consumer, and GCC 7.5 assembly logs/artifacts are under
+  `build/mdb-linux-armv7l-totalcross-v1.0.7-headless-cpu-skia/`.
+- ARMv7 headless Skia integration tests were also compiled from the installed
+  API and run on QEMU Cortex-A7: `mdb_headless_skia` produced the expected
+  deterministic pixel hash `b4a6c6d43e590ffe`, and `mdb_skia_resources`
+  passed PNG decoding, text layout, draw, and frame lifetime checks.
+- No physical Android device was available; API 24 emulator coverage passed.
+  Remote CI was not dispatched. iOS 13 runtime coverage remains open.
 
 ### M3 — Add portable Java API and JVM/JNI route
 
@@ -634,7 +680,30 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Azul Zulu lists a Windows x86 32-bit JDK 17. The local host is macOS arm64
   with Zulu JDK 17.0.12, so it cannot validate Windows x86 JNI execution.
 - The SDK/depot Linux image tags, Android API defaults, and iOS Xcode/deployment
-  metadata differ; M2 and M4 must resolve them with actual link/run evidence.
+  metadata differed. M2 resolved Linux with v1.0.7/GLIBC 2.27 consumer evidence
+  and aligned the mobile build floors; M4 must preserve those package profiles.
+- A native Ubuntu 22.04 arm64 build required GLIBC_2.34, newer than the
+  TotalCross v1.0.7 images' GLIBC_2.27. Building and running the clean
+  x86_64/aarch64 consumers in their exact Ubuntu 18.04 image profiles reduced
+  the maximum requirement to GLIBC_2.27 and passed in both targets.
+- The first Linux package configuration selected the x86_64 Skia archive for
+  every Linux processor. The Doodle build and installed-package config now map
+  x86_64, aarch64, and armv7l explicitly and fail for other Linux processors.
+  CMake 3.22 also needs `find_package(OpenGL COMPONENTS OpenGL EGL)` to expose
+  the Skia r8 `OpenGL::EGL` target; the build and installed config now export
+  both imported targets.
+- GCC 7.5's libstdc++ in the TotalCross image does not provide the C++17
+  non-const `std::string::data()` symbol emitted by the renderer. Replacing the
+  two calls with `c_str()` made the installed Skia consumer link against the
+  SDK runtime. The changed renderer also compiled with the image's GCC 7.5
+  headers and C++17 mode.
+- The armv7l image cannot directly start on the local aarch64 Lima kernel,
+  including with its registered QEMU binfmt handler. M2 instead used the
+  image's extracted armhf sysroot, hard-float GCC 11 cross tools, pinned Skia,
+  libpng, and zlib-ng, and QEMU user-mode. The clean consumer runs under both
+  `qemu-arm-static` and the Cortex-A7 CPU model. Its ELF is ARM EABI5 with VFP
+  arguments and maximum GLIBC_2.27. This proves the linked ABI and target
+  runtime on ARMv7 but is not a native GCC 7.5 package build.
 - At the exact TotalCross source SHA, Gradle already declares SDK/target 36,
   minSdk 24, NDK 28.2.13676358, and iOS 13.0 on xcode-27. MDB Gradle still
   declares SDK/target 35 and its mobile workflows only inspect source files.
@@ -697,6 +766,12 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Release build with `_ITERATOR_DEBUG_LEVEL=0`. Only Release `/MT` is claimed
   from this cross toolchain; the canonical Visual Studio builder must validate
   its separate Debug profile.
+- The armv7l zlib-ng archive contains two ARMv8-annotated CRC/insert objects in
+  its runtime-dispatched archive. The linked consumer therefore advertises
+  `Tag_CPU_arch=v8` despite every Skia, pinned libpng, and project object being
+  ARMv7. The CPU-dispatched headless draw and PNG/text resource integration
+  tests both passed under Cortex-A7; the optional ARMv8 functions were not
+  executed on the tested path.
 
 ## Decision Log
 
@@ -712,10 +787,10 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   artifacts unchanged.
 - Decision: treat Android API 24 and both iOS arm64 destinations as a mobile
   build/link gate independent of runtime availability.
-  Rationale: the local machine has the required NDK and Xcode toolchains but no
-  Android emulator/device and no iOS 13 runtime. This permits verifiable
-  build/link conclusions while keeping API 24 device and iOS 13 runtime claims
-  distinct.
+  Rationale: the local machine has the required NDK and Xcode toolchains, an
+  Android API 24 emulator, and a modern iOS 27.2 simulator, but no physical
+  Android device or iOS 13 runtime. This keeps the API 24 and modern simulator
+  runtime evidence distinct from physical-device and iOS 13 runtime claims.
 - Decision: keep TotalCross's source pin at depot base
   0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a, and set MDB's
   deps/totalcross-depot-tools.ref to tested local policy descendant
@@ -730,12 +805,23 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Rationale: the source APIs have materially different signatures and success
   values; the first linked runtime exposed this mismatch before the SDL2 lane
   was accepted.
+- Decision: build and export Linux Skia archives by explicit processor, and
+  discover both OpenGL and EGL for the Linux r8 renderer.
+  Rationale: the x86_64-only selection failed on the aarch64 SDK container,
+  while CMake 3.22 did not create `OpenGL::EGL` from an unqualified OpenGL
+  lookup. Clean installed consumers now link for x86_64, aarch64, and armv7l.
+- Decision: retain `std::string::c_str()` at the Skia text boundaries for the
+  C++17 renderer.
+  Rationale: it preserves the read-only text contract and links against the
+  GCC 7.5 libstdc++ shipped in TotalCross's Linux SDK images; C++17's mutable
+  `data()` overload is absent there.
 - Decision: qualify the SDK/depot Linux image mismatch and iOS prebuilt
-  deployment floor before accepting artifacts; do not change central policies
-  based on names alone.
-  Rationale: image and manifest labels identify different toolchains. Linux
-  consumer evidence remains open; M2 now has object and consumer evidence for
-  locally rebuilt iOS slices.
+  deployment floor using actual consumer objects and runtime checks; do not
+  change central policies based on names alone.
+  Rationale: a native Ubuntu 22.04 consumer exceeded the SDK's GLIBC_2.27
+  baseline, while consumers built in the v1.0.7 images fit it. The armv7l
+  consumer uses the exact image sysroot and a Cortex-A7 QEMU runtime because
+  the local aarch64 guest cannot launch its arm32 container directly.
 - Decision: keep published Skia r8 artifacts immutable and rebuild locally
   from its exact pinned source revision with explicit iOS 13.0 device and 14.0
   arm64 simulator minimums. Pass each minimum through both the GN argument and
@@ -851,8 +937,6 @@ published and no change was merged into a default branch.
 
 ## Risks and Open Questions
 
-- Resolve Linux v1.0.7 versus v2.0.4 container ABI compatibility, especially
-  glibc symbol requirements and ARMv7 calling convention, before M2 claims.
 - Run the Android app on physical API 24 hardware when available; APK metadata,
   clean static consumer link, and Android 7/API 24 arm64 emulator smoke pass.
 - Run on an iOS 13 device/runtime. M2 verified the iOS 13 device archive and
@@ -860,6 +944,9 @@ published and no change was merged into a default branch.
 - Carry the selected Roboto font's license notice into the pilot fixture.
 - Build and run the required Windows x86 JNI profile only with an actual
   32-bit Java 17 process and I386 library.
+- Validate the Win32 x86 package on the canonical Windows Server 2022 / Visual
+  Studio 17 2022 `-A Win32` builder when a local or authorized runner is
+  available; the current clang-cl/xwin lane is supplemental cross-link evidence.
 
 ## Idempotence and Recovery
 
@@ -888,7 +975,9 @@ and locally available native profile checks passed as listed above.
 
 M2 has passed SDL2 desktop, Android API 24 APK/link, rebuilt iOS device 13.0
 and simulator 14.0 archive/consumer gates, a modern iOS simulator smoke, and a
-Win32 x86 Release cross-build/clean static consumer link. The published iOS r8
-archives remain incompatible with the target floors. Physical Android device
-coverage, iOS 13 device runtime, Linux consumer lanes, and canonical Windows
-Visual Studio validation remain open.
+Win32 x86 Release cross-build/clean static consumer link. Linux x86_64,
+aarch64, and ARMv7 hard-float clean consumers now link and run against the
+TotalCross v1.0.7 / GLIBC 2.27 targets. The published iOS r8 archives remain
+incompatible with the target floors. Physical Android device coverage, iOS 13
+device runtime, canonical Windows Visual Studio validation, and Windows x86
+JNI execution remain open.
