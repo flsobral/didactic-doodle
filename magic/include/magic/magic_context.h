@@ -14,6 +14,7 @@ void magic_context_destroy(MagicContext *context);
 MagicResult magic_context_resize(MagicContext *context, uint32_t width, uint32_t height, float scale);
 MagicResult magic_context_begin_frame(MagicContext *context, MagicFrame **out_frame);
 MagicResult magic_context_end_frame(MagicContext *context, MagicFrame *frame);
+MagicResult magic_context_discard_frame(MagicContext *context, MagicFrame *frame);
 MagicBackend magic_context_backend(const MagicContext *context);
 const char *magic_context_backend_name(const MagicContext *context);
 const char *magic_context_backend_version(const MagicContext *context);

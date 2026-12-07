@@ -1,14 +1,99 @@
 /* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
 /* SPDX-License-Identifier: LGPL-2.1-only */
-#include <doodle/doodle_renderer.h>
+#include "doodle_internal.h"
+#include <stddef.h>
 #include <stdlib.h>
-struct DoodleRenderer { const DoodleRendererProvider *provider; void *state; DoodleCanvas *active; };
-DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, MagicContext *magic, const DoodleRendererConfig *config, DoodleRenderer **out_renderer) {
- DoodleRenderer *renderer; if (!provider || !magic || !config || !out_renderer || provider->struct_size < sizeof(*provider) || provider->abi_version != DOODLE_ABI_VERSION || config->struct_size < sizeof(*config) || config->abi_version != DOODLE_ABI_VERSION || !provider->create || !provider->begin_frame || !provider->end_frame) return DOODLE_ERROR_INVALID_ARGUMENT;
- renderer = calloc(1, sizeof(*renderer)); if (!renderer) return DOODLE_ERROR_OUT_OF_MEMORY; renderer->provider = provider; if (provider->create(magic, config, &renderer->state) != DOODLE_OK) { free(renderer); return DOODLE_ERROR_RENDERER; } *out_renderer = renderer; return DOODLE_OK;
+
+void doodle_renderer_retain_internal(DoodleRenderer *renderer) {
+    (void)atomic_fetch_add_explicit(&renderer->ref_count, 1U, memory_order_relaxed);
 }
-void doodle_renderer_destroy(DoodleRenderer *renderer) { if (renderer) { if (renderer->provider->destroy) renderer->provider->destroy(renderer->state); free(renderer); } }
-DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *frame, DoodleCanvas **out_canvas) { DoodleResult result; if (!renderer || !frame || !out_canvas || renderer->active) return DOODLE_ERROR_INVALID_ARGUMENT; result = renderer->provider->begin_frame(renderer->state, frame, out_canvas); if (result == DOODLE_OK) renderer->active = *out_canvas; return result; }
-DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *canvas) { DoodleResult result; if (!renderer || !canvas || renderer->active != canvas) return DOODLE_ERROR_INVALID_ARGUMENT; result = renderer->provider->end_frame(renderer->state, canvas); renderer->active = 0; return result; }
+
+void doodle_renderer_release_internal(DoodleRenderer *renderer) {
+    if (!renderer || atomic_fetch_sub_explicit(&renderer->ref_count, 1U, memory_order_acq_rel) != 1U) return;
+    if (renderer->provider->destroy) renderer->provider->destroy(renderer->state);
+    free(renderer);
+}
+
+DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, MagicContext *magic, const DoodleRendererConfig *config, DoodleRenderer **out_renderer) {
+    DoodleRenderer *renderer;
+    DoodleResult result;
+    size_t provider_prefix_size = offsetof(DoodleRendererProvider, canvas_ops);
+    if (!provider || !magic || !config || !out_renderer || provider->struct_size < provider_prefix_size ||
+        provider->abi_version != DOODLE_ABI_VERSION || config->struct_size < sizeof(*config) || config->abi_version != DOODLE_ABI_VERSION ||
+        !provider->create || !provider->begin_frame || !provider->end_frame) return DOODLE_ERROR_INVALID_ARGUMENT;
+    renderer = calloc(1, sizeof(*renderer));
+    if (!renderer) return DOODLE_ERROR_OUT_OF_MEMORY;
+    renderer->provider = provider;
+    atomic_init(&renderer->ref_count, 1U);
+    atomic_init(&renderer->destroy_requested, 0);
+    if (provider->struct_size >= provider_prefix_size + sizeof(provider->canvas_ops)) renderer->canvas_ops = provider->canvas_ops;
+    if (renderer->canvas_ops && (renderer->canvas_ops->struct_size < sizeof(*renderer->canvas_ops) || renderer->canvas_ops->abi_version != DOODLE_ABI_VERSION)) {
+        free(renderer);
+        return DOODLE_ERROR_VERSION;
+    }
+    if (renderer->canvas_ops && ((renderer->canvas_ops->create_png_image && !renderer->canvas_ops->destroy_image) ||
+        (renderer->canvas_ops->draw_image && !renderer->canvas_ops->create_png_image) ||
+        (renderer->canvas_ops->create_text_layout && !renderer->canvas_ops->destroy_text_layout) ||
+        (renderer->canvas_ops->draw_text_layout && !renderer->canvas_ops->create_text_layout))) {
+        free(renderer);
+        return DOODLE_ERROR_INVALID_ARGUMENT;
+    }
+    result = provider->create(magic, config, &renderer->state);
+    if (result != DOODLE_OK) {
+        if (renderer->state && provider->destroy) provider->destroy(renderer->state);
+        free(renderer);
+        return result;
+    }
+    *out_renderer = renderer;
+    return DOODLE_OK;
+}
+
+void doodle_renderer_destroy(DoodleRenderer *renderer) {
+    if (!renderer || atomic_exchange_explicit(&renderer->destroy_requested, 1, memory_order_acq_rel)) return;
+    if (renderer->active) (void)doodle_renderer_end_frame(renderer, &renderer->canvas);
+    doodle_renderer_release_internal(renderer);
+}
+
+DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *frame, DoodleCanvas **out_canvas) {
+    DoodleCanvas *native_canvas = NULL;
+    DoodleResult result;
+    if (!renderer || !frame || !out_canvas || renderer->active || atomic_load_explicit(&renderer->destroy_requested, memory_order_acquire)) return DOODLE_ERROR_INVALID_ARGUMENT;
+    result = renderer->provider->begin_frame(renderer->state, frame, &native_canvas);
+    if (result != DOODLE_OK) return result;
+    if (!native_canvas) return DOODLE_ERROR_RENDERER;
+    renderer->canvas.renderer = renderer;
+    renderer->canvas.native_canvas = native_canvas;
+    renderer->canvas.active = 1;
+    renderer->active = 1;
+    renderer->frame_resources = NULL;
+    doodle_renderer_retain_internal(renderer);
+    *out_canvas = &renderer->canvas;
+    return DOODLE_OK;
+}
+
+static void doodle_renderer_release_frame_resources(DoodleRenderer *renderer) {
+    DoodleFrameResource *resource = renderer->frame_resources;
+    renderer->frame_resources = NULL;
+    while (resource) {
+        DoodleFrameResource *next = resource->next;
+        if (resource->is_image) doodle_image_release((DoodleImage *)resource->resource);
+        else doodle_text_layout_release((DoodleTextLayout *)resource->resource);
+        free(resource);
+        resource = next;
+    }
+}
+
+DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *canvas) {
+    DoodleResult result;
+    if (!renderer || !canvas || !renderer->active || canvas != &renderer->canvas || !canvas->active) return DOODLE_ERROR_INVALID_ARGUMENT;
+    result = renderer->provider->end_frame(renderer->state, (DoodleCanvas *)canvas->native_canvas);
+    canvas->active = 0;
+    canvas->native_canvas = NULL;
+    renderer->active = 0;
+    doodle_renderer_release_frame_resources(renderer);
+    doodle_renderer_release_internal(renderer);
+    return result;
+}
+
 const char *doodle_renderer_name(const DoodleRenderer *renderer) { return renderer && renderer->provider && renderer->provider->name ? renderer->provider->name : "unknown"; }
 const char *doodle_renderer_version(const DoodleRenderer *renderer) { return renderer && renderer->provider && renderer->provider->version ? renderer->provider->version : "unknown"; }

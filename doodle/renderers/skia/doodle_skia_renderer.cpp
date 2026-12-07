@@ -1,12 +1,20 @@
 /* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
 /* SPDX-License-Identifier: LGPL-2.1-only */
 #include <doodle/doodle_renderer.h>
+#include <doodle/doodle_image.h>
 #include <magic/magic_interop.h>
 #include "include/core/SkCanvas.h"
+#include "include/codec/SkCodec.h"
+#include "include/core/SkBitmap.h"
 #include "include/core/SkColor.h"
+#include "include/core/SkData.h"
 #include "include/core/SkFont.h"
+#include "include/core/SkFontMetrics.h"
+#include "include/core/SkImage.h"
 #include "include/core/SkPaint.h"
+#include "include/core/SkSamplingOptions.h"
 #include "include/core/SkSurface.h"
+#include "include/core/SkTypeface.h"
 #include "include/gpu/GrBackendSurface.h"
 #include "include/gpu/GrDirectContext.h"
 #include "include/gpu/gl/GrGLInterface.h"
@@ -22,13 +30,17 @@
 #endif
 #include <memory>
 #include <new>
+#include <string>
+#include <utility>
 #include <unordered_map>
 
 #ifndef DOODLE_SKIA_VERSION
 #define DOODLE_SKIA_VERSION "external"
 #endif
 
-struct DoodleCanvas { SkCanvas *native; };
+struct DoodleSkiaCanvas { SkCanvas *native; };
+struct DoodleSkiaImage { sk_sp<SkImage> image; };
+struct DoodleSkiaText { std::string text; SkFont font; SkPaint paint; };
 struct DoodleSkiaState { sk_sp<SkSurface> surface; sk_sp<GrDirectContext> opengl;
 #if defined(SK_METAL)
   sk_sp<GrDirectContext> metal;
@@ -36,7 +48,7 @@ struct DoodleSkiaState { sk_sp<SkSurface> surface; sk_sp<GrDirectContext> opengl
 #if defined(SK_VULKAN)
   sk_sp<GrDirectContext> vulkan; GrVkExtensions vulkan_extensions; std::unordered_map<uint64_t, sk_sp<SkSurface>> vulkan_surfaces; uint64_t vulkan_generation = 0; MagicVulkanInterop vulkan_frame{};
 #endif
-  DoodleCanvas canvas; };
+  DoodleSkiaCanvas canvas; };
 static SkColor4f skia_color(DoodleColor color) { return { color.r, color.g, color.b, color.a }; }
 static SkPaint skia_paint(DoodlePaint paint) { SkPaint result; result.setColor4f(skia_color(paint.color), nullptr); result.setStyle(paint.style == DOODLE_PAINT_STROKE ? SkPaint::kStroke_Style : SkPaint::kFill_Style); result.setStrokeWidth(paint.stroke_width); result.setAntiAlias(true); return result; }
 static DoodleResult skia_create(MagicContext *, const DoodleRendererConfig *, void **out_state) { DoodleSkiaState *state = new (std::nothrow) DoodleSkiaState{}; if (!state) return DOODLE_ERROR_OUT_OF_MEMORY; *out_state = state; return DOODLE_OK; }
@@ -87,7 +99,7 @@ static DoodleResult skia_begin(void *value, MagicFrame *frame, DoodleCanvas **ou
         GrBackendRenderTarget target((int)vulkan.width, (int)vulkan.height, image); SkColorType color_type = (vulkan.image_format == VK_FORMAT_B8G8R8A8_UNORM || vulkan.image_format == VK_FORMAT_B8G8R8A8_SRGB) ? kBGRA_8888_SkColorType : kRGBA_8888_SkColorType;
         found = state->vulkan_surfaces.emplace(vulkan.image, SkSurface::MakeFromBackendRenderTarget(state->vulkan.get(), target, kTopLeft_GrSurfaceOrigin, color_type, nullptr, nullptr)).first; }
       state->surface = found->second;
-      if (state->surface) { GrBackendSemaphore wait; wait.initVulkan((VkSemaphore)vulkan.acquire_semaphore); if (!state->surface->wait(1, &wait)) state->surface.reset(); }
+      if (state->surface) { GrBackendSemaphore wait; wait.initVulkan((VkSemaphore)vulkan.acquire_semaphore); if (!state->surface->wait(1, &wait, false)) state->surface.reset(); }
       state->vulkan_frame = vulkan;
     }
 #else
@@ -95,25 +107,67 @@ static DoodleResult skia_begin(void *value, MagicFrame *frame, DoodleCanvas **ou
 #endif
   } else return DOODLE_ERROR_UNAVAILABLE;
   if (!state->surface) return DOODLE_ERROR_RENDERER;
-  state->canvas.native = state->surface->getCanvas(); *out_canvas = &state->canvas; return DOODLE_OK;
+  state->canvas.native = state->surface->getCanvas(); *out_canvas = reinterpret_cast<DoodleCanvas *>(&state->canvas); return DOODLE_OK;
 }
-static DoodleResult skia_end(void *value, DoodleCanvas *canvas) { DoodleSkiaState *state = static_cast<DoodleSkiaState *>(value); if (!state || canvas != &state->canvas || !state->surface) return DOODLE_ERROR_INVALID_ARGUMENT;
+static DoodleResult skia_end(void *value, DoodleCanvas *canvas) { DoodleSkiaState *state = static_cast<DoodleSkiaState *>(value); if (!state || canvas != reinterpret_cast<DoodleCanvas *>(&state->canvas) || !state->surface) return DOODLE_ERROR_INVALID_ARGUMENT;
 #if defined(SK_VULKAN)
   if (state->vulkan_frame.render_complete_semaphore) { GrBackendSemaphore signal; GrFlushInfo info{}; signal.initVulkan((VkSemaphore)state->vulkan_frame.render_complete_semaphore); info.fNumSemaphores = 1; info.fSignalSemaphores = &signal; state->surface->flush(SkSurface::BackendSurfaceAccess::kPresent, info); if (!state->vulkan || !state->vulkan->submit()) return DOODLE_ERROR_RENDERER; state->vulkan_frame = {}; }
   else
 #endif
   state->surface->flushAndSubmit(); state->canvas.native = nullptr; state->surface.reset(); return DOODLE_OK; }
-static const DoodleRendererProvider provider = { sizeof(DoodleRendererProvider), DOODLE_ABI_VERSION, "Skia", skia_create, skia_destroy, skia_begin, skia_end, nullptr, nullptr, nullptr, nullptr, DOODLE_SKIA_VERSION };
+static DoodleSkiaCanvas *skia_canvas(void *value) { return static_cast<DoodleSkiaCanvas *>(value); }
+static DoodleResult skia_save(void *, void *canvas) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->save(); return DOODLE_OK; }
+static DoodleResult skia_restore(void *, void *canvas) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->restore(); return DOODLE_OK; }
+static DoodleResult skia_translate(void *, void *canvas, float x, float y) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->translate(x,y); return DOODLE_OK; }
+static DoodleResult skia_scale(void *, void *canvas, float x, float y) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->scale(x,y); return DOODLE_OK; }
+static DoodleResult skia_rotate(void *, void *canvas, float degrees) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->rotate(degrees); return DOODLE_OK; }
+static DoodleResult skia_clip(void *, void *canvas, DoodleRect rect) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->clipRect(SkRect::MakeXYWH(rect.x,rect.y,rect.width,rect.height)); return DOODLE_OK; }
+static DoodleResult skia_clear(void *, void *canvas, DoodleColor color) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->clear(skia_color(color)); return DOODLE_OK; }
+static DoodleResult skia_rect(void *, void *canvas, DoodleRect rect, DoodlePaint paint) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->drawRect(SkRect::MakeXYWH(rect.x,rect.y,rect.width,rect.height),skia_paint(paint)); return DOODLE_OK; }
+static DoodleResult skia_round_rect(void *, void *canvas, DoodleRect rect, float radius, DoodlePaint paint) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->drawRoundRect(SkRect::MakeXYWH(rect.x,rect.y,rect.width,rect.height),radius,radius,skia_paint(paint)); return DOODLE_OK; }
+static DoodleResult skia_line(void *, void *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->drawLine(a.x,a.y,b.x,b.y,skia_paint(paint)); return DOODLE_OK; }
+static DoodleResult skia_circle(void *, void *canvas, DoodlePoint center, float radius, DoodlePaint paint) { auto *c=skia_canvas(canvas); if(!c||!c->native)return DOODLE_ERROR_INVALID_ARGUMENT; c->native->drawCircle(center.x,center.y,radius,skia_paint(paint)); return DOODLE_OK; }
+static DoodleResult skia_image_create(void *, const uint8_t *bytes, uint64_t length, void **out_image, uint32_t *out_width, uint32_t *out_height) {
+  if(!bytes||!out_image||!out_width||!out_height||length>SIZE_MAX)return DOODLE_ERROR_INVALID_ARGUMENT;
+  auto data=SkData::MakeWithCopy(bytes,(size_t)length); if(!data)return DOODLE_ERROR_OUT_OF_MEMORY;
+  auto codec=SkCodec::MakeFromData(std::move(data)); if(!codec)return DOODLE_ERROR_RENDERER;
+  const SkImageInfo decoded_info=SkImageInfo::Make(codec->getInfo().width(),codec->getInfo().height(),kRGBA_8888_SkColorType,kPremul_SkAlphaType);
+  SkBitmap decoded; if(!decoded.tryAllocPixels(decoded_info))return DOODLE_ERROR_OUT_OF_MEMORY;
+  if(codec->getPixels(decoded_info,decoded.getPixels(),decoded.rowBytes())!=SkCodec::kSuccess)return DOODLE_ERROR_RENDERER;
+  decoded.setImmutable();
+  auto *image=new(std::nothrow) DoodleSkiaImage{}; if(!image)return DOODLE_ERROR_OUT_OF_MEMORY;
+  image->image=SkImage::MakeFromBitmap(decoded);
+  if(!image->image){delete image;return DOODLE_ERROR_RENDERER;}
+  *out_width=(uint32_t)image->image->width(); *out_height=(uint32_t)image->image->height(); *out_image=image; return DOODLE_OK;
+}
+static void skia_image_destroy(void *, void *image) { delete static_cast<DoodleSkiaImage *>(image); }
+static DoodleResult skia_draw_image(void *, void *canvas, void *image_value, DoodleRect destination, uint32_t sampling) {
+  auto *c=skia_canvas(canvas); auto *image=static_cast<DoodleSkiaImage *>(image_value); if(!c||!c->native||!image||!image->image)return DOODLE_ERROR_INVALID_ARGUMENT;
+  SkPaint paint; paint.setFilterQuality(sampling == DOODLE_IMAGE_SAMPLING_NEAREST ? kNone_SkFilterQuality : kLow_SkFilterQuality);
+  c->native->drawImageRect(image->image,SkRect::MakeXYWH(destination.x,destination.y,destination.width,destination.height),&paint); return DOODLE_OK;
+}
+static DoodleResult skia_text_create(void *, const char *text, DoodleTextStyle style, void **out_layout, DoodleTextMetrics *out_metrics) {
+  if(!text||!out_layout||!out_metrics)return DOODLE_ERROR_INVALID_ARGUMENT;
+  auto *layout=new(std::nothrow) DoodleSkiaText{}; if(!layout)return DOODLE_ERROR_OUT_OF_MEMORY;
+  try { layout->text=text; } catch (...) { delete layout; return DOODLE_ERROR_OUT_OF_MEMORY; }
+  if(style.family&&style.family[0]) layout->font.setTypeface(SkTypeface::MakeFromName(style.family,SkFontStyle::Normal()));
+  layout->font.setSize(style.size); layout->paint.setColor4f(skia_color(style.color),nullptr); layout->paint.setAntiAlias(true);
+  SkRect bounds=SkRect::MakeEmpty(); SkFontMetrics font_metrics{};
+  float advance=layout->font.measureText(layout->text.data(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
+  layout->font.getMetrics(&font_metrics);
+  *out_metrics=(DoodleTextMetrics){sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-font_metrics.fAscent,font_metrics.fDescent,font_metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
+  *out_layout=layout; return DOODLE_OK;
+}
+static void skia_text_destroy(void *, void *layout) { delete static_cast<DoodleSkiaText *>(layout); }
+static DoodleResult skia_draw_text(void *, void *canvas, void *layout_value, float x, float baseline_y) {
+  auto *c=skia_canvas(canvas); auto *layout=static_cast<DoodleSkiaText *>(layout_value); if(!c||!c->native||!layout)return DOODLE_ERROR_INVALID_ARGUMENT;
+  c->native->drawSimpleText(layout->text.data(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
+}
+
+static const DoodleRendererCanvasOps canvas_ops = {
+  sizeof(DoodleRendererCanvasOps), DOODLE_ABI_VERSION, skia_save, skia_restore, skia_translate, skia_scale,
+  skia_rotate, skia_clip, skia_clear, skia_rect, skia_round_rect, skia_line, skia_circle,
+  skia_image_create, skia_image_destroy, skia_draw_image, skia_text_create, skia_text_destroy, skia_draw_text
+};
+static const DoodleRendererProvider provider = { sizeof(DoodleRendererProvider), DOODLE_ABI_VERSION, "Skia", skia_create, skia_destroy, skia_begin, skia_end, nullptr, nullptr, nullptr, nullptr, DOODLE_SKIA_VERSION, &canvas_ops };
 extern "C" const DoodleRendererProvider *doodle_skia_provider(void) { return &provider; }
-extern "C" void doodle_canvas_save(DoodleCanvas *canvas) { if (canvas && canvas->native) canvas->native->save(); }
-extern "C" void doodle_canvas_restore(DoodleCanvas *canvas) { if (canvas && canvas->native) canvas->native->restore(); }
-extern "C" void doodle_canvas_translate(DoodleCanvas *canvas, float x, float y) { if (canvas && canvas->native) canvas->native->translate(x, y); }
-extern "C" void doodle_canvas_scale(DoodleCanvas *canvas, float x, float y) { if (canvas && canvas->native) canvas->native->scale(x, y); }
-extern "C" void doodle_canvas_rotate(DoodleCanvas *canvas, float degrees) { if (canvas && canvas->native) canvas->native->rotate(degrees); }
-extern "C" void doodle_canvas_clip_rect(DoodleCanvas *canvas, DoodleRect rect) { if (canvas && canvas->native) canvas->native->clipRect(SkRect::MakeXYWH(rect.x, rect.y, rect.width, rect.height)); }
-extern "C" void doodle_canvas_clear(DoodleCanvas *canvas, DoodleColor color) { if (canvas && canvas->native) canvas->native->clear(skia_color(color)); }
-extern "C" void doodle_canvas_draw_rect(DoodleCanvas *canvas, DoodleRect rect, DoodlePaint paint) { if (canvas && canvas->native) canvas->native->drawRect(SkRect::MakeXYWH(rect.x, rect.y, rect.width, rect.height), skia_paint(paint)); }
-extern "C" void doodle_canvas_draw_round_rect(DoodleCanvas *canvas, DoodleRect rect, float radius, DoodlePaint paint) { if (canvas && canvas->native) canvas->native->drawRoundRect(SkRect::MakeXYWH(rect.x, rect.y, rect.width, rect.height), radius, radius, skia_paint(paint)); }
-extern "C" void doodle_canvas_draw_line(DoodleCanvas *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint) { if (canvas && canvas->native) canvas->native->drawLine(a.x, a.y, b.x, b.y, skia_paint(paint)); }
-extern "C" void doodle_canvas_draw_circle(DoodleCanvas *canvas, DoodlePoint point, float radius, DoodlePaint paint) { if (canvas && canvas->native) canvas->native->drawCircle(point.x, point.y, radius, skia_paint(paint)); }
-extern "C" void doodle_canvas_draw_text(DoodleCanvas *canvas, const char *text, float x, float y, DoodleTextStyle style) { if (canvas && canvas->native && text) { SkFont font(nullptr, style.size); SkPaint paint; paint.setColor4f(skia_color(style.color), nullptr); paint.setAntiAlias(true); canvas->native->drawString(text, x, y, font, paint); } }

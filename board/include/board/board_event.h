@@ -4,6 +4,8 @@
 #define BOARD_EVENT_H
 #include <stdint.h>
 #include "board_types.h"
+#define BOARD_EVENT_QUEUE_CAPACITY 256U
+#define BOARD_EVENT_DRAIN_MAX 64U
 #ifdef __cplusplus
 extern "C" {
 #endif

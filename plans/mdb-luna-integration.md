@@ -44,8 +44,9 @@ dirty checkouts and default branches were not edited.
 - [x] 2026-12-07: M0 source audit, profile matrix, pilot contract, fixture, and
   entry/exit gates committed in all three repositories. See the source commits
   in M0 Baselines and the companion plans.
-- [ ] M1: preserve ABI-2, add the minimal versioned Board/Magic/Doodle
-  contracts, complete the headless recorder and lifecycle tests.
+- [x] 2026-12-07: M1 preserved ABI-2 and added the versioned
+  Board/Magic/Doodle contracts, bounded events, frame discard, Canvas/resource
+  providers, and headless lifecycle coverage. See M1 validation below.
 - [ ] M2-M4: add and qualify SDL2; build and link all required static packages;
   stage packages, headers, provenance, and checksums.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
@@ -504,6 +505,19 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. Depot Skia does publish an arm64 simulator
   artifact, which still needs a clean consumer.
+- Local Skia caches available for M1 were 158dc9d7-r4, r5, and r7 rather than
+  the pilot-pinned r8 archive. The integration builds prove compatibility with
+  those local API revisions, not the pinned release artifact.
+- The installed NDK sysroot has `libvulkan.so` from API 26 upward, not at API
+  24. The local Android arm64 CPU/Skia compile therefore used API 26; the
+  application's API 24 deployment floor still needs a clean API-24 link check.
+- The SDL3/OpenGL smoke initially blocked in Cocoa's swap wait with a
+  non-active window. SDL3 now leaves GL swap nonblocking because Board's
+  scheduler owns the desktop frame cadence; the isolated three-frame smoke
+  then passed.
+- Vulkan validation exposed that Skia's default semaphore wait takes ownership
+  of the acquire semaphore. The provider now passes `false`, leaving the
+  semaphore owned and destroyed by Magic as required by the interop lifetime.
 
 ## Decision Log
 
@@ -523,6 +537,47 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - Decision: keep Windows x64 optional and separate from required Win32 x86.
   Rationale: current SDK ships Win32 x86 TCVM; a 64-bit Java host cannot load
   an I386 JNI library.
+- Decision: implement Board event delivery with a fixed-capacity 256-event
+  queue guarded by a short C11 atomic lock. Coalesce only adjacent compatible
+  resize, scale, pointer-move, and scroll events; never evict critical events;
+  return an explicit capacity error when the queue cannot preserve one.
+  Rationale: producers may post from platform threads while one Board consumer
+  drains bounded batches, and callbacks must run without the queue lock.
+- Decision: preserve the existing ABI-2 Doodle provider prefix and append a
+  size-checked canvas/resource operations table. Doodle core owns the public
+  canvas dispatch and resource references; legacy providers retain their
+  existing begin/end path.
+  Rationale: this enables one portable Canvas API without reinterpreting the
+  existing provider ABI or exposing renderer types in public headers.
+- Decision: use a provider-owned immutable text layout and PNG image object,
+  with Doodle-core ownership and frame-scoped retains.
+  Rationale: renderers can measure/decode with their native implementation;
+  an image or layout released during a frame remains valid through end_frame.
+- Decision: render CPU frames into a Magic-owned staging buffer and copy them
+  to the Board surface only on `magic_context_end_frame()`.
+  Rationale: writing into a mapped surface during an acquired frame would make
+  a discarded frame visible despite the new explicit discard operation.
+- Decision: defer `BoardApp` final destruction while a Board callback is active
+  and close the backend event sink before releasing it.
+  Rationale: an application may request destruction from an input, update, or
+  frame callback; shutdown must run once after the callback unwinds, and late
+  producer work must be rejected.
+- Decision: cap encoded PNG input at 64 MiB, decoded RGBA at 256 MiB, text at
+  1 MiB, and recorder output at 1024 commands.
+  Rationale: image, layout, and test-provider allocations must fail explicitly
+  before unbounded resource growth.
+- Decision: discard an acquired Vulkan image by waiting for device work and
+  recreating the swapchain when swapchain-maintenance support is unavailable.
+  Rationale: the image must not be presented or reused as an acquired frame;
+  the SDL3/MoltenVK validation smoke confirmed the release path twice.
+- Decision: keep SDL3/OpenGL swap nonblocking and let Board schedule desktop
+  frames at its normal cadence.
+  Rationale: a blocking Cocoa swap stalled the local headless smoke runner and
+  duplicated the pacing already performed by Board's event loop.
+- Decision: retain the pinned TotalCross dependency versions as the gate, even
+  though local M1 tests used available Skia r4/r5/r7 caches.
+  Rationale: local build evidence does not replace the exact r8 package/link
+  qualification in later artifact milestones.
 
 ## Validation and Acceptance
 
@@ -545,6 +600,35 @@ M1 entry command:
     cmake -S . -B build/mdb-headless -DBOARD_BACKEND=HEADLESS -DMAGIC_BACKEND=CPU -DDOODLE_RENDERER=NONE -DMDB_BUILD_TESTS=ON -DMDB_BUILD_EXAMPLES=OFF
     cmake --build build/mdb-headless
     ctest --test-dir build/mdb-headless --output-on-failure
+
+M1 results recorded on 2026-12-07 in the isolated `codex/mdb-luna-m1`
+worktree, based on M0 commit `f025ea0`:
+
+- The exact headless / CPU / NONE acceptance configuration built and passed
+  CTest 10/10, covering public C/C++ headers, architectural boundaries,
+  configuration rejection, Board events/scheduler/resize/close, Magic present
+  and discard, and Doodle provider/recorder behavior.
+- Headless / CPU / Skia using the local 158dc9d7-r7 cache built and passed
+  CTest 12/12, including deterministic frame output, PNG decode, text metrics,
+  and resource retention until `end_frame()`.
+- Standalone Board, Magic, and Doodle packages rebuilt, passed their tests
+  (2/2, 1/1, and 3/3), and installed their static targets, CMake exports, and
+  public headers. Installed headers match their layer include trees.
+- SDL3 / CPU / Skia passed CTest 12/12. SDL3 / OpenGL / Skia passed CTest
+  13/13 after the nonblocking swap adjustment. SDL3 / Metal / Skia passed
+  CTest 13/13. Each desktop demo test ran three frames.
+- SDL3 / Vulkan / Skia built and passed the validation-layer smoke: two
+  acquire/discard cycles followed by a three-frame presented demo, with no
+  Vulkan validation errors in captured stdout or stderr.
+- iOS simulator / CPU / Skia compiled successfully for arm64. No iOS simulator
+  was booted, so this is build evidence only.
+- Android native / CPU / Skia compiled for arm64-v8a with NDK 28.2 at API 26.
+  API 24 compatibility and APK/device execution remain unverified.
+
+The local renderer builds used cached Skia 158dc9d7-r4/r5/r7 artifacts; the
+exact pinned r8 dependency, the Windows and Linux consumer toolchains, and
+mobile runtime behavior are not part of this M1 evidence. No package was
+published and no change was merged into a default branch.
 
 ## Risks and Open Questions
 
@@ -575,5 +659,12 @@ TotalCrossSDK/agent-logs. Native build/package outputs are not part of M0.
 M0 committed a revision-pinned plan and profile matrix in all three planning
 repositories. The Java 17 converter test and depot target-resolution checks
 passed. M0 did not change runtime code, build profiles, package metadata, or
-published artifacts. M1 is the next runnable milestone; SDL2 and packaging
-gates remain dependent on M1.
+published artifacts.
+
+M1 is complete in the local isolated MDB worktree. ABI-2 remains intact; Board
+now exposes bounded/coalesced event delivery and metrics, Magic provides a
+present-or-discard frame lifecycle, and Doodle core dispatches portable Canvas
+operations with a recorder and immutable image/text resources. The acceptance
+and locally available native profile checks passed as listed above. SDL2 and
+packaging gates remain dependent on later milestones, and the exact pinned
+Skia r8 artifact and mobile runtime checks remain open.

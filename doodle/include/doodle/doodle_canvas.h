@@ -18,6 +18,8 @@ void doodle_canvas_draw_round_rect(DoodleCanvas *canvas, DoodleRect rect, float 
 void doodle_canvas_draw_line(DoodleCanvas *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint);
 void doodle_canvas_draw_circle(DoodleCanvas *canvas, DoodlePoint center, float radius, DoodlePaint paint);
 void doodle_canvas_draw_text(DoodleCanvas *canvas, const char *text, float x, float y, DoodleTextStyle style);
+DoodleResult doodle_canvas_draw_text_layout(DoodleCanvas *canvas, DoodleTextLayout *layout, float x, float baseline_y);
+DoodleResult doodle_canvas_draw_image(DoodleCanvas *canvas, DoodleImage *image, DoodleRect destination, DoodleImageSampling sampling);
 #ifdef __cplusplus
 }
 #endif

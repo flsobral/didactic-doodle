@@ -127,9 +127,15 @@ static uint64_t board_android_timestamp(void) {
     return (uint64_t)now.tv_sec * 1000000000ULL + (uint64_t)now.tv_nsec;
 }
 
+static void board_android_wake(void *data) {
+    BoardAndroidState *state = data;
+    if (!state || !state->app || !state->app->looper) return;
+    if (ALooper_forThread() != state->app->looper) ALooper_wake(state->app->looper);
+}
+
 static void board_android_emit(BoardBackend *backend, BoardEventType type) {
     BoardEvent event = {sizeof(BoardEvent), BOARD_ABI_VERSION, type, board_android_timestamp(), {{0}}};
-    if (backend && backend->event_sink) backend->event_sink(backend->event_data, &event);
+    if (backend) (void)board_backend_emit_event(backend, backend->event_sink, backend->event_data, &event);
 }
 
 static BoardResult board_android_resize(BoardAndroidState *state) {
@@ -168,7 +174,7 @@ static BoardResult board_android_resize(BoardAndroidState *state) {
     event.data.resize.width = width;
     event.data.resize.height = height;
     event.data.resize.scale = backend->scale;
-    if (backend->event_sink) backend->event_sink(backend->event_data, &event);
+    (void)board_backend_emit_event(backend, backend->event_sink, backend->event_data, &event);
     return BOARD_OK;
 }
 
@@ -302,7 +308,7 @@ static int32_t board_android_input(struct android_app *app, AInputEvent *input) 
     event.data.pointer.y = AMotionEvent_getY(input, 0);
     event.data.pointer.pointer_id = (uint32_t)AMotionEvent_getPointerId(input, 0);
     event.data.pointer.button = BOARD_POINTER_BUTTON_LEFT;
-    if (backend->event_sink) backend->event_sink(backend->event_data, &event);
+    (void)board_backend_emit_event(backend, backend->event_sink, backend->event_data, &event);
     return 1;
 }
 
@@ -341,6 +347,7 @@ static void board_android_frame(long timestamp_ns, void *data) {
     BoardAndroidState *state = (BoardAndroidState *)data;
     BoardBackend *backend = state ? state->backend : NULL;
     if (!backend || !backend->scheduler.running) return;
+    if (backend->event_sink) (void)board_backend_dispatch_events(backend, backend->event_sink, backend->event_data);
     if (state->window) {
         board_scheduler_request_frame(&backend->scheduler);
         board_backend_step(backend, (uint64_t)timestamp_ns);
@@ -363,7 +370,10 @@ static BoardResult board_android_run(BoardBackend *backend, BoardEventSink sink,
     while (backend->scheduler.running && !state->app->destroyRequested) {
         int events;
         struct android_poll_source *source = NULL;
-        if (ALooper_pollOnce(-1, NULL, &events, (void **)&source) >= 0 && source) source->process(state->app, source);
+        int ident = ALooper_pollOnce(-1, NULL, &events, (void **)&source);
+        if (ident >= 0 && source) source->process(state->app, source);
+        if (backend->event_sink) (void)board_backend_dispatch_events(backend, backend->event_sink, backend->event_data);
+        if (ident == ALOOPER_POLL_WAKE) (void)board_backend_step(backend, board_android_timestamp());
     }
     return BOARD_OK;
 }
@@ -419,6 +429,7 @@ BoardResult board_android_attach(BoardBackend *backend, void *native_app) {
     struct android_app *app = (struct android_app *)native_app;
     if (!backend || backend->kind != BOARD_BACKEND_ANDROID || !state || !app || state->app || app->userData) return BOARD_ERROR_INVALID_ARGUMENT;
     state->app = app;
+    board_scheduler_set_wake(&backend->scheduler, board_android_wake, state);
     app->userData = state;
     app->onAppCmd = board_android_command;
     app->onInputEvent = board_android_input;

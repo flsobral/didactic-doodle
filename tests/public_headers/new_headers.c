@@ -13,5 +13,8 @@
 #include <magic/magic_frame.h>
 #include <magic/magic_interop.h>
 #include <doodle/doodle_canvas.h>
+#include <doodle/doodle_image.h>
 #include <doodle/doodle_renderer.h>
+#include <doodle/doodle_recorder.h>
+#include <doodle/doodle_text.h>
 int main(void) { return (int)(BOARD_ABI_VERSION + MAGIC_ABI_VERSION + DOODLE_ABI_VERSION - 6u); }

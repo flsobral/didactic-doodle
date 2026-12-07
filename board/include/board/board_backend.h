@@ -20,6 +20,7 @@ const char *board_backend_version(const BoardBackend *backend);
 BoardNativeSurface *board_backend_surface(BoardBackend *backend);
 BoardFrameScheduler *board_backend_scheduler(BoardBackend *backend);
 BoardResult board_backend_post_event(BoardBackend *backend, const BoardEvent *event);
+BoardResult board_backend_drain_events(BoardBackend *backend, uint32_t max_events, BoardEvent *out_events, uint32_t *out_count);
 BoardResult board_backend_dispatch_events(BoardBackend *backend, BoardEventSink sink, void *user_data);
 BoardResult board_backend_step(BoardBackend *backend, uint64_t timestamp_ns);
 BoardResult board_backend_host_mode(const BoardBackend *backend, BoardHostMode *out_mode);

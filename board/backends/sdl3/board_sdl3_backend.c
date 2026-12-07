@@ -10,8 +10,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-typedef struct BoardSdl3Backend { SDL_Window *window; SDL_MetalView metal_view; unsigned vulkan_library_loaded : 1; } BoardSdl3Backend;
+typedef struct BoardSdl3Backend { SDL_Window *window; SDL_MetalView metal_view; Uint32 wake_event; unsigned vulkan_library_loaded : 1; } BoardSdl3Backend;
 static BoardSdl3Backend *board_sdl3(BoardBackend *backend) { return backend ? backend->implementation : NULL; }
+static void board_sdl3_wake(void *data) { BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); SDL_Event event = {0}; if (!state || !state->wake_event) return; event.type = state->wake_event; (void)SDL_PushEvent(&event); }
 static BoardPointerButton board_sdl3_button(Uint8 button) { if (button == SDL_BUTTON_LEFT) return BOARD_POINTER_BUTTON_LEFT; if (button == SDL_BUTTON_MIDDLE) return BOARD_POINTER_BUTTON_MIDDLE; if (button == SDL_BUTTON_RIGHT) return BOARD_POINTER_BUTTON_RIGHT; return BOARD_POINTER_BUTTON_NONE; }
 static BoardResult board_sdl3_map(void *data, void **pixels, uint32_t *width, uint32_t *height, uint32_t *stride, BoardPixelFormat *format, float *scale) {
     BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); SDL_Surface *surface;
@@ -23,7 +24,7 @@ static BoardResult board_sdl3_map(void *data, void **pixels, uint32_t *width, ui
     backend->width = (uint32_t)surface->w; backend->height = (uint32_t)surface->h; backend->stride = (uint32_t)surface->pitch; *pixels = surface->pixels; *width = backend->width; *height = backend->height; *stride = backend->stride; *scale = backend->scale; return BOARD_OK;
 }
 static BoardResult board_sdl3_present(void *data) { BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); return state && SDL_UpdateWindowSurface(state->window) ? BOARD_OK : BOARD_ERROR_PLATFORM; }
-static BoardResult board_sdl3_gl_create(void *data, void **out_context) { BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); SDL_GLContext context; if (!state || !out_context) return BOARD_ERROR_INVALID_ARGUMENT; context = SDL_GL_CreateContext(state->window); if (!context || !SDL_GL_MakeCurrent(state->window, context)) { if (context) SDL_GL_DestroyContext(context); return BOARD_ERROR_PLATFORM; } SDL_GL_SetSwapInterval(1); *out_context = context; return BOARD_OK; }
+static BoardResult board_sdl3_gl_create(void *data, void **out_context) { BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); SDL_GLContext context; if (!state || !out_context) return BOARD_ERROR_INVALID_ARGUMENT; context = SDL_GL_CreateContext(state->window); if (!context || !SDL_GL_MakeCurrent(state->window, context)) { if (context) SDL_GL_DestroyContext(context); return BOARD_ERROR_PLATFORM; } SDL_GL_SetSwapInterval(0); *out_context = context; return BOARD_OK; }
 static void board_sdl3_gl_destroy(void *data, void *context) { (void)data; if (context) SDL_GL_DestroyContext((SDL_GLContext)context); }
 static BoardResult board_sdl3_gl_make_current(void *data, void *context) { BoardBackend *backend = data; BoardSdl3Backend *state = board_sdl3(backend); return state && context && SDL_GL_MakeCurrent(state->window, (SDL_GLContext)context) ? BOARD_OK : BOARD_ERROR_PLATFORM; }
 static void *board_sdl3_gl_get_proc(void *data, const char *name) { (void)data; return name ? SDL_GL_GetProcAddress(name) : NULL; }
@@ -38,16 +39,39 @@ static void board_sdl3_event(BoardBackend *backend, const SDL_Event *native, Boa
     BoardEvent event = { sizeof(BoardEvent), BOARD_ABI_VERSION, BOARD_EVENT_NONE, SDL_GetTicksNS(), {{0}} };
     switch (native->type) {
         case SDL_EVENT_QUIT: event.type = BOARD_EVENT_QUIT; break;
-        case SDL_EVENT_WINDOW_RESIZED: case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: event.type = BOARD_EVENT_RESIZE; event.data.resize.width = (uint32_t)native->window.data1; event.data.resize.height = (uint32_t)native->window.data2; event.data.resize.scale = backend->scale; break;
+        case SDL_EVENT_WINDOW_RESIZED: case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: {
+            BoardSdl3Backend *state = board_sdl3(backend); int logical_width = 0, logical_height = 0, drawable_width = 0, drawable_height = 0;
+            if (!state || !SDL_GetWindowSize(state->window, &logical_width, &logical_height) || !SDL_GetWindowSizeInPixels(state->window, &drawable_width, &drawable_height) || logical_width <= 0 || logical_height <= 0 || drawable_width <= 0 || drawable_height <= 0) break;
+            event.type = BOARD_EVENT_RESIZE; event.data.resize.width = (uint32_t)drawable_width; event.data.resize.height = (uint32_t)drawable_height; event.data.resize.scale = (float)drawable_width / (float)logical_width; backend->scale = event.data.resize.scale; break;
+        }
         case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP: event.type = native->type == SDL_EVENT_MOUSE_BUTTON_DOWN ? BOARD_EVENT_POINTER_DOWN : BOARD_EVENT_POINTER_UP; event.data.pointer.x = native->button.x; event.data.pointer.y = native->button.y; event.data.pointer.button = board_sdl3_button(native->button.button); break;
         case SDL_EVENT_MOUSE_MOTION: event.type = BOARD_EVENT_POINTER_MOVE; event.data.pointer.x = native->motion.x; event.data.pointer.y = native->motion.y; break;
         case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP: event.type = native->type == SDL_EVENT_KEY_DOWN ? BOARD_EVENT_KEY_DOWN : BOARD_EVENT_KEY_UP; event.data.key.key = (int32_t)native->key.key; event.data.key.repeat = native->key.repeat; break;
         case SDL_EVENT_TEXT_INPUT: event.type = BOARD_EVENT_TEXT_INPUT; SDL_strlcpy(event.data.text.text, native->text.text, sizeof(event.data.text.text)); break;
         default: break;
     }
-    if (event.type != BOARD_EVENT_NONE) sink(data, &event);
+    if (event.type != BOARD_EVENT_NONE) (void)board_backend_emit_event(backend, sink, data, &event);
 }
-static BoardResult board_sdl3_run(BoardBackend *backend, BoardEventSink sink, void *data) { SDL_Event event; uint64_t last = SDL_GetTicksNS(); if (!backend || !sink) return BOARD_ERROR_INVALID_ARGUMENT; while (backend->scheduler.running) { while (SDL_PollEvent(&event)) board_sdl3_event(backend, &event, sink, data); uint64_t now = SDL_GetTicksNS(); if (now - last >= 16666667ULL) { board_scheduler_request_frame(&backend->scheduler); board_scheduler_step(&backend->scheduler, now); last = now; } else SDL_Delay(1); } return BOARD_OK; }
+static BoardResult board_sdl3_run(BoardBackend *backend, BoardEventSink sink, void *data) {
+    BoardSdl3Backend *state = board_sdl3(backend);
+    SDL_Event event = {0};
+    uint64_t last = SDL_GetTicksNS();
+    if (!backend || !state || !sink) return BOARD_ERROR_INVALID_ARGUMENT;
+    while (backend->scheduler.running) {
+        event = (SDL_Event){0};
+        (void)SDL_WaitEventTimeout(&event, 16);
+        if (event.type == state->wake_event) (void)board_backend_step(backend, SDL_GetTicksNS());
+        else if (event.type) board_sdl3_event(backend, &event, sink, data);
+        while (SDL_PollEvent(&event)) {
+            if (event.type == state->wake_event) (void)board_backend_step(backend, SDL_GetTicksNS());
+            else board_sdl3_event(backend, &event, sink, data);
+        }
+        uint64_t now = SDL_GetTicksNS();
+        (void)board_backend_step(backend, now);
+        if (now - last >= 16666667ULL) { (void)board_scheduler_request_frame(&backend->scheduler); (void)board_backend_step(backend, now); last = now; }
+    }
+    return BOARD_OK;
+}
 static void board_sdl3_dispose(BoardBackend *backend) { BoardSdl3Backend *state = board_sdl3(backend); if (state) { if (state->metal_view) SDL_Metal_DestroyView(state->metal_view); SDL_DestroyWindow(state->window);
 #if BOARD_BUILD_SDL3_VULKAN
     if (state->vulkan_library_loaded) SDL_Vulkan_UnloadLibrary();
@@ -73,7 +97,7 @@ BoardResult board_sdl3_backend_init(BoardBackend *backend, const BoardBackendCon
 #if BOARD_BUILD_SDL3_VULKAN
     state->vulkan_library_loaded = 1;
 #endif
-    state->window = SDL_CreateWindow(config->title ? config->title : "Magic Doodle Board", (int)config->width, (int)config->height, flags); if (!state->window) {
+    state->window = SDL_CreateWindow(config->title ? config->title : "Magic Doodle Board", (int)config->width, (int)config->height, flags); state->wake_event = SDL_RegisterEvents(1); if (!state->window || state->wake_event == (Uint32)-1) { if (state->window) SDL_DestroyWindow(state->window);
 #if BOARD_BUILD_SDL3_VULKAN
         SDL_Vulkan_UnloadLibrary();
 #endif
@@ -92,4 +116,4 @@ BoardResult board_sdl3_backend_init(BoardBackend *backend, const BoardBackendCon
 #if BOARD_BUILD_SDL3_VULKAN
     backend->surface.vulkan = (BoardSurfaceVulkanInterface){ sizeof(BoardSurfaceVulkanInterface), BOARD_ABI_VERSION, backend, board_sdl3_vk_extensions, board_sdl3_vk_create_surface, board_sdl3_vk_destroy_surface };
 #endif
-    backend->run = board_sdl3_run; backend->dispose = board_sdl3_dispose; return BOARD_OK; }
+    board_scheduler_set_wake(&backend->scheduler, board_sdl3_wake, backend); backend->run = board_sdl3_run; backend->dispose = board_sdl3_dispose; return BOARD_OK; }

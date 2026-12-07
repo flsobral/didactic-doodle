@@ -23,6 +23,8 @@ struct MagicVulkanState {
     uint32_t queue_family = 0;
     std::vector<VkImage> images;
     std::vector<VkSemaphore> render_semaphores;
+    VkSemaphore active_acquire_semaphore = VK_NULL_HANDLE;
+    VkFence active_acquire_fence = VK_NULL_HANDLE;
     uint32_t frame_slot = 0;
     uint32_t active_image = UINT32_MAX;
     uint64_t surface_generation = 0;
@@ -174,14 +176,16 @@ extern "C" MagicResult magic_vulkan_backend_resize(MagicContext *context, uint32
 }
 
 extern "C" MagicResult magic_vulkan_backend_begin_frame(MagicContext *context, MagicFrame *frame) {
-    MagicVulkanState *state = magic_vk(context); uint32_t image = 0; VkSemaphore acquire = VK_NULL_HANDLE; VkSemaphoreCreateInfo semaphore{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    MagicVulkanState *state = magic_vk(context); uint32_t image = 0; VkSemaphore acquire = VK_NULL_HANDLE; VkFence acquire_fence = VK_NULL_HANDLE; VkSemaphoreCreateInfo semaphore{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VkFenceCreateInfo fence{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
     if (!state || !frame || state->active_image != UINT32_MAX || state->swapchain == VK_NULL_HANDLE) return MAGIC_ERROR_INVALID_ARGUMENT;
     state->frame_slot = (uint32_t)(frame->sequence % state->render_semaphores.size());
-    if (vkCreateSemaphore(state->device, &semaphore, nullptr, &acquire) != VK_SUCCESS) return MAGIC_ERROR_SURFACE;
-    VkResult result = vkAcquireNextImageKHR(state->device, state->swapchain, UINT64_MAX, acquire, VK_NULL_HANDLE, &image);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR) { vkDestroySemaphore(state->device, acquire, nullptr); if (magic_vk_create_swapchain(state) != MAGIC_OK) return MAGIC_ERROR_SURFACE; return MAGIC_ERROR_SURFACE; }
-    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) { vkDestroySemaphore(state->device, acquire, nullptr); return MAGIC_ERROR_SURFACE; }
+    if (vkCreateSemaphore(state->device, &semaphore, nullptr, &acquire) != VK_SUCCESS || vkCreateFence(state->device, &fence, nullptr, &acquire_fence) != VK_SUCCESS) { if (acquire != VK_NULL_HANDLE) vkDestroySemaphore(state->device, acquire, nullptr); return MAGIC_ERROR_SURFACE; }
+    VkResult result = vkAcquireNextImageKHR(state->device, state->swapchain, UINT64_MAX, acquire, acquire_fence, &image);
+    if (result == VK_ERROR_OUT_OF_DATE_KHR) { vkDestroyFence(state->device, acquire_fence, nullptr); vkDestroySemaphore(state->device, acquire, nullptr); if (magic_vk_create_swapchain(state) != MAGIC_OK) return MAGIC_ERROR_SURFACE; return MAGIC_ERROR_SURFACE; }
+    if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) { vkDestroyFence(state->device, acquire_fence, nullptr); vkDestroySemaphore(state->device, acquire, nullptr); return MAGIC_ERROR_SURFACE; }
     state->active_image = image;
+    state->active_acquire_semaphore = acquire;
+    state->active_acquire_fence = acquire_fence;
     MagicVulkanInterop interop{};
     interop.struct_size = sizeof(interop); interop.abi_version = MAGIC_ABI_VERSION; interop.instance = magic_vk_handle(state->instance); interop.physical_device = magic_vk_handle(state->physical_device); interop.device = magic_vk_handle(state->device); interop.queue = magic_vk_handle(state->queue); interop.image = (uint64_t)state->images[image]; interop.acquire_semaphore = (uint64_t)acquire; interop.render_complete_semaphore = (uint64_t)state->render_semaphores[state->frame_slot]; interop.surface_generation = state->surface_generation; interop.device_features = &state->features; interop.queue_family = state->queue_family; interop.image_format = (uint32_t)state->format; interop.image_usage = (uint32_t)state->usage; interop.width = state->extent.width; interop.height = state->extent.height; interop.scale = 1.0f; interop.instance_extensions = state->instance_extensions.data(); interop.instance_extension_count = (uint32_t)state->instance_extensions.size(); interop.device_extensions = state->device_extensions.data(); interop.device_extension_count = (uint32_t)state->device_extensions.size();
     frame->vulkan = interop;
@@ -193,6 +197,29 @@ extern "C" MagicResult magic_vulkan_backend_end_frame(MagicContext *context, Mag
     VkPresentInfoKHR present{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR}; VkSemaphore wait = state->render_semaphores[state->frame_slot]; VkSwapchainKHR swapchain = state->swapchain; uint32_t image = state->active_image;
     present.waitSemaphoreCount = 1; present.pWaitSemaphores = &wait; present.swapchainCount = 1; present.pSwapchains = &swapchain; present.pImageIndices = &image;
     VkResult result = vkQueuePresentKHR(state->queue, &present); state->active_image = UINT32_MAX;
+    if (state->active_acquire_fence != VK_NULL_HANDLE) (void)vkWaitForFences(state->device, 1, &state->active_acquire_fence, VK_TRUE, UINT64_MAX);
+    (void)vkDeviceWaitIdle(state->device);
+    if (state->active_acquire_fence != VK_NULL_HANDLE) vkDestroyFence(state->device, state->active_acquire_fence, nullptr);
+    if (state->active_acquire_semaphore != VK_NULL_HANDLE) vkDestroySemaphore(state->device, state->active_acquire_semaphore, nullptr);
+    state->active_acquire_fence = VK_NULL_HANDLE;
+    state->active_acquire_semaphore = VK_NULL_HANDLE;
     if (result == VK_ERROR_OUT_OF_DATE_KHR) { (void)magic_vk_create_swapchain(state); return MAGIC_OK; }
     return (result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR) ? MAGIC_OK : MAGIC_ERROR_SURFACE;
+}
+
+extern "C" MagicResult magic_vulkan_backend_discard_frame(MagicContext *context, MagicFrame *) {
+    MagicVulkanState *state = magic_vk(context);
+    if (!state || state->active_image == UINT32_MAX) return MAGIC_ERROR_INVALID_ARGUMENT;
+    /* Without VK_EXT_swapchain_maintenance1, retire the acquired image by
+       waiting for device work and rebuilding the swapchain. This never
+       presents the discarded image and avoids returning it to a later frame. */
+    if (state->active_acquire_fence != VK_NULL_HANDLE && vkWaitForFences(state->device, 1, &state->active_acquire_fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS) return MAGIC_ERROR_SURFACE;
+    if (vkDeviceWaitIdle(state->device) != VK_SUCCESS) return MAGIC_ERROR_SURFACE;
+    if (state->active_acquire_fence != VK_NULL_HANDLE) vkDestroyFence(state->device, state->active_acquire_fence, nullptr);
+    if (state->active_acquire_semaphore != VK_NULL_HANDLE) vkDestroySemaphore(state->device, state->active_acquire_semaphore, nullptr);
+    state->active_acquire_fence = VK_NULL_HANDLE;
+    state->active_acquire_semaphore = VK_NULL_HANDLE;
+    state->active_image = UINT32_MAX;
+    if (magic_vk_create_swapchain(state) != MAGIC_OK) return MAGIC_ERROR_SURFACE;
+    return MAGIC_OK;
 }

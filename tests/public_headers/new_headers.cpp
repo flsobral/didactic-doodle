@@ -8,5 +8,8 @@ extern "C" {
 #include <board/board_native_view.h>
 #include <magic/magic_context.h>
 #include <doodle/doodle_renderer.h>
+#include <doodle/doodle_image.h>
+#include <doodle/doodle_recorder.h>
+#include <doodle/doodle_text.h>
 }
 int main() { return 0; }

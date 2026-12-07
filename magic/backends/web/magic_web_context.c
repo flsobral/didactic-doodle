@@ -54,3 +54,4 @@ MagicResult magic_web_backend_begin_frame(MagicContext *context, MagicFrame *fra
 }
 
 MagicResult magic_web_backend_end_frame(MagicContext *context, MagicFrame *frame) { (void)frame; return context && context->backend_data ? MAGIC_OK : MAGIC_ERROR_INVALID_ARGUMENT; }
+MagicResult magic_web_backend_discard_frame(MagicContext *context, MagicFrame *frame) { (void)frame; return context && context->backend_data ? MAGIC_OK : MAGIC_ERROR_INVALID_ARGUMENT; }

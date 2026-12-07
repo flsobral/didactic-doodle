@@ -88,6 +88,23 @@ static BoardResult board_ios_map(void *data, void **pixels, uint32_t *width, uin
 - (void)stopFrames;
 @end
 
+static void board_ios_stop(BoardBackend *backend) {
+    BoardIosState *state = backend ? (BoardIosState *)backend->implementation : NULL;
+    BoardIosView *view = state ? (__bridge BoardIosView *)state->view : nil;
+    [view stopFrames];
+}
+
+static void board_ios_wake(void *data) {
+    BoardIosView *view = (__bridge BoardIosView *)data;
+    if (!view || [NSThread isMainThread]) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        BoardBackend *backend = view->_board_backend;
+        if (!backend || !backend->event_sink) return;
+        (void)board_backend_dispatch_events(backend, backend->event_sink, backend->event_data);
+        (void)board_backend_step(backend, board_ios_timestamp(CACurrentMediaTime()));
+    });
+}
+
 @implementation BoardIosView
 + (Class)layerClass {
 #if BOARD_BUILD_IOS_OPENGL
@@ -142,8 +159,8 @@ static BoardResult board_ios_map(void *data, void **pixels, uint32_t *width, uin
 - (void)emitTouch:(UITouch *)touch type:(BoardEventType)type {
     CGPoint point = [touch locationInView:self];
     BoardEvent event = {sizeof(BoardEvent), BOARD_ABI_VERSION, type, board_ios_timestamp(CACurrentMediaTime()), {{0}}};
-    event.data.pointer.x = point.x * self.contentScaleFactor;
-    event.data.pointer.y = point.y * self.contentScaleFactor;
+    event.data.pointer.x = point.x;
+    event.data.pointer.y = point.y;
     event.data.pointer.button = BOARD_POINTER_BUTTON_LEFT;
     event.data.pointer.pointer_id = (uint32_t)(uintptr_t)touch;
     board_backend_post_event(_board_backend, &event);
@@ -317,7 +334,9 @@ static void board_ios_dispose(BoardBackend *backend) {
 #if BOARD_BUILD_IOS_OPENGL
     if (state->active_gl) board_ios_gl_destroy(state, state->active_gl);
 #endif
-    [(__bridge BoardIosView *)state->view stopFrames];
+    BoardIosView *view = (__bridge BoardIosView *)state->view;
+    view->_board_backend = NULL;
+    [view stopFrames];
     CFBridgingRelease(state->view);
     free(state);
     free(backend->pixels);
@@ -342,6 +361,7 @@ extern "C" BoardResult board_ios_backend_init(BoardBackend *backend, const Board
     state->backend = backend;
     state->view = (void *)CFBridgingRetain(view);
     backend->implementation = state;
+    board_scheduler_set_wake(&backend->scheduler, board_ios_wake, state->view);
     backend->native_slot_create = board_ios_slot_create;
     backend->native_slot_destroy = board_ios_slot_destroy;
     backend->native_slot_apply = board_ios_slot_apply;
@@ -353,6 +373,7 @@ extern "C" BoardResult board_ios_backend_init(BoardBackend *backend, const Board
     backend->surface.metal = (BoardSurfaceMetalInterface){sizeof(BoardSurfaceMetalInterface), BOARD_ABI_VERSION, (__bridge void *)view.layer, backend->width, backend->height, backend->scale};
 #endif
     backend->start = board_ios_start;
+    backend->stop = board_ios_stop;
     backend->dispose = board_ios_dispose;
     return BOARD_OK;
 }

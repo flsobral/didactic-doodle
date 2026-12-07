@@ -12,6 +12,7 @@ uint32_t magic_frame_height(const MagicFrame *frame);
 uint32_t magic_frame_stride(const MagicFrame *frame);
 float magic_frame_scale(const MagicFrame *frame);
 uint64_t magic_frame_sequence(const MagicFrame *frame);
+uint64_t magic_frame_surface_generation(const MagicFrame *frame);
 int magic_frame_is_valid(const MagicFrame *frame);
 #ifdef __cplusplus
 }

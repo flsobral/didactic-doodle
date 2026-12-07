@@ -22,6 +22,10 @@ if(NOT TARGET Magic::Magic)
 endif()
 add_library(doodle_core
   src/doodle_renderer.c
+  src/doodle_canvas.c
+  src/doodle_image.c
+  src/doodle_text.c
+  src/doodle_recorder.c
   renderers/blend2d/doodle_blend2d_stub.c
   renderers/nanovg/doodle_nanovg_stub.c
   renderers/vello/doodle_vello_stub.c)
@@ -155,6 +159,9 @@ if(DOODLE_BUILD_TESTS)
  add_executable(doodle_provider_stubs_test tests/doodle_provider_stubs_test.c)
  target_link_libraries(doodle_provider_stubs_test PRIVATE doodle_core)
  add_test(NAME doodle_provider_stubs COMMAND doodle_provider_stubs_test)
+  add_executable(doodle_recorder_test tests/doodle_recorder_test.c)
+  target_link_libraries(doodle_recorder_test PRIVATE doodle_core)
+  add_test(NAME doodle_recorder COMMAND doodle_recorder_test)
 endif()
 install(TARGETS doodle_core EXPORT DoodleTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(TARGET doodle_renderer_skia)
