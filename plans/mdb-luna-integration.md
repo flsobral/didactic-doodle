@@ -413,8 +413,8 @@ The required macOS target is arm64 on xcode-27. Android uses ubuntu-24.04,
 SDK/target 36, minimum API 24, arm64-v8a, and NDK 28.2.13676358. iOS uses
 xcode-27 and separate arm64 device and simulator builds. The device minimum is
 13.0; Xcode 27.2 emits simulator arm64 minimum 14.0 when passed 13.0. The SDK
-source workflow currently builds only the device archive; M2 must add the
-separate simulator consumer in MDB.
+source workflow builds only the device archive; M2 added and passed a separate
+arm64 simulator consumer in MDB.
 
 For every CMake profile, preserve outputs under
 build/mdb-<target>-<board>-<magic>-<doodle>; stage eventual M4 artifacts under
@@ -616,11 +616,12 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - The first SDL2 demo build linked successfully but backend creation returned
   BOARD_ERROR_PLATFORM with an empty SDL error. Inspection showed the port had
   reused SDL3's boolean SDL_Init condition; SDL2 returns zero on success. The
-  backend must follow each SDL2 function's actual return contract, and the
-  runtime smoke must pass after correction.
+  backend now follows SDL2's return contracts, and the three-frame runtime
+  smoke passed after correction.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
-  only packages an iOS device build. Depot Skia does publish an arm64 simulator
-  artifact, which still needs a clean consumer.
+  only packages an iOS device build. The published depot Skia simulator slice
+  has iOS 18.5 object minimums, above MDB's 14.0 floor; the separately rebuilt
+  slice passed its clean consumer.
 - Both published Skia r8 iOS archives contain objects marked for iOS 18.5. The
   Xcode 27.2 clean device consumer links with output minimum 13.0 but emits
   linker warnings about those objects. The arm64 simulator consumer links
@@ -660,7 +661,7 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   24 while retaining the depot-wide NDK API default at 23.
   Rationale: the initial plan treated the lower static build target as
   independent of app deployment. The user's M2 requirement explicitly calls
-  for an API 24 depot build/consumer profile, so M2 will update the depot
+  for an API 24 depot build/consumer profile, so M2 updated the depot
   default and Skia build input while leaving existing immutable release
   artifacts unchanged.
 - Decision: treat Android API 24 and both iOS arm64 destinations as a mobile
