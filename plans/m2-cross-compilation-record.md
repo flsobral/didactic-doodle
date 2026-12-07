@@ -126,10 +126,12 @@ It first invokes:
     bash scripts/test-mobile-static-consumers.sh android-arm64-v8a
 
 That CMake package/consumer uses the NDK CMake toolchain, ANDROID_ABI=arm64-v8a,
-ANDROID_PLATFORM=android-24, BOARD_BACKEND=ANDROID_NATIVE,
-MAGIC_BACKEND=CPU, and DOODLE_RENDERER=SKIA. The script builds, installs to the
-profile build directory, then configures and builds a fresh consumer against
-that install. The Gradle/APK step recorded by test-android-api24.sh is:
+ANDROID_PLATFORM=android-24, ANDROID_USE_LEGACY_TOOLCHAIN_FILE=OFF,
+BOARD_BACKEND=ANDROID_NATIVE, MAGIC_BACKEND=CPU, DOODLE_RENDERER=SKIA,
+MDB_BUILD_TESTS=OFF, and MDB_BUILD_EXAMPLES=OFF. It builds and installs the
+profile, then configures a fresh consumer with MDB_CONSUMER_BOARD=Android and
+MDB_CONSUMER_LINK_SKIA=ON against that install. The Gradle/APK step recorded by
+test-android-api24.sh is:
 
     cd android
     ANDROID_HOME="$ANDROID_HOME" ./gradlew --no-daemon :app:assembleDebug \
@@ -145,17 +147,31 @@ build/mdb-luna-m2/android-api24-runtime/.
 
 ### iOS device and simulator
 
-The locally rebuilt Skia and clean consumers were run per destination:
+The Skia archive builds were run per destination with the depot checkout at
+policy revision 9281e6b1c252959b708707296b8ce3babf8a3f5c:
 
     bash scripts/build-mdb-ios-skia.sh ios-arm64
-    bash scripts/test-mobile-static-consumers.sh ios-arm64
     bash scripts/build-mdb-ios-skia.sh ios-simulator-arm64
-    bash scripts/test-mobile-static-consumers.sh ios-simulator-arm64
+
+After the source rebuilds, post-compatibility-fix clean-consumer commands used
+the qualified archives and the existing depot local libpng/zlib-ng caches. The
+exact original shell assignment line is not retained; these paths are
+reconstructed from the consumer CMake caches:
+
+    MDB_IOS_DEVICE_SKIA_ROOT="$root/.cache/mdb-luna-m2/mobile-ios-arm64/skia-158dc9d7-r8-xcode27-min13.0" \
+    MDB_IOS_DEVICE_PNG_ROOT="$depot/libpng/local/ios/arm64" \
+    MDB_IOS_DEVICE_ZLIB_ROOT="$depot/zlib-ng/local/ios/arm64" \
+      bash scripts/test-mobile-static-consumers.sh ios-arm64
+    MDB_IOS_SIMULATOR_SKIA_ROOT="$root/.cache/mdb-luna-m2/mobile-ios-simulator-arm64/skia-158dc9d7-r8-xcode27-min14.0" \
+    MDB_IOS_SIMULATOR_PNG_ROOT="$depot/libpng/local/ios-simulator/arm64" \
+    MDB_IOS_SIMULATOR_ZLIB_ROOT="$depot/zlib-ng/local/ios-simulator/arm64" \
+      bash scripts/test-mobile-static-consumers.sh ios-simulator-arm64
 
 The first destination uses iphoneos, arm64, and minimum 13.0; the second uses
 iphonesimulator, arm64, and minimum 14.0. The consumer configurations use
-BOARD_BACKEND=IOS_NATIVE, MAGIC_BACKEND=CPU, DOODLE_RENDERER=SKIA, and the
-corresponding public package install prefix. The iOS runtime smoke used:
+BOARD_BACKEND=IOS_NATIVE, MAGIC_BACKEND=CPU, DOODLE_RENDERER=SKIA,
+MDB_CONSUMER_BOARD=Ios, MDB_CONSUMER_LINK_SKIA=ON, and the corresponding
+public package install prefix. The iOS runtime smoke used:
 
     bash scripts/test-ios-cpu-skia.sh
 
