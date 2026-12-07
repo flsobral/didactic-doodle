@@ -12,6 +12,12 @@ set(MAGIC_BACKEND "CPU" CACHE STRING "Magic backend: CPU, OPENGL, METAL, VULKAN,
 set(DOODLE_RENDERER "NONE" CACHE STRING "Doodle renderer: NONE, SKIA, BLEND2D, NANOVG, VELLO")
 option(MDB_BUILD_TESTS "Build Magic Doodle Board tests" ON)
 option(MDB_BUILD_EXAMPLES "Build Magic Doodle Board examples" OFF)
+option(MDB_BUILD_JNI "Build the private Java/JNI bridge" OFF)
+set(MDB_JNI_INCLUDE_DIRS "" CACHE STRING "Explicit JNI header directories for cross builds")
+
+if(MDB_BUILD_JNI)
+  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
 
 if(NOT BOARD_BACKEND STREQUAL "HEADLESS" AND NOT BOARD_BACKEND STREQUAL "SDL2" AND NOT BOARD_BACKEND STREQUAL "SDL3" AND NOT BOARD_BACKEND STREQUAL "GLFW" AND NOT BOARD_BACKEND STREQUAL "WEB" AND NOT BOARD_BACKEND STREQUAL "WINIT" AND NOT BOARD_BACKEND STREQUAL "ANDROID_NATIVE" AND NOT BOARD_BACKEND STREQUAL "IOS_NATIVE")
   message(FATAL_ERROR "Unsupported BOARD_BACKEND=${BOARD_BACKEND}")
@@ -191,6 +197,32 @@ if(MDB_BUILD_EXAMPLES)
       add_test(NAME mdb_desktop_${MAGIC_BACKEND} COMMAND magic_doodle_board_demo --frames 3)
     endif()
   endif()
+endif()
+
+if(MDB_BUILD_JNI)
+  if(NOT BOARD_BACKEND STREQUAL "SDL2" OR NOT MAGIC_BACKEND STREQUAL "CPU" OR NOT DOODLE_RENDERER STREQUAL "SKIA")
+    message(FATAL_ERROR "MDB_BUILD_JNI currently requires BOARD_BACKEND=SDL2, MAGIC_BACKEND=CPU, and DOODLE_RENDERER=SKIA.")
+  endif()
+  if(MDB_JNI_INCLUDE_DIRS)
+    set(JNI_INCLUDE_DIRS ${MDB_JNI_INCLUDE_DIRS})
+  else()
+    find_package(JNI REQUIRED)
+  endif()
+  if(NOT MDB_JNI_GENERATED_DIR OR NOT EXISTS "${MDB_JNI_GENERATED_DIR}/com_totalcross_mdb_Internal_Native.h")
+    message(FATAL_ERROR "MDB_BUILD_JNI requires javac -h output in MDB_JNI_GENERATED_DIR.")
+  endif()
+  add_library(mdb_jni SHARED
+    bindings/native/mdb_session.c
+    bindings/java/jni/mdb_jni.cpp)
+  target_include_directories(mdb_jni PRIVATE
+    "${MDB_JNI_GENERATED_DIR}"
+    ${JNI_INCLUDE_DIRS})
+  target_link_libraries(mdb_jni PRIVATE Board::Sdl2 Magic::Magic Doodle::Skia)
+  if(WIN32)
+    target_link_libraries(mdb_jni PRIVATE gdi32)
+  endif()
+  target_compile_features(mdb_jni PRIVATE c_std_11 cxx_std_17)
+  set_target_properties(mdb_jni PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
 
 message(STATUS "Magic Doodle Board: board=${BOARD_BACKEND}; magic=${MAGIC_BACKEND}; doodle=${DOODLE_RENDERER}")

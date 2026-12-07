@@ -1,0 +1,52 @@
+/* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
+/* SPDX-License-Identifier: LGPL-2.1-only */
+#ifndef MDB_NATIVE_SESSION_H
+#define MDB_NATIVE_SESSION_H
+
+#include <stdint.h>
+
+typedef struct MdbNativeSession MdbNativeSession;
+typedef int (*MdbNativeFrameCallback)(void *user_data);
+
+typedef struct MdbNativeEvent {
+    int32_t record[4];
+    float values[5];
+    uint64_t timestamp_ns;
+} MdbNativeEvent;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
+                    uint64_t *out_token, uint64_t out_values[6]);
+int mdb_native_surface_metrics(uint64_t session, float logical[2],
+                               int32_t drawable[2], float *scale,
+                               uint64_t *generation);
+int mdb_native_drain_events(uint64_t session, uint32_t max_events,
+                            MdbNativeEvent *events, uint32_t *out_count);
+int mdb_native_request_frame(uint64_t session);
+int mdb_native_acquire_frame(uint64_t session, uint64_t out_values[3]);
+int mdb_native_present(uint64_t session, uint64_t frame);
+int mdb_native_discard(uint64_t session, uint64_t frame);
+int mdb_native_clear(uint64_t session, uint64_t frame, uint32_t argb);
+int mdb_native_clip_rect(uint64_t session, uint64_t frame, float x, float y,
+                         float width, float height);
+int mdb_native_round_rect(uint64_t session, uint64_t frame, float x, float y,
+                          float width, float height, float radius, uint32_t argb);
+int mdb_native_create_image(uint64_t session, const uint8_t *png,
+                            uint64_t length, uint64_t *out_image);
+int mdb_native_draw_image(uint64_t session, uint64_t frame, uint64_t image,
+                          float x, float y, float width, float height);
+int mdb_native_release_image(uint64_t session, uint64_t image);
+int mdb_native_draw_label(uint64_t session, uint64_t frame, const char *utf8,
+                          float x, float baseline_y, float size, uint32_t argb);
+int mdb_native_close(uint64_t session);
+int mdb_native_run(uint64_t session, uint32_t max_frames,
+                   MdbNativeFrameCallback callback, void *user_data);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

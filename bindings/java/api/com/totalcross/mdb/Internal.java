@@ -1,0 +1,39 @@
+/* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
+/* SPDX-License-Identifier: LGPL-2.1-only */
+package com.totalcross.mdb;
+
+/** Package-private namespace for the stable native method declarations. */
+final class Internal {
+    static final class Native {
+        static native int open(int bridgeAbi, long requiredCapabilities, long[] result);
+        static native int surfaceMetrics(long session, float[] logical, int[] drawable,
+                                        float[] scale, long[] generation);
+        static native int drainEvents(long session, int maxEvents, int[] records,
+                                      float[] values, long[] timestamps, int[] count);
+        static native int requestFrame(long session);
+        static native int acquireFrame(long session, long[] result);
+        static native int present(long session, long frame);
+        static native int discard(long session, long frame);
+        static native int clear(long session, long frame, int argb);
+        static native int clipRect(long session, long frame, float x, float y,
+                                   float width, float height);
+        static native int roundRect(long session, long frame, float x, float y,
+                                    float width, float height, float radius, int argb);
+        static native int createImage(long session, byte[] png, int offset, int length,
+                                      long[] result);
+        static native int drawImage(long session, long frame, long image, float x,
+                                    float y, float width, float height);
+        static native int releaseImage(long session, long image);
+        static native int drawLabel(long session, long frame, String text, float x,
+                                    float baselineY, float size, int argb);
+        static native int close(long session);
+        static native int registerFont(String absolutePath);
+
+        /* JVM bootstrap only: Board runs and pumps its private native loop here. */
+        static native int run(long session, int maxFrames, Runnable frameCallback);
+
+        private Native() { }
+    }
+
+    private Internal() { }
+}
