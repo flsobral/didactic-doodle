@@ -1,0 +1,2272 @@
+{
+  "desktop_jvm_artifacts": [
+    {
+      "consumer_status": "passed",
+      "name": "mdb-desktop.jar",
+      "path": "desktop-jvm/mdb-desktop.jar",
+      "sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df",
+      "size": 10538040,
+      "source_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4"
+    },
+    {
+      "consumer_status": "passed",
+      "name": "mdb-portable.jar",
+      "path": "desktop-jvm/mdb-portable.jar",
+      "sha256": "ecf7faed1b4c873fa52445ce049bf496cd2af43a57d0a5138b4dd6ddab5eae96",
+      "size": 8029,
+      "source_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4"
+    }
+  ],
+  "generated_by": "scripts/package-mdb-static.py",
+  "m2_source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+  "m3_source_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4",
+  "m4_worktree_base_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4",
+  "package_version": "0.1.0",
+  "packages": [
+    {
+      "archive": "archives/mdb-static-0.1.0-macos-arm64-sdl2-cpu-skia.tar.gz",
+      "archive_sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
+      "archive_size": 53019,
+      "clean_consumer": {
+        "binary_sha256": "912f0ea3d9b7f63d3b5be695f64e81416494bb78addc28a2d80b4a460675d0fe",
+        "link_map_sha256": "3e7ba4f2229b6c77c1b7138413bd6f432fdbf287348a23e95eaeabad1ec71516",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libSDL2.a",
+          "archive_sha256": "e9d2f2ccae01a2063aab88e58e579a57cbb343daa1d8ef1be1b45beccbd2c24d",
+          "metadata": {
+            "compiler": "AppleClang-17.0.0.17000013",
+            "configuration": "Release",
+            "license": "Zlib",
+            "msvc_runtime": "not-applicable",
+            "name": "sdl2",
+            "pic": "ON",
+            "platform_arch": "macos/arm64",
+            "sdl2main": "OFF",
+            "source_revision": "98d1f3a45aae568ccd6ed5fec179330f47d4d356",
+            "source_tag": "release-2.32.8",
+            "static": "ON",
+            "static_library": "libSDL2.a",
+            "version": "2.32.8",
+            "video_backends": "cocoa,offscreen"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "8661e9e17bf43421d4276bf36b95c3a9409a136af55a8b23e677cd314462e064",
+          "name": "SDL2",
+          "version": "2.32.8"
+        },
+        {
+          "archive_name": "libskia-macos-arm64.a",
+          "archive_sha256": "f2a6158c3df3eb00fc115a14d727f9000b2bd738f031ed06b6c62179a6135238",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "f2a6158c3df3eb00fc115a14d727f9000b2bd738f031ed06b6c62179a6135238",
+            "target": "macos-arm64"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "7d1ff86fea695c16e6a72da8e1711cdd800d750d9ba79efd90308a2b336d15ab",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        }
+      ],
+      "id": "macos-arm64-sdl2-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "702fc914bbf09849d66aa7dc63054656ef407998cd4368bd748843bb9b2820f8",
+          "size": 1207
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-noconfig.cmake",
+          "sha256": "06b94868f4746c10fefb2f0c891248ba3686453aa3095ab8fc30e0c4f85331cd",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "fdabb109261cdbf111c60a58ba875d180b5844bcf486ca5195ab1d2dc1df3c7c",
+          "size": 4591
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-noconfig.cmake",
+          "sha256": "96adcf830e78c222ff63b270babcc7ad8f96eb1886a44490ca3d1fd63c15a6a8",
+          "size": 1298
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "249fc25ca0bb7c9b0f654bb9353ebc242bb8c9764e45069a76c3a3982e436036",
+          "size": 5331
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "38f3f43f06a66d9b603b40f8d6db5dacc5e41d7764eb2867cb2dd983d8c17fa5",
+          "size": 1096
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-noconfig.cmake",
+          "sha256": "ad9cffe03cc54bf6764bc0869a55afb061d82b2e452741e116341f7628b5c92b",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "b90e0ad340226b85a2bfb941822e6e8c560936effa194979648973aa08dd4dcc",
+          "size": 5152
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "6052d5178ff3f4435c6276f855c8614cb5a426adccacd5aa549e2c1a82018afe",
+          "size": 35064
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "13e193e98b0cfae2a7bddd249d6302ea3d94ef520e7db595725524a1aaacf101",
+          "size": 35488
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "12b9d82b178cc411bfca46f14167add643dee61136e3ae6f9737a2faffe6fb9d",
+          "size": 56888
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "6a5aec7f06cc51035fdc0ba4ee6aa3ef80efa9be081a958bda6ffc431918da1f",
+          "size": 11240
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "Mach-O arm64; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "arm64",
+        "backend_profile": {
+          "board": "SDL2 2.32.8",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "sdk": "macOS 27.2",
+          "toolchain": "AppleClang 17.0.0",
+          "xcode": "27.2"
+        },
+        "compiler_sdk_runtime": "AppleClang 17.0.0; macOS SDK; static archives",
+        "minimum_os": "Producer target unset; clean consumer links at macOS 13.0 against the packaged static libraries",
+        "os": "macOS",
+        "target_triple": "arm64-apple-darwin"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-win32-x86-sdl2-cpu-skia.tar.gz",
+      "archive_sha256": "c5ba4799d31e1ac3888aa9063181d717983c7ab0454620347675db5ce8aa82f8",
+      "archive_size": 49752,
+      "clean_consumer": {
+        "binary_sha256": "7b8cf502864bea0ab14b4a70ef0fa50ef12f9af3b7ce4ebab4baa8d7f5f2119e",
+        "link_map_sha256": "801f8477905565db18e1e1a608357c1e020b21ab377737ade60ebc44ede5a46c",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "SDL2-static.lib",
+          "archive_sha256": "764aed2ee3b8dde0339b458fe716fc8d1ca2ff8293b68be0aac22072d122f0a1",
+          "metadata": {
+            "compiler": "MSVC-19.44.35228.0",
+            "configuration": "Release",
+            "license": "Zlib",
+            "msvc_runtime": "MultiThreaded",
+            "name": "sdl2",
+            "pic": "ON",
+            "platform_arch": "windows/x86",
+            "sdl2main": "OFF",
+            "source_revision": "98d1f3a45aae568ccd6ed5fec179330f47d4d356",
+            "source_tag": "release-2.32.8",
+            "static": "ON",
+            "static_library": "SDL2-static.lib",
+            "version": "2.32.8",
+            "video_backends": "offscreen"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "2e7184d0b7250fac144773c768a5da9886aab6a2daa4deffefacca747317d205",
+          "name": "SDL2",
+          "version": "2.32.8"
+        },
+        {
+          "archive_name": "libskia-windows-x86.lib",
+          "archive_sha256": "27d9a34f721340d5bf45181fc087568022433683830cd8526ceb38b857f27d3a",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "27d9a34f721340d5bf45181fc087568022433683830cd8526ceb38b857f27d3a",
+            "target": "windows-x86"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "17d0e3805db09eafec15474bf05afa0046489fcb2cdb9872232108a9b892f448",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16_static.lib",
+          "archive_sha256": "79964d1c1b595489cdc56a12fcc54b64303d777e1c86af104f26945d9cbd9811",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "windows/x86",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "c12df897318c2a065ede6762204962fe574b853aeeb8480f3361744101dd90a5",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "zlibstatic.lib",
+          "archive_sha256": "23a7460da4789fd9aed22f5b945ad0fa8ee2d109408b2116de2ecb336b62be30",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "windows/x86",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "ebf8c92caf35e5bbd3d6c5378caa43e56ff9576087d9809ca5ff2c8183de4c40",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "win32-x86-sdl2-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/board_core.lib",
+          "sha256": "9f64800e06173d3dab9a12d9004314d7585e9b37ee9f1c41fcee4f56b5d4f97a",
+          "size": 35530
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "702fc914bbf09849d66aa7dc63054656ef407998cd4368bd748843bb9b2820f8",
+          "size": 1207
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "816219953ccd5b53b08f035b720bfbab8828dd62b4e9e1f8fa3793e47e943ee9",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-release.cmake",
+          "sha256": "67c91636d36e85f2c7435fcb0a0f08e9a2305185f8d3c3c170d70759e8091a3d",
+          "size": 837
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "fdabb109261cdbf111c60a58ba875d180b5844bcf486ca5195ab1d2dc1df3c7c",
+          "size": 4591
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "816219953ccd5b53b08f035b720bfbab8828dd62b4e9e1f8fa3793e47e943ee9",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-release.cmake",
+          "sha256": "2d35df56079cd0123b399f276a710d0a223e6e85d6452074a64e8f11c103397b",
+          "size": 1330
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "8eabff6fb4d2f90793b096cd28e495b814f8b6002437e5eb28114e210e3619df",
+          "size": 5193
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "1e538ba67358c28091e29f27137900189c10f95f6b0cadfd7f5ebda633c008f2",
+          "size": 1097
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "816219953ccd5b53b08f035b720bfbab8828dd62b4e9e1f8fa3793e47e943ee9",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-release.cmake",
+          "sha256": "e18d97adcd5b18d033c19840c83c6b93488cf90c753b065195889a4e3a9d22f8",
+          "size": 837
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "b90e0ad340226b85a2bfb941822e6e8c560936effa194979648973aa08dd4dcc",
+          "size": 5152
+        },
+        {
+          "path": "lib/doodle_core.lib",
+          "sha256": "4d5455ca3d608a5a715eb20dcb1ce920c30b49ebd0615b6168dda46ad2e3c690",
+          "size": 29402
+        },
+        {
+          "path": "lib/doodle_renderer_skia.lib",
+          "sha256": "aba968ea9641e750c3bd14fcbd30c2bc3509bfddd001f28da2af6605b9770872",
+          "size": 43722
+        },
+        {
+          "path": "lib/magic_core.lib",
+          "sha256": "73471b0c144adc3e6168dac4e77c93a806d392915754e86b2b9059e463273a18",
+          "size": 12638
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "PE32/I386; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "x86",
+        "backend_profile": {
+          "board": "SDL2 2.32.8",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "crt": "14.44.35220",
+          "toolchain": "clang-cl 23.1.7 / LLD 23.1.7",
+          "windows_sdk": "10.0.26100",
+          "xwin": "0.10.0"
+        },
+        "compiler_sdk_runtime": "clang-cl 23.1.7; LLD 23.1.7; xwin 0.10.0; Windows SDK 10.0.26100; CRT 14.44.35220; Release /MT",
+        "minimum_os": "Windows 10 SDK 10.0.26100",
+        "os": "Windows",
+        "target_triple": "i686-pc-windows-msvc"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-linux-x86_64-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "archive_sha256": "8678772b79a00d37ce8b944a08f5ba6ebe1eabfc831cf281b6f9b8e4c6fe491d",
+      "archive_size": 59371,
+      "clean_consumer": {
+        "binary_sha256": "8ceb6ad2927fb51403c92dd89a5c467e95c566016a006ba068e906b23b4ae43a",
+        "link_map_sha256": "45879ee412ece170f0063b02ff80470b225ac75e4303acb9abb1b440511a8395",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-linux-x86_64.a",
+          "archive_sha256": "cf91ad98d7f20365245cb2aa84dce825402b2838c05dee8d6d2b9cdbf076f8c3",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "cf91ad98d7f20365245cb2aa84dce825402b2838c05dee8d6d2b9cdbf076f8c3",
+            "target": "linux-x86_64"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "0f891ea14592d4e99788a0c93d8564a6acc9cfebe55f2c4dd94bff5e4df33251",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "9ad6126855934e0b558d62b235726b1e2faa979080b3bae49a883a35c9d04640",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "linux/x86_64",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "b2620c4b1730632748e80d929c6c386c18e0105c6530818cb73dfb75ba2024b2",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "957b4a9dc3828c19f660b1e74c687723bc6ab805179b5e41e175cd9d3251ff10",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "linux/x86_64",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "81e89bf8dae1643aeac7678078c091daa82149f2b86f8441280383202ab3a147",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "linux-x86_64-totalcross-v1.0.7-headless-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "1cc1edd6ec8d43232a9d2dd3c651610ce08322a38078424388e78bc98c00c318",
+          "size": 1211
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-noconfig.cmake",
+          "sha256": "06b94868f4746c10fefb2f0c891248ba3686453aa3095ab8fc30e0c4f85331cd",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "e4c5e0f53e3b5457ff4504aad2db4da104af15fc17d24449a5dc9bc130014c8d",
+          "size": 4260
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-noconfig.cmake",
+          "sha256": "96adcf830e78c222ff63b270babcc7ad8f96eb1886a44490ca3d1fd63c15a6a8",
+          "size": 1298
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "e8298a6cdcd877304bf62d069ab4d65a12fe07e46f3a18f8eccac32de8f808e5",
+          "size": 5105
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "60d5678d43234f1cd4b6ff85e981dd17e828218635b15f2d2ee77ee6282651f7",
+          "size": 1095
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-noconfig.cmake",
+          "sha256": "ad9cffe03cc54bf6764bc0869a55afb061d82b2e452741e116341f7628b5c92b",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "ca18b6e073f273679deafca816c5d09face590b655ac8d487833be7e1f3b811f",
+          "size": 5066
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "cbbaee4012ce3291188ee304799c4cbf0173fe6f4967319c6ec8f949d2355abe",
+          "size": 25640
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "3a0be13b8f591cc4a7e79300326aca4c1f99de3672ab64700b0dc7a47657005c",
+          "size": 38218
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "0c7d610a609cd6c7aeba49f12e90ec65282878b7121e86ebb25ccac11ec72a36",
+          "size": 136598
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "d129e94b581b8c88775a9599b7e1fb52ad43b1cdfd59169440683a5233f01039",
+          "size": 12636
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "ELF64; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "x86_64",
+        "backend_profile": {
+          "board": "headless",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "compiler": "GCC 7.5.0",
+          "glibc": "2.27",
+          "image": "totalcross/linux-amd64:v1.0.7",
+          "image_digest": "sha256:d8917b7e05abd410dcf5ba640d686312ae6015af9b70076a2ed82007d11b766e"
+        },
+        "compiler_sdk_runtime": "GCC 7.5.0; totalcross/linux-amd64:v1.0.7; GLIBC 2.27",
+        "minimum_os": "GLIBC 2.27",
+        "os": "Linux",
+        "target_triple": "x86_64-linux-gnu"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-linux-aarch64-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "archive_sha256": "179ae4137717443ac19ad3aad3d5af1845f30b2a7b9e04bcb1423f0ead32b207",
+      "archive_size": 41170,
+      "clean_consumer": {
+        "binary_sha256": "937c7303021cda20721db441eba28dc410b777d47f8dc352fae101cd1ae4f513",
+        "link_map_sha256": "473423ef90490c89815b0fb0c6d1357370a4193d27c7d794b62afcb4f92adb13",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-linux-aarch64.a",
+          "archive_sha256": "9c034d320313f3ce83868391fde6d01b1e8834fe97f42743727b72b2d0f66b26",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "9c034d320313f3ce83868391fde6d01b1e8834fe97f42743727b72b2d0f66b26",
+            "target": "linux-aarch64"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "5f1879744ee1d308a7c96f653492bffd0cd5fe75af3eb41f190e7d63d8a0ae26",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "eb11e740727422288a4e49ef97ecfaeb0be0a20d119337689daaed66df5a1d40",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "linux/aarch64",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "f4c723b7bb5aea7a0afe337558d259dd46c2411f15326631c4c315ca7e99ad8b",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "9f23e750994e5197705455c637771a044c0653d3e0f6660ee0533913dfdeac78",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "linux/aarch64",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "1c74036b5254512d8da0e31f5420b51082991e24d0b46e6ca1ee81dd60714aa1",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "linux-aarch64-totalcross-v1.0.7-headless-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "1cc1edd6ec8d43232a9d2dd3c651610ce08322a38078424388e78bc98c00c318",
+          "size": 1211
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-release.cmake",
+          "sha256": "b2aa75f90b54652c465c818214524e12cce1461572a3292a0948334f7b9306a8",
+          "size": 839
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "e4c5e0f53e3b5457ff4504aad2db4da104af15fc17d24449a5dc9bc130014c8d",
+          "size": 4260
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-release.cmake",
+          "sha256": "32e2b754a2bffb353a3adcc1c85aa809a235e6a2a2ae323ddad469a45372356a",
+          "size": 1334
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "e8298a6cdcd877304bf62d069ab4d65a12fe07e46f3a18f8eccac32de8f808e5",
+          "size": 5105
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "60d5678d43234f1cd4b6ff85e981dd17e828218635b15f2d2ee77ee6282651f7",
+          "size": 1095
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "5426787e92f7802385cfbf038aa2ec20b6327ba69c52206eaf0ee6ab6b28aeba",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-release.cmake",
+          "sha256": "586f13be94369d4f6d3bff5eeba4e3ad22bcf96ad25aab10f8a132cc953b21d8",
+          "size": 839
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "ca18b6e073f273679deafca816c5d09face590b655ac8d487833be7e1f3b811f",
+          "size": 5066
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "86995dee049bbc703a9112dc30d80bb4d20005d2077d3172961b1d026935f3b2",
+          "size": 20600
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "017d05d80588988dd9881e32909202345ea629d634cdd49c7853a3752aa7f4a3",
+          "size": 30570
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "73c4d1c5f0a4e76b564557afb73cc9c115c42da9ab7c984fe2992be2c580a739",
+          "size": 31114
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "5bdc30fec43645ed1e3b8db105cedd3cc4bd501b0f4e2b3503792b3652201e17",
+          "size": 10164
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "ELF64/AArch64; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "aarch64",
+        "backend_profile": {
+          "board": "headless",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "compiler": "GCC 7.5.0",
+          "glibc": "2.27",
+          "image": "totalcross/linux-arm64:v1.0.7",
+          "image_digest": "sha256:ac89acf3f3ea02e0d22c96cb4a1828fb020669cbe7bd3dcead22d4bd21a4b251"
+        },
+        "compiler_sdk_runtime": "GCC 7.5.0; totalcross/linux-arm64:v1.0.7; GLIBC 2.27",
+        "minimum_os": "GLIBC 2.27",
+        "os": "Linux",
+        "target_triple": "aarch64-linux-gnu"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-linux-armv7l-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "archive_sha256": "33f41c0fb2b084a4f11854b24c3a2ca08a5a415b60c4f26a2d6a7a54975712fb",
+      "archive_size": 58380,
+      "clean_consumer": {
+        "binary_sha256": "75eac80d42a6d1f8f11752ac6555fbd9259ea7cd4d08b97a76ac3e00150c442b",
+        "link_map_sha256": "f7df4e398ec2f22ac6cc940fd8ddfd357aa3047f51afe46f5b817c97f1c99bb6",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-linux-armv7l.a",
+          "archive_sha256": "630ce8030425e9b91a88a8dc55e13020f36c438a68853433f2e5046e270d0e98",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "630ce8030425e9b91a88a8dc55e13020f36c438a68853433f2e5046e270d0e98",
+            "target": "linux-armv7l"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "942f0a224e8e469a0f8390ad705ae38fd36cb8ec9c44537a8d18cea60c43187a",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "bf1e6d31f5e1c0c76dc38193e56e0bb59f3d80843f8ad58d45e49acaa8437b54",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "linux/armv7l",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "bb79047934982b887438aeb2b04d98bbb1f261ac64d91d5de4a639d58e9f22fc",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "0788a4ae0ec6f146d6b228a1a2dcdd06456113816d923988724763dd0f0ec4df",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "linux/armv7l",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "786e036ca803336f54cd0fd67593860a1d332c2c101c2c63295689c923675605",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "linux-armv7l-totalcross-v1.0.7-headless-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "1cc1edd6ec8d43232a9d2dd3c651610ce08322a38078424388e78bc98c00c318",
+          "size": 1211
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "55cc319a19a5ade9e3ad0b35ac6a52224853e4d208b06e0f79825221fb489d64",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-noconfig.cmake",
+          "sha256": "cea4e98869d9374134a1e96297802c595981ff1c2e0377fb0b4f189588371fb1",
+          "size": 795
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "b7adc207fdad1e1ea3d9a6b781699213ff145434886412f340d42d7d3c1378c9",
+          "size": 3620
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "55cc319a19a5ade9e3ad0b35ac6a52224853e4d208b06e0f79825221fb489d64",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-noconfig.cmake",
+          "sha256": "cc9b361c84484c334beb9cdbf102f4d73021e98f90b2f071cbfe2ef6e5704994",
+          "size": 1274
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "bb45d2580102eab9ae3383403dd34045cb36c53761e8508903cc7d850af5c383",
+          "size": 4465
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "60d5678d43234f1cd4b6ff85e981dd17e828218635b15f2d2ee77ee6282651f7",
+          "size": 1095
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "55cc319a19a5ade9e3ad0b35ac6a52224853e4d208b06e0f79825221fb489d64",
+          "size": 2878
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-noconfig.cmake",
+          "sha256": "868c0bbf362f96da17a6438c7e163712fd31df60b69b17abe2194c5836331a32",
+          "size": 795
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "20b90b8db73fcc562d1e0ce541c866d524215e60d9590aba15f89949f2e788e7",
+          "size": 4426
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "d763d5bed2e018ac71622e735de68c19ebeed185edc3e88f871ee582784847ca",
+          "size": 16768
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "61f5add7cf78a231277c659aaef20697f812873b0ee95b82a45b2fe98f3025a8",
+          "size": 26286
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "c01a847fa95c3f1bef1f956c5cc473641b600428bd1e12c54e847799d888eefe",
+          "size": 124240
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "518a70cb12ee135aa22c9c6c1797e57ae9a1ef3a3add933ac1e242745b7c4a07",
+          "size": 8596
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "ELF32/ARM EABI5 hard-float; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "armv7l",
+        "backend_profile": {
+          "board": "headless",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "cross_compiler": "GCC 11.4.0 hard-float",
+          "image": "totalcross/linux-arm32v7:v1.0.7",
+          "image_digest": "sha256:57452f99ea6f94e404bd4f2a095acc56ea8036b440a632b462976006d95e0979",
+          "renderer_compatibility_compiler": "GCC 7.5.0",
+          "runtime": "QEMU user 6.2.0; Cortex-A7"
+        },
+        "compiler_sdk_runtime": "GCC 11.4 hard-float cross tools; renderer compatibility built by GCC 7.5.0 in totalcross/linux-armhf:v1.0.7; QEMU Cortex-A7 runtime",
+        "minimum_os": "GLIBC 2.27; ARMv7 hard-float",
+        "os": "Linux",
+        "target_triple": "arm-linux-gnueabihf"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-android-arm64-v8a-android-native-cpu-skia.tar.gz",
+      "archive_sha256": "f79af396796b24b205e21123fb06aac2a5850fedadc1a41922aa943c021b2c3a",
+      "archive_size": 286708,
+      "clean_consumer": {
+        "binary_sha256": "d625f314c8385cd7368bfa7ebc9b76cc41a2ef5625d58cc7709acbc7ac4456af",
+        "link_map_sha256": "cea0cd7d82759d730fc90cf6c876fc40fef0225d15e8f967292f47ee48b9ee8e",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-android-arm64-v8a.a",
+          "archive_sha256": "06be713f925efd86a0c34b189ea2c291f245e43fd38c4a047286c95be35a568d",
+          "metadata": {
+            "depot_ref": "0fd3c98727c87a441bc9c8d2c8dd2b731ef0861a",
+            "release": "skia-158dc9d7-r8",
+            "sha256": "06be713f925efd86a0c34b189ea2c291f245e43fd38c4a047286c95be35a568d",
+            "target": "android-arm64-v8a"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "6605fcec44a6324e0dc697c9eb2fdda890e7d02fb9d6f2650762e6317d388495",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "6268258775357262111d5bf9a31bb05258c41bd5baba5d38d2be3577ff076872",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "android/arm64-v8a",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "a3f4bee411624292754619d10848a35e7e26d26f17b859e0b57b708de050c840",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "3270c8e019ba1364a7c4484d506cba68d6ff1ebe9d8d39d9a10303b085453f89",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "android/arm64-v8a",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "7d741d3c9eef2a198a3f8c7cbf8d38fd324f4dbf1abe38a2318eb173f2fe6850",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "android-arm64-v8a-android-native-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "4dd492a55b62861669761ba8f1cdd55f6c708ad2d3d8271373bec34868237353",
+          "size": 1217
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-relwithdebinfo.cmake",
+          "sha256": "ad138e6ab35800eb11554b105cc8cf216eb3c9ddd9d3f09253364b47d0a59da4",
+          "size": 874
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "5879502649abc6a25c63eccac364821c85b2b777bcfc994a6d69671d957c7139",
+          "size": 4863
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-relwithdebinfo.cmake",
+          "sha256": "a22f66ac09b0c792473ed8a3baa5b7a656c4f81bdd188cdaa95f100f00b5ca97",
+          "size": 1397
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "8eabff6fb4d2f90793b096cd28e495b814f8b6002437e5eb28114e210e3619df",
+          "size": 5193
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "a6fdaad4b2d6dcface8d7ed432e5899f0c413216168821d8dc2462d139142f8c",
+          "size": 1097
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-relwithdebinfo.cmake",
+          "sha256": "2641257f63ce34affda1c9300f64e26bb32e3aa127ffcc51a7c4b349373ed629",
+          "size": 874
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "b90e0ad340226b85a2bfb941822e6e8c560936effa194979648973aa08dd4dcc",
+          "size": 5152
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "bc476f74ccaf5f4ec3a37bee912c15f4cf8381698bf15457e336b56730c62bb4",
+          "size": 329230
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "3faa9dbf01a004c5212d3d02f0c4b900c267b65ef4d820a4de1e2a3ad8078071",
+          "size": 195842
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "40b99e76386c16705dfe863c1ead10eb9a5aa27eb8a3465692eb016329343d74",
+          "size": 608864
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "4d40170244e6f15b3cb6cbd1c80a6933236e28db23fbd7ef1faea2005ee1cb5b",
+          "size": 59012
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "Android arm64-v8a; consumer API 24; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "arm64-v8a",
+        "backend_profile": {
+          "board": "native Android",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "consumer_api": 24,
+          "ndk": "28.2.13676358",
+          "producer_api": 26
+        },
+        "compiler_sdk_runtime": "Android NDK 28.2.13676358; API 24 clean-consumer profile (producer CMake API 26 due NDK Vulkan stub availability)",
+        "minimum_os": "Android API 24 consumer; producer library build API 26",
+        "os": "Android",
+        "target_triple": "aarch64-linux-android"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-ios-arm64-ios-native-cpu-skia.tar.gz",
+      "archive_sha256": "f059699429b9351eaba6b61b540230464fdd40eec88b8ac01cea54554549e6f7",
+      "archive_size": 61222,
+      "clean_consumer": {
+        "binary_sha256": "ad68093fc3bf8de5ee4c4a48e1305536e0ac387432f87ecff422e9a2054b7748",
+        "link_map_sha256": "2a8a3ee2269856993e23ef64e684989a92ff67cf8babec6ef9fcecafb4e09c30",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-ios-arm64.a",
+          "archive_sha256": "9a19db58e000dc66e079ba3ea785702e6ec21df71a13558af693fd18cb232264",
+          "metadata": {
+            "depot_revision": "9281e6b1c252959b708707296b8ce3babf8a3f5c",
+            "minimum": "13.0",
+            "sha256": "9a19db58e000dc66e079ba3ea785702e6ec21df71a13558af693fd18cb232264",
+            "source_revision": "158dc9d7d4cafb177b99b68c5dc502f8f4282092",
+            "target": "ios-arm64"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "79f5055cdc6edb5e3cac79fae9ebde563bc2146977d7571b108b0b8fa2e3cc42",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "4aaeab187d9c7542693060ae8d0567321e7740504253a43acdf941f27994c074",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "ios/arm64",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "e902841d2c4040dbad24fa3e725013eea85749716aeaa45f577d60963c1e7442",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "fbd8f689e20742cb7e81c4645dbc491fc7c4b506ca0aff0697617b64b929f6d8",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "ios/arm64",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "33e7cae1b3bea39953c904e7e5aae9c0f50e95f30dcdc0d928a6abd2659843b6",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "ios-arm64-ios-native-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "03dfbe9d88d040e4de6948a4c80cf775d1ad160e59050e72978ed073e48d914d",
+          "size": 1213
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-noconfig.cmake",
+          "sha256": "f97e9936b158ce1cef96601e2e0d6c47880fb38435cc6c02034ccfd2f48281b7",
+          "size": 814
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "51337a5e04d764dae5ab2a8799ea0777c29f10be9255e7dc8837f23687b52687",
+          "size": 5002
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-noconfig.cmake",
+          "sha256": "96adcf830e78c222ff63b270babcc7ad8f96eb1886a44490ca3d1fd63c15a6a8",
+          "size": 1298
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "d15607c6fbc4f2793907f61a70e625773b1120f0bcdaf9765966d4c75d105f41",
+          "size": 5341
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "81af44b5cb77cd70c716d0901a2fe2959dcfcc7d0df16ea21f1be5db763581ea",
+          "size": 1093
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-noconfig.cmake",
+          "sha256": "ad9cffe03cc54bf6764bc0869a55afb061d82b2e452741e116341f7628b5c92b",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "b90e0ad340226b85a2bfb941822e6e8c560936effa194979648973aa08dd4dcc",
+          "size": 5152
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "d58c16316af1eae4341157313033384635981f18e73b734cdd02bb3e672fce0a",
+          "size": 56880
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "9835cf7918c1d4520d0b622bf1618a4106646ee354985e35a56d8f5f313accd6",
+          "size": 36032
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "35e664589cbb874080c4f1c7e59ac5d3a2f14728acde95a620a417b20a6ba0c9",
+          "size": 57296
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "be59aed0b30f39e821d971b2e2cd049ebcff955767a461dca0a5ed23ab31fb31",
+          "size": 11240
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "Mach-O arm64; minimum iOS 13.0; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "arm64",
+        "backend_profile": {
+          "board": "native iOS view",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "deployment_target": "13.0",
+          "sdk": "iPhoneOS 27.2",
+          "xcode": "27.2"
+        },
+        "compiler_sdk_runtime": "Xcode 27.2; iPhoneOS SDK; CPU/Skia static archives",
+        "minimum_os": "iOS 13.0",
+        "os": "iOS device",
+        "target_triple": "arm64-apple-ios"
+      },
+      "version": "0.1.0"
+    },
+    {
+      "archive": "archives/mdb-static-0.1.0-ios-simulator-arm64-ios-native-cpu-skia.tar.gz",
+      "archive_sha256": "d6bc2f244bdff0795a88c2334f102a894e7a8a42b0d6c166353e2d8e6ad91cdb",
+      "archive_size": 60790,
+      "clean_consumer": {
+        "binary_sha256": "c2677257afc4e598b46b275efb2acb37bdeab9d5a835228072b54cdbf08b8c92",
+        "link_map_sha256": "dd983e8718626bcff0feeabbef1a20a686f5c7e3d1716ac42d99a67e7b018c16",
+        "report": "consumer-report.json",
+        "status": "passed"
+      },
+      "external_dependencies": [
+        {
+          "archive_name": "libskia-ios-simulator-arm64.a",
+          "archive_sha256": "6f5a4986d55c7472b73289a745f13358d25b1b7a0af6b7ed25cfe531cb7be9c5",
+          "metadata": {
+            "depot_revision": "9281e6b1c252959b708707296b8ce3babf8a3f5c",
+            "minimum": "14.0",
+            "sha256": "6f5a4986d55c7472b73289a745f13358d25b1b7a0af6b7ed25cfe531cb7be9c5",
+            "source_revision": "158dc9d7d4cafb177b99b68c5dc502f8f4282092",
+            "target": "ios-simulator-arm64"
+          },
+          "metadata_name": ".mdb-skia-artifact",
+          "metadata_sha256": "7fddbe264ee6a0ee616c1d1065093ae53b78f214ce1b004fc3ef2c41675aa168",
+          "name": "Skia",
+          "version": "skia-158dc9d7-r8"
+        },
+        {
+          "archive_name": "libpng16.a",
+          "archive_sha256": "9d08d1643d0410c48509ed53be3e1bd1f23a5bce5882519ca37e6142ca3ab1f8",
+          "metadata": {
+            "libpng_version": "1.6.48",
+            "name": "libpng",
+            "platform_arch": "ios-simulator/arm64",
+            "zlib_provider": "zlib-ng"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "72dfc16f1942c90ec18d226f7a8f894dd44cd2f6445deba2effa8bfd174844c5",
+          "name": "libpng",
+          "version": "1.6.48-r3"
+        },
+        {
+          "archive_name": "libz.a",
+          "archive_sha256": "1e9c8a7e0794a53786142ab5d32653b98381a1aeb013980c655cb4900bba17a4",
+          "metadata": {
+            "name": "zlib-ng",
+            "platform_arch": "ios-simulator/arm64",
+            "zlib_ng_version": "2.1.6"
+          },
+          "metadata_name": "manifest.txt",
+          "metadata_sha256": "bd42c3bfe635a5bf31f293c2899153dac0cdca497461c325771e599bbb0de586",
+          "name": "zlib-ng",
+          "version": "2.1.6-r3"
+        }
+      ],
+      "id": "ios-simulator-arm64-ios-native-cpu-skia",
+      "install_files": [
+        {
+          "path": "include/board/board_android.h",
+          "sha256": "aec7da23704902c78d2576f3d14f6d97d303dce6aa117e50ef69ce17d4d8925a",
+          "size": 822
+        },
+        {
+          "path": "include/board/board_app.h",
+          "sha256": "90b6d6971bf1d37e4e73fc8a94a2196c110cad0c93dfc394c1b0eb2a4611ac1b",
+          "size": 1160
+        },
+        {
+          "path": "include/board/board_backend.h",
+          "sha256": "a9cd0d6d535fee0f1d05db7c536029b82c84a1abc50de88261814e2e59490713",
+          "size": 1778
+        },
+        {
+          "path": "include/board/board_event.h",
+          "sha256": "d195adb0c7561f076a69cec2f2285bf7306fc70503abacfbdb2fd273074eb2b7",
+          "size": 1403
+        },
+        {
+          "path": "include/board/board_host.h",
+          "sha256": "6c4031f6b26b0c10595c444f3ba6805c28cdd138713d42e591bdbaa3dcb793e8",
+          "size": 1109
+        },
+        {
+          "path": "include/board/board_ios.h",
+          "sha256": "59b8ecb3a205a59feb1c24cbb7b97cae0e8b53337d42babf20ed7900842e2555",
+          "size": 391
+        },
+        {
+          "path": "include/board/board_native_view.h",
+          "sha256": "c6f4283e0f65e6f7e84df0491e1c13db0f0c5fe41fb773861c60ec2855ab102e",
+          "size": 1707
+        },
+        {
+          "path": "include/board/board_scheduler.h",
+          "sha256": "b4e23cd98a2d46a1b384ca9c97c8c7b22094473f172987bd5011cdae7fcebb00",
+          "size": 770
+        },
+        {
+          "path": "include/board/board_surface.h",
+          "sha256": "424b2ec052477788f3535dcd320616012d0154b9d4fd03395a68796bda6825d6",
+          "size": 2849
+        },
+        {
+          "path": "include/board/board_types.h",
+          "sha256": "b66cf6af9f8776fe2aad8dca723430d62384000cec5777358a5d7dc5f16a0a23",
+          "size": 643
+        },
+        {
+          "path": "include/board/board_version.h",
+          "sha256": "e841139ca7ccc95b0ccb7c6d7616c2d1f0e89856de778db15d8269ea4536ca6f",
+          "size": 286
+        },
+        {
+          "path": "include/doodle/doodle_canvas.h",
+          "sha256": "390d938afa8c6cc9a326a33eaa71392905ebae921bf2b9beca3e715ba347cc04",
+          "size": 1460
+        },
+        {
+          "path": "include/doodle/doodle_image.h",
+          "sha256": "e0873c34d94780c96d7ae5e775ba4484d5cf51befe3b966a54d451ba8a51e146",
+          "size": 892
+        },
+        {
+          "path": "include/doodle/doodle_recorder.h",
+          "sha256": "52e9f2fdf08787a7eab1bccb23f0e96e81ec96bd07c27dbe9ef21cffb930de25",
+          "size": 1307
+        },
+        {
+          "path": "include/doodle/doodle_renderer.h",
+          "sha256": "3cce37ae00e617c6472e30a197e179e01b0dab528296f3f803c24d30c75f0c1f",
+          "size": 831
+        },
+        {
+          "path": "include/doodle/doodle_renderer_provider.h",
+          "sha256": "935527457a2322873ab061fe4e113ca86ec0476ff03b0adb5123b6f6c5b93cc3",
+          "size": 3143
+        },
+        {
+          "path": "include/doodle/doodle_text.h",
+          "sha256": "d0fe48ad206ac6f1cf946029723f84686226e01a440a3b40d187d4f73f4e91db",
+          "size": 638
+        },
+        {
+          "path": "include/doodle/doodle_types.h",
+          "sha256": "22bcd15222065525a850a24e9f04070aca9767b373e50e1f87a937bf65dcf841",
+          "size": 1536
+        },
+        {
+          "path": "include/doodle/doodle_version.h",
+          "sha256": "22f3044aac24f6ecdfc6a72b6c20c256de609e0032a2c8ebfa94aed434dd6430",
+          "size": 292
+        },
+        {
+          "path": "include/magic/magic_context.h",
+          "sha256": "f757d5e95ddd7f80b63d76a480f6b8a2fd89bb4f1962754dce1c73da0dcc6748",
+          "size": 1238
+        },
+        {
+          "path": "include/magic/magic_frame.h",
+          "sha256": "c6df372654af83f9e198e0fc5e34343d33f753bb109f88b427037f6695fe3ae7",
+          "size": 656
+        },
+        {
+          "path": "include/magic/magic_interop.h",
+          "sha256": "aaa1b990e49a981b8dc3353ed29cf53110afe52c34dcfc2ebe8a962aba02801b",
+          "size": 1938
+        },
+        {
+          "path": "include/magic/magic_types.h",
+          "sha256": "4dccdf36c23a6b6956870073a2902ded8912c844160d3e6dc41c6fdd09b4e5e1",
+          "size": 836
+        },
+        {
+          "path": "include/magic/magic_version.h",
+          "sha256": "829c1aa76849159c7c0abad9f7d347b9ae86b53429dc04fcb7dcd5ad7ee3a5e5",
+          "size": 286
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfig.cmake",
+          "sha256": "03dfbe9d88d040e4de6948a4c80cf775d1ad160e59050e72978ed073e48d914d",
+          "size": 1213
+        },
+        {
+          "path": "lib/cmake/Board/BoardConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets-noconfig.cmake",
+          "sha256": "f97e9936b158ce1cef96601e2e0d6c47880fb38435cc6c02034ccfd2f48281b7",
+          "size": 814
+        },
+        {
+          "path": "lib/cmake/Board/BoardTargets.cmake",
+          "sha256": "5b926ccf3e240a49990bc5c12e6327cf3822710f1430138e638ba5ec238ba94d",
+          "size": 5044
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfig.cmake",
+          "sha256": "751c80c4a2c70830fc6f66e0c46b765b688fc1f130410d32998fd3ff57a7e85a",
+          "size": 7719
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets-noconfig.cmake",
+          "sha256": "96adcf830e78c222ff63b270babcc7ad8f96eb1886a44490ca3d1fd63c15a6a8",
+          "size": 1298
+        },
+        {
+          "path": "lib/cmake/Doodle/DoodleTargets.cmake",
+          "sha256": "3f1bd0ae04ed0efb44e27812af084229dc4760391c4103e111f462a92540683d",
+          "size": 5355
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfig.cmake",
+          "sha256": "81af44b5cb77cd70c716d0901a2fe2959dcfcc7d0df16ea21f1be5db763581ea",
+          "size": 1093
+        },
+        {
+          "path": "lib/cmake/Magic/MagicConfigVersion.cmake",
+          "sha256": "4440cdfab7c7e4e4fffcf0d81d698fcd80290c4f2a8d32c4f8242993b0af951d",
+          "size": 2762
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets-noconfig.cmake",
+          "sha256": "ad9cffe03cc54bf6764bc0869a55afb061d82b2e452741e116341f7628b5c92b",
+          "size": 807
+        },
+        {
+          "path": "lib/cmake/Magic/MagicTargets.cmake",
+          "sha256": "b90e0ad340226b85a2bfb941822e6e8c560936effa194979648973aa08dd4dcc",
+          "size": 5152
+        },
+        {
+          "path": "lib/libboard_core.a",
+          "sha256": "a1cb76aa280bb22560fa765283eee415bae827cdda978adbdccb756d3022e961",
+          "size": 56712
+        },
+        {
+          "path": "lib/libdoodle_core.a",
+          "sha256": "705a5c06db1cf3a42995df0fa8b969489198fc532fc5fcef618378501e9b0cf4",
+          "size": 35488
+        },
+        {
+          "path": "lib/libdoodle_renderer_skia.a",
+          "sha256": "ef4d279110ac49f0f5046606ac4978c603fdafce4d56638e37053e8884b1068d",
+          "size": 56920
+        },
+        {
+          "path": "lib/libmagic_core.a",
+          "sha256": "3dc6af95c867a5a4dbfe863ec8978ccb0aa0732adbb2a474850d838f04bd8287",
+          "size": 11240
+        }
+      ],
+      "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+      "target": {
+        "abi": "Mach-O arm64 simulator; minimum iOS 14.0; Board/Magic/Doodle ABI 2/2/2",
+        "architecture": "arm64",
+        "backend_profile": {
+          "board": "native iOS view",
+          "doodle": "Skia skia-158dc9d7-r8",
+          "magic": "CPU"
+        },
+        "build_environment": {
+          "deployment_target": "14.0",
+          "sdk": "iPhoneSimulator 27.2",
+          "xcode": "27.2"
+        },
+        "compiler_sdk_runtime": "Xcode 27.2; iPhoneSimulator SDK; CPU/Skia static archives",
+        "minimum_os": "iOS Simulator 14.0",
+        "os": "iOS Simulator",
+        "target_triple": "arm64-apple-ios-simulator"
+      },
+      "version": "0.1.0"
+    }
+  ],
+  "schema_version": 1
+}

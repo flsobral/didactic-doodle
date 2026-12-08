@@ -1,0 +1,201 @@
+{
+  "desktop_jvm_artifacts": [
+    {
+      "consumer_status": "passed",
+      "name": "mdb-desktop.jar",
+      "path": "desktop-jvm/mdb-desktop.jar",
+      "sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df"
+    },
+    {
+      "consumer_status": "passed",
+      "name": "mdb-portable.jar",
+      "path": "desktop-jvm/mdb-portable.jar",
+      "sha256": "ecf7faed1b4c873fa52445ce049bf496cd2af43a57d0a5138b4dd6ddab5eae96"
+    }
+  ],
+  "link_map_checks": {
+    "sdl": "macOS and Win32 maps contain only the pinned SDL2 2.x archive; no SDL3 identity is present.",
+    "skia": "Each clean consumer map contains exactly one pinned Skia archive identity.",
+    "status": "passed"
+  },
+  "m2_producer_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+  "m3_jvm_source_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4",
+  "m4_worktree_base_commit": "dbd65d308bf9bb453320f5ccd30823a8097d67e4",
+  "schema_version": 1,
+  "static_package_count": 8,
+  "static_packages": [
+    {
+      "architecture": "Mach-O arm64",
+      "consumer_binary": "build/mdb-m4/consumers/macos-arm64/clean/mdb_consumer",
+      "consumer_binary_sha256": "912f0ea3d9b7f63d3b5be695f64e81416494bb78addc28a2d80b4a460675d0fe",
+      "id": "macos-arm64-sdl2-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/macos-arm64/link.map",
+      "link_map_sdl2_archives": [
+        "/Users/flsobral/repos/didactic-doodle-mdb-luna-m2/.cache/mdb-luna-m2/sdl2/macos/arm64/lib/libSDL2.a"
+      ],
+      "link_map_sha256": "3e7ba4f2229b6c77c1b7138413bd6f432fdbf287348a23e95eaeabad1ec71516",
+      "link_map_skia_archives": [
+        "libskia-macos-arm64"
+      ],
+      "minimum_os_or_runtime": "macOS 13.0",
+      "package_archive": "archives/mdb-static-0.1.0-macos-arm64-sdl2-cpu-skia.tar.gz",
+      "package_archive_sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/macos-arm64-sdl2-cpu-skia/install",
+      "runtime": "passed on macOS host",
+      "status": "passed"
+    },
+    {
+      "architecture": "PE32/I386",
+      "consumer_binary": "build/mdb-m4/consumers/win32-x86/clean/mdb_consumer.exe",
+      "consumer_binary_sha256": "7b8cf502864bea0ab14b4a70ef0fa50ef12f9af3b7ce4ebab4baa8d7f5f2119e",
+      "id": "win32-x86-sdl2-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/win32-x86/link.map",
+      "link_map_sdl2_archives": [
+        "SDL2-static"
+      ],
+      "link_map_sha256": "801f8477905565db18e1e1a608357c1e020b21ab377737ade60ebc44ede5a46c",
+      "link_map_skia_archives": [
+        "libskia-windows-x86"
+      ],
+      "minimum_os_or_runtime": "Windows SDK 10.0.26100; Release /MT",
+      "package_archive": "archives/mdb-static-0.1.0-win32-x86-sdl2-cpu-skia.tar.gz",
+      "package_archive_sha256": "c5ba4799d31e1ac3888aa9063181d717983c7ab0454620347675db5ce8aa82f8",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/win32-x86-sdl2-cpu-skia/install",
+      "runtime": "not run; cross-link validation only",
+      "status": "passed"
+    },
+    {
+      "architecture": "ELF64/X86-64",
+      "consumer_binary": "build/mdb-m4/consumers/linux-x86_64-totalcross-v1.0.7-headless-cpu-skia/clean/mdb_consumer",
+      "consumer_binary_sha256": "8ceb6ad2927fb51403c92dd89a5c467e95c566016a006ba068e906b23b4ae43a",
+      "id": "linux-x86_64-totalcross-v1.0.7-headless-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/linux-x86_64-totalcross-v1.0.7-headless-cpu-skia/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "45879ee412ece170f0063b02ff80470b225ac75e4303acb9abb1b440511a8395",
+      "link_map_skia_archives": [
+        "libskia-linux-x86_64"
+      ],
+      "minimum_os_or_runtime": "GLIBC 2.27",
+      "package_archive": "archives/mdb-static-0.1.0-linux-x86_64-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "package_archive_sha256": "8678772b79a00d37ce8b944a08f5ba6ebe1eabfc831cf281b6f9b8e4c6fe491d",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/linux-x86_64-totalcross-v1.0.7-headless-cpu-skia/install",
+      "runtime": "passed in totalcross/linux-amd64:v1.0.7",
+      "status": "passed"
+    },
+    {
+      "architecture": "ELF64/AArch64",
+      "consumer_binary": "build/mdb-m4/consumers/linux-aarch64-totalcross-v1.0.7-headless-cpu-skia/clean/mdb_consumer",
+      "consumer_binary_sha256": "937c7303021cda20721db441eba28dc410b777d47f8dc352fae101cd1ae4f513",
+      "id": "linux-aarch64-totalcross-v1.0.7-headless-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/linux-aarch64-totalcross-v1.0.7-headless-cpu-skia/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "473423ef90490c89815b0fb0c6d1357370a4193d27c7d794b62afcb4f92adb13",
+      "link_map_skia_archives": [
+        "libskia-linux-aarch64"
+      ],
+      "minimum_os_or_runtime": "GLIBC 2.27",
+      "package_archive": "archives/mdb-static-0.1.0-linux-aarch64-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "package_archive_sha256": "179ae4137717443ac19ad3aad3d5af1845f30b2a7b9e04bcb1423f0ead32b207",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/linux-aarch64-totalcross-v1.0.7-headless-cpu-skia/install",
+      "runtime": "passed in totalcross/linux-arm64:v1.0.7",
+      "status": "passed"
+    },
+    {
+      "architecture": "ELF32/ARM EABI5 hard-float",
+      "consumer_binary": "build/mdb-m4/consumers/linux-armv7l-totalcross-v1.0.7-headless-cpu-skia/clean/mdb_consumer",
+      "consumer_binary_sha256": "75eac80d42a6d1f8f11752ac6555fbd9259ea7cd4d08b97a76ac3e00150c442b",
+      "id": "linux-armv7l-totalcross-v1.0.7-headless-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/linux-armv7l-totalcross-v1.0.7-headless-cpu-skia/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "f7df4e398ec2f22ac6cc940fd8ddfd357aa3047f51afe46f5b817c97f1c99bb6",
+      "link_map_skia_archives": [
+        "libskia-linux-armv7l"
+      ],
+      "minimum_os_or_runtime": "GLIBC 2.27",
+      "package_archive": "archives/mdb-static-0.1.0-linux-armv7l-totalcross-v1.0.7-headless-cpu-skia.tar.gz",
+      "package_archive_sha256": "33f41c0fb2b084a4f11854b24c3a2ca08a5a415b60c4f26a2d6a7a54975712fb",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/linux-armv7l-totalcross-v1.0.7-headless-cpu-skia/install",
+      "runtime": "passed under QEMU user 6.2.0, Cortex-A7",
+      "status": "passed"
+    },
+    {
+      "architecture": "ELF64/AArch64 Android",
+      "consumer_binary": "build/mdb-m4/consumers/android-arm64-v8a/clean/mdb_consumer",
+      "consumer_binary_sha256": "d625f314c8385cd7368bfa7ebc9b76cc41a2ef5625d58cc7709acbc7ac4456af",
+      "id": "android-arm64-v8a-android-native-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/android-arm64-v8a/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "cea0cd7d82759d730fc90cf6c876fc40fef0225d15e8f967292f47ee48b9ee8e",
+      "link_map_skia_archives": [
+        "libskia-android-arm64-v8a"
+      ],
+      "minimum_os_or_runtime": "Android API 24 consumer; producer CMake API 26",
+      "package_archive": "archives/mdb-static-0.1.0-android-arm64-v8a-android-native-cpu-skia.tar.gz",
+      "package_archive_sha256": "f79af396796b24b205e21123fb06aac2a5850fedadc1a41922aa943c021b2c3a",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/android-arm64-v8a-android-native-cpu-skia/install",
+      "runtime": "not run; clean compile/link validation only",
+      "status": "passed"
+    },
+    {
+      "architecture": "Mach-O arm64 device",
+      "consumer_binary": "build/mdb-m4/consumers/ios-arm64/clean/mdb_consumer.app/mdb_consumer",
+      "consumer_binary_sha256": "ad68093fc3bf8de5ee4c4a48e1305536e0ac387432f87ecff422e9a2054b7748",
+      "id": "ios-arm64-ios-native-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/ios-arm64/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "2a8a3ee2269856993e23ef64e684989a92ff67cf8babec6ef9fcecafb4e09c30",
+      "link_map_skia_archives": [
+        "libskia-ios-arm64"
+      ],
+      "minimum_os_or_runtime": "iOS 13.0",
+      "package_archive": "archives/mdb-static-0.1.0-ios-arm64-ios-native-cpu-skia.tar.gz",
+      "package_archive_sha256": "f059699429b9351eaba6b61b540230464fdd40eec88b8ac01cea54554549e6f7",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/ios-arm64-ios-native-cpu-skia/install",
+      "runtime": "not run; clean compile/link validation only",
+      "status": "passed"
+    },
+    {
+      "architecture": "Mach-O arm64 simulator",
+      "consumer_binary": "build/mdb-m4/consumers/ios-simulator-arm64/clean/mdb_consumer.app/mdb_consumer",
+      "consumer_binary_sha256": "c2677257afc4e598b46b275efb2acb37bdeab9d5a835228072b54cdbf08b8c92",
+      "id": "ios-simulator-arm64-ios-native-cpu-skia",
+      "link_map": "build/mdb-m4/consumers/ios-simulator-arm64/link.map",
+      "link_map_sdl2_archives": [],
+      "link_map_sha256": "dd983e8718626bcff0feeabbef1a20a686f5c7e3d1716ac42d99a67e7b018c16",
+      "link_map_skia_archives": [
+        "libskia-ios-simulator-arm64"
+      ],
+      "minimum_os_or_runtime": "iOS Simulator 14.0",
+      "package_archive": "archives/mdb-static-0.1.0-ios-simulator-arm64-ios-native-cpu-skia.tar.gz",
+      "package_archive_sha256": "d6bc2f244bdff0795a88c2334f102a894e7a8a42b0d6c166353e2d8e6ad91cdb",
+      "package_file_count": 40,
+      "package_version": "0.1.0",
+      "relocated_install_prefix": "build/mdb-m4/extracted/ios-simulator-arm64-ios-native-cpu-skia/install",
+      "runtime": "not run; clean compile/link validation only",
+      "status": "passed"
+    }
+  ],
+  "wrong_architecture_check": {
+    "archive_machine": "IMAGE_FILE_MACHINE_I386",
+    "archive_readobj": "build/mdb-m4/consumers/wrong-architecture-arm64-vs-win32/win32-board-readobj.log",
+    "candidate_package": "Win32 x86 MDB static package",
+    "configure_log": "build/mdb-m4/consumers/wrong-architecture-arm64-vs-win32/configure.log",
+    "diagnostic": "Board package version 0.1.0 (32bit) is marked not compatible",
+    "host_architecture": "64-bit macOS arm64",
+    "status": "passed; rejected during CMake package discovery"
+  }
+}

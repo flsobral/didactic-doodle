@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "package_version": "0.1.0",
+  "source_commit": "29e11058667c96a19a9ca4b91152929c665a1999",
+  "profiles": [
+    {
+      "id": "macos-arm64-sdl2-cpu-skia",
+      "install": "build/mdb-macos-arm64-sdl2-cpu-skia/install",
+      "os": "macOS",
+      "architecture": "arm64",
+      "target_triple": "arm64-apple-darwin",
+      "abi": "Mach-O arm64; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "AppleClang 17.0.0; macOS SDK; static archives",
+      "minimum_os": "Producer target unset; clean consumer links at macOS 13.0 against the packaged static libraries",
+      "build_environment": {"toolchain": "AppleClang 17.0.0", "xcode": "27.2", "sdk": "macOS 27.2"},
+      "board": "SDL2 2.32.8",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "SDL2", "version": "2.32.8", "root": "m2", "archive": ".cache/mdb-luna-m2/sdl2/macos/arm64/lib/libSDL2.a", "metadata": ".cache/mdb-luna-m2/sdl2/macos/arm64/manifest.txt"},
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/skia-158dc9d7-r8-macos-arm64/libskia-macos-arm64.a", "metadata": ".cache/mdb-luna-m2/skia-158dc9d7-r8-macos-arm64/.mdb-skia-artifact"}
+      ]
+    },
+    {
+      "id": "win32-x86-sdl2-cpu-skia",
+      "install": "build/mdb-win32-x86-sdl2-cpu-skia-clang-release/install",
+      "os": "Windows",
+      "architecture": "x86",
+      "target_triple": "i686-pc-windows-msvc",
+      "abi": "PE32/I386; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "clang-cl 23.1.7; LLD 23.1.7; xwin 0.10.0; Windows SDK 10.0.26100; CRT 14.44.35220; Release /MT",
+      "minimum_os": "Windows 10 SDK 10.0.26100",
+      "build_environment": {"toolchain": "clang-cl 23.1.7 / LLD 23.1.7", "xwin": "0.10.0", "windows_sdk": "10.0.26100", "crt": "14.44.35220"},
+      "board": "SDL2 2.32.8",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "SDL2", "version": "2.32.8", "root": "m2", "archive": ".cache/mdb-luna-m2/win32-x86/sdl2/windows/x86/lib/SDL2-static.lib", "metadata": ".cache/mdb-luna-m2/win32-x86/sdl2/windows/x86/manifest.txt"},
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/win32-x86/skia-158dc9d7-r8/libskia-windows-x86.lib", "metadata": ".cache/mdb-luna-m2/win32-x86/skia-158dc9d7-r8/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/win32-x86/libpng/windows/x86/lib/libpng16_static.lib", "metadata": ".cache/mdb-luna-m2/win32-x86/libpng/windows/x86/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/win32-x86/zlib-ng/windows/x86/lib/zlibstatic.lib", "metadata": ".cache/mdb-luna-m2/win32-x86/zlib-ng/windows/x86/manifest.txt"}
+      ]
+    },
+    {
+      "id": "linux-x86_64-totalcross-v1.0.7-headless-cpu-skia",
+      "install": "build/mdb-linux-x86_64-totalcross-v1.0.7-headless-cpu-skia/install",
+      "os": "Linux",
+      "architecture": "x86_64",
+      "target_triple": "x86_64-linux-gnu",
+      "abi": "ELF64; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "GCC 7.5.0; totalcross/linux-amd64:v1.0.7; GLIBC 2.27",
+      "minimum_os": "GLIBC 2.27",
+      "build_environment": {"image": "totalcross/linux-amd64:v1.0.7", "image_digest": "sha256:d8917b7e05abd410dcf5ba640d686312ae6015af9b70076a2ed82007d11b766e", "compiler": "GCC 7.5.0", "glibc": "2.27"},
+      "board": "headless",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-x86_64/skia-158dc9d7-r8/libskia-linux-x86_64.a", "metadata": ".cache/mdb-luna-m2/linux-x86_64/skia-158dc9d7-r8/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-x86_64/libpng/linux/x86_64/lib/libpng16.a", "metadata": ".cache/mdb-luna-m2/linux-x86_64/libpng/linux/x86_64/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-x86_64/zlib-ng/linux/x86_64/lib/libz.a", "metadata": ".cache/mdb-luna-m2/linux-x86_64/zlib-ng/linux/x86_64/manifest.txt"}
+      ]
+    },
+    {
+      "id": "linux-aarch64-totalcross-v1.0.7-headless-cpu-skia",
+      "install": "build/mdb-linux-aarch64-totalcross-v1.0.7-headless-cpu-skia/install",
+      "os": "Linux",
+      "architecture": "aarch64",
+      "target_triple": "aarch64-linux-gnu",
+      "abi": "ELF64/AArch64; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "GCC 7.5.0; totalcross/linux-arm64:v1.0.7; GLIBC 2.27",
+      "minimum_os": "GLIBC 2.27",
+      "build_environment": {"image": "totalcross/linux-arm64:v1.0.7", "image_digest": "sha256:ac89acf3f3ea02e0d22c96cb4a1828fb020669cbe7bd3dcead22d4bd21a4b251", "compiler": "GCC 7.5.0", "glibc": "2.27"},
+      "board": "headless",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-aarch64/skia-158dc9d7-r8/libskia-linux-aarch64.a", "metadata": ".cache/mdb-luna-m2/linux-aarch64/skia-158dc9d7-r8/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-aarch64/libpng/linux/aarch64/lib/libpng16.a", "metadata": ".cache/mdb-luna-m2/linux-aarch64/libpng/linux/aarch64/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-aarch64/zlib-ng/linux/aarch64/lib/libz.a", "metadata": ".cache/mdb-luna-m2/linux-aarch64/zlib-ng/linux/aarch64/manifest.txt"}
+      ]
+    },
+    {
+      "id": "linux-armv7l-totalcross-v1.0.7-headless-cpu-skia",
+      "install": "build/mdb-linux-armv7l-totalcross-v1.0.7-headless-cpu-skia/install",
+      "os": "Linux",
+      "architecture": "armv7l",
+      "target_triple": "arm-linux-gnueabihf",
+      "abi": "ELF32/ARM EABI5 hard-float; GLIBC 2.27; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "GCC 11.4 hard-float cross tools; renderer compatibility built by GCC 7.5.0 in totalcross/linux-armhf:v1.0.7; QEMU Cortex-A7 runtime",
+      "minimum_os": "GLIBC 2.27; ARMv7 hard-float",
+      "build_environment": {"image": "totalcross/linux-arm32v7:v1.0.7", "image_digest": "sha256:57452f99ea6f94e404bd4f2a095acc56ea8036b440a632b462976006d95e0979", "cross_compiler": "GCC 11.4.0 hard-float", "renderer_compatibility_compiler": "GCC 7.5.0", "runtime": "QEMU user 6.2.0; Cortex-A7"},
+      "board": "headless",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-armv7l/skia-158dc9d7-r8/libskia-linux-armv7l.a", "metadata": ".cache/mdb-luna-m2/linux-armv7l/skia-158dc9d7-r8/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-armv7l/libpng/linux/armv7l/lib/libpng16.a", "metadata": ".cache/mdb-luna-m2/linux-armv7l/libpng/linux/armv7l/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/linux-armv7l/zlib-ng/linux/armv7l/lib/libz.a", "metadata": ".cache/mdb-luna-m2/linux-armv7l/zlib-ng/linux/armv7l/manifest.txt"}
+      ]
+    },
+    {
+      "id": "android-arm64-v8a-android-native-cpu-skia",
+      "install": "build/mdb-android-arm64-v8a-android-native-cpu-skia/install",
+      "os": "Android",
+      "architecture": "arm64-v8a",
+      "target_triple": "aarch64-linux-android",
+      "abi": "Android arm64-v8a; consumer API 24; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "Android NDK 28.2.13676358; API 24 clean-consumer profile (producer CMake API 26 due NDK Vulkan stub availability)",
+      "minimum_os": "Android API 24 consumer; producer library build API 26",
+      "build_environment": {"ndk": "28.2.13676358", "consumer_api": 24, "producer_api": 26},
+      "board": "native Android",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/skia-158dc9d7-r8/libskia-android-arm64-v8a.a", "metadata": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/skia-158dc9d7-r8/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/libpng-1.6.48-r3/android/arm64-v8a/lib/libpng16.a", "metadata": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/libpng-1.6.48-r3/android/arm64-v8a/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "m2", "archive": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/zlib-ng-2.1.6-r3/android/arm64-v8a/lib/libz.a", "metadata": ".cache/mdb-luna-m2/mobile-android-arm64-v8a/zlib-ng-2.1.6-r3/android/arm64-v8a/manifest.txt"}
+      ]
+    },
+    {
+      "id": "ios-arm64-ios-native-cpu-skia",
+      "install": "build/mdb-ios-arm64-ios-native-cpu-skia/install",
+      "os": "iOS device",
+      "architecture": "arm64",
+      "target_triple": "arm64-apple-ios",
+      "abi": "Mach-O arm64; minimum iOS 13.0; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "Xcode 27.2; iPhoneOS SDK; CPU/Skia static archives",
+      "minimum_os": "iOS 13.0",
+      "build_environment": {"xcode": "27.2", "sdk": "iPhoneOS 27.2", "deployment_target": "13.0"},
+      "board": "native iOS view",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/mobile-ios-arm64/skia-158dc9d7-r8-xcode27-min13.0/libskia-ios-arm64.a", "metadata": ".cache/mdb-luna-m2/mobile-ios-arm64/skia-158dc9d7-r8-xcode27-min13.0/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "depot", "archive": "libpng/local/ios/arm64/lib/libpng16.a", "metadata": "libpng/local/ios/arm64/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "depot", "archive": "zlib-ng/local/ios/arm64/lib/libz.a", "metadata": "zlib-ng/local/ios/arm64/manifest.txt"}
+      ]
+    },
+    {
+      "id": "ios-simulator-arm64-ios-native-cpu-skia",
+      "install": "build/mdb-ios-simulator-arm64-ios-native-cpu-skia/install",
+      "os": "iOS Simulator",
+      "architecture": "arm64",
+      "target_triple": "arm64-apple-ios-simulator",
+      "abi": "Mach-O arm64 simulator; minimum iOS 14.0; Board/Magic/Doodle ABI 2/2/2",
+      "compiler_sdk_runtime": "Xcode 27.2; iPhoneSimulator SDK; CPU/Skia static archives",
+      "minimum_os": "iOS Simulator 14.0",
+      "build_environment": {"xcode": "27.2", "sdk": "iPhoneSimulator 27.2", "deployment_target": "14.0"},
+      "board": "native iOS view",
+      "magic": "CPU",
+      "doodle": "Skia skia-158dc9d7-r8",
+      "dependencies": [
+        {"name": "Skia", "version": "skia-158dc9d7-r8", "root": "m2", "archive": ".cache/mdb-luna-m2/mobile-ios-simulator-arm64/skia-158dc9d7-r8-xcode27-min14.0/libskia-ios-simulator-arm64.a", "metadata": ".cache/mdb-luna-m2/mobile-ios-simulator-arm64/skia-158dc9d7-r8-xcode27-min14.0/.mdb-skia-artifact"},
+        {"name": "libpng", "version": "1.6.48-r3", "root": "depot", "archive": "libpng/local/ios-simulator/arm64/lib/libpng16.a", "metadata": "libpng/local/ios-simulator/arm64/manifest.txt"},
+        {"name": "zlib-ng", "version": "2.1.6-r3", "root": "depot", "archive": "zlib-ng/local/ios-simulator/arm64/lib/libz.a", "metadata": "zlib-ng/local/ios-simulator/arm64/manifest.txt"}
+      ]
+    }
+  ]
+}

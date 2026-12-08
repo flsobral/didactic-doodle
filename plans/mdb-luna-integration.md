@@ -72,7 +72,10 @@ dirty checkouts and default branches were not edited.
   host. See M3 validation below.
 - [x] M3: add the portable Java API, generated JNI declarations, and the
   macOS/Linux JVM artifact path; keep Windows x86 execution separately gated.
-- [ ] M4: stage packages, headers, provenance, and checksums for the required
+- [x] 2026-12-08: M4 staged and verified all eight mandatory static packages,
+  the M3 desktop JAR and portable projection, checksums, clean consumers, link
+  maps, and a wrong-architecture rejection. No artifact was published.
+- [x] M4: stage packages, headers, provenance, and checksums for the required
   target matrix.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
@@ -653,6 +656,55 @@ Gate: every mandatory static package and the local JAR/projection has a
 checksum and clean-consumer result. Record exact artifact paths and pins. A
 missing mandatory artifact keeps downstream gates closed.
 
+#### M4 local execution (2026-12-08)
+
+- `python3 scripts/package-mdb-static.py --m2-root <M2-worktree> --m3-root
+  <M3-worktree> --depot-root <TotalCross-depot-worktree>` staged eight
+  deterministic archives under ignored `build/mdb-m4/archives/`, installed
+  package trees under `build/mdb-m4/packages/`, and the M3 JAR/projection under
+  `build/mdb-m4/desktop-jvm/`. The script verifies the M2 producer commit,
+  clean tracked M2 tree, each external archive checksum, and each embedded
+  Skia checksum before writing `artifacts/mdb-m4/package-manifest.json` and
+  `artifacts/mdb-m4/SHA256SUMS`.
+- Extract each archive with
+  `tar -xzf build/mdb-m4/archives/mdb-static-0.1.0-<profile>.tar.gz -C
+  build/mdb-m4/extracted/<profile>/`. Configure a fresh build directory from
+  `tests/integration/consumer` with
+  `-DCMAKE_PREFIX_PATH=build/mdb-m4/extracted/<profile>/install` and
+  `-DMDB_CONSUMER_LINK_SKIA=ON`; add each profile's target toolchain and pinned
+  dependency roots. The configure/build logs, CMake caches, clean consumer
+  binaries, and linker maps are under `build/mdb-m4/consumers/<profile>/`.
+- `python3 scripts/finalize-mdb-m4-report.py` verifies the extracted file lists
+  and per-file SHA-256 values, archive checksums, fresh-consumer prefixes and
+  binaries, target architecture/minimum metadata, one pinned Skia identity per
+  map, the desktop SDL2 identities, and the wrong-architecture rejection. It
+  writes `artifacts/mdb-m4/consumer-report.json` and marks the package consumer
+  results as passed. `shasum -a 256 -c artifacts/mdb-m4/SHA256SUMS` verifies all
+  eight static archives and both JVM artifacts.
+- All eight fresh archive consumers built and linked. macOS arm64 linked at
+  13.0 and ran; Win32 x86 linked as PE32/I386 Release `/MT`; Linux x86_64,
+  aarch64, and armv7l linked with maximum GLIBC 2.27 and ran in their pinned
+  TotalCross v1.0.7 profiles (ARMv7 under QEMU Cortex-A7); Android arm64-v8a
+  linked at consumer API 24 (producer library build API 26); iOS device linked
+  at 13.0; and iOS simulator arm64 linked at 14.0. Windows runtime and mobile
+  device/simulator execution remain outside this artifact handoff gate.
+- The staged M3 desktop JAR passed `BridgeSmoke` and its three-frame reference
+  scene. The staged portable projection matched all eight portable classes in
+  the JAR. A macOS arm64 CMake consumer rejected the Win32 x86 package during
+  package discovery and reported its Board config as `0.1.0 (32bit)`; the
+  package archive's object header reports `IMAGE_FILE_MACHINE_I386`.
+- Package and dependency identities, target profiles, ABI/API values, compiler
+  and CRT details, archive/file checksums, consumer hashes, and report paths
+  are in `artifacts/mdb-m4/package-manifest.json` and
+  `artifacts/mdb-m4/consumer-report.json`. `artifacts/mdb-m4/README.md` records
+  the local handoff procedure. Third-party dependency archives remain external.
+- Mac M2 producer caches did not explicitly pin a deployment target. The
+  archived package's fresh consumer was linked with an explicit macOS 13.0
+  target and its Mach-O reports minimum 13.0; the producer-target omission is
+  retained in the profile metadata rather than inferred away.
+- `MDB-M2-Linux-ARM64` was started only for the Linux clean consumers and is
+  stopped after validation. M2 and depot worktrees/caches remain read-only.
+
 ### M5 — Prove the JVM/TCVM bridge with a headless SDK app
 
 Add an explicit MDB portable-class allowlist/projection input to Gradle, J2TC
@@ -742,6 +794,9 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
 - The SDK/depot Linux image tags, Android API defaults, and iOS Xcode/deployment
   metadata differed. M2 resolved Linux with v1.0.7/GLIBC 2.27 consumer evidence
   and aligned the mobile build floors; M4 must preserve those package profiles.
+- The M2 macOS producer cache does not pin `CMAKE_OSX_DEPLOYMENT_TARGET`.
+  M4 records that omission and independently links the extracted static package
+  into a clean arm64 consumer with macOS 13.0 as its explicit minimum.
 - A native Ubuntu 22.04 arm64 build required GLIBC_2.34, newer than the
   TotalCross v1.0.7 images' GLIBC_2.27. Building and running the clean
   x86_64/aarch64 consumers in their exact Ubuntu 18.04 image profiles reduced
@@ -914,6 +969,19 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Rationale: the Linux JNI library uses the pinned system PNG build while the
   macOS JNI library links the static PNG archive; explicit dependency loading
   avoids relying on a build-time loader path.
+- Decision (M4): stage eight required static target packages from the verified
+  M2 install trees at commit `29e11058667c96a19a9ca4b91152929c665a1999`;
+  validate relocated copies with fresh installed-package consumers and keep
+  the Java JAR/projection as separate artifacts.
+  Rationale: M2 already built and linked each target against its approved
+  system profile. M4 verifies the actual staged handoff rather than rebuilding
+  those libraries under an unrecorded toolchain.
+- Decision (M4): write versioned static package archives under the ignored
+  `build/mdb-m4/` directory, and check in only the machine-readable provenance,
+  checksums, and consumer report under `artifacts/mdb-m4/`.
+  Rationale: the install bundles are generated outputs and the third-party
+  Skia, SDL2, PNG, and zlib archives must remain external; the report keeps
+  their identities and hashes reviewable without vendoring binaries.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -1070,3 +1138,12 @@ Linux x86_64 Java 17.0.12 smokes; macOS CTest passed all 12 tests. The combined
 JAR also carries the Win32 x86 I386 DLL, but Windows runtime loading remains
 unverified until a 32-bit Java 17 Windows host is available. No remote CI was
 dispatched and no artifact was published.
+
+M4 is complete for the local package handoff gate. Eight deterministic static
+archives, the desktop JAR, and portable projection have checksums and provenance
+in `artifacts/mdb-m4/`; every static archive passed a clean consumer built from
+its extracted package. The available desktop and Linux consumers also ran, the
+link maps contain one pinned Skia archive per profile and only SDL2 for desktop,
+and the Win32 I386 package was rejected by a 64-bit macOS consumer at package
+discovery. Windows runtime and mobile device execution were not part of this
+handoff. M4 artifacts were not published, and M4 was not pushed.

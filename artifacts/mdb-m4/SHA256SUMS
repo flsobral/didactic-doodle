@@ -1,0 +1,10 @@
+2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b  build/mdb-m4/archives/mdb-static-0.1.0-macos-arm64-sdl2-cpu-skia.tar.gz
+c5ba4799d31e1ac3888aa9063181d717983c7ab0454620347675db5ce8aa82f8  build/mdb-m4/archives/mdb-static-0.1.0-win32-x86-sdl2-cpu-skia.tar.gz
+8678772b79a00d37ce8b944a08f5ba6ebe1eabfc831cf281b6f9b8e4c6fe491d  build/mdb-m4/archives/mdb-static-0.1.0-linux-x86_64-totalcross-v1.0.7-headless-cpu-skia.tar.gz
+179ae4137717443ac19ad3aad3d5af1845f30b2a7b9e04bcb1423f0ead32b207  build/mdb-m4/archives/mdb-static-0.1.0-linux-aarch64-totalcross-v1.0.7-headless-cpu-skia.tar.gz
+33f41c0fb2b084a4f11854b24c3a2ca08a5a415b60c4f26a2d6a7a54975712fb  build/mdb-m4/archives/mdb-static-0.1.0-linux-armv7l-totalcross-v1.0.7-headless-cpu-skia.tar.gz
+f79af396796b24b205e21123fb06aac2a5850fedadc1a41922aa943c021b2c3a  build/mdb-m4/archives/mdb-static-0.1.0-android-arm64-v8a-android-native-cpu-skia.tar.gz
+f059699429b9351eaba6b61b540230464fdd40eec88b8ac01cea54554549e6f7  build/mdb-m4/archives/mdb-static-0.1.0-ios-arm64-ios-native-cpu-skia.tar.gz
+d6bc2f244bdff0795a88c2334f102a894e7a8a42b0d6c166353e2d8e6ad91cdb  build/mdb-m4/archives/mdb-static-0.1.0-ios-simulator-arm64-ios-native-cpu-skia.tar.gz
+27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df  build/mdb-m4/desktop-jvm/mdb-desktop.jar
+ecf7faed1b4c873fa52445ce049bf496cd2af43a57d0a5138b4dd6ddab5eae96  build/mdb-m4/desktop-jvm/mdb-portable.jar
