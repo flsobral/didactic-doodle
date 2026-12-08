@@ -77,6 +77,11 @@ dirty checkouts and default branches were not edited.
   maps, and a wrong-architecture rejection. No artifact was published.
 - [x] M4: stage packages, headers, provenance, and checksums for the required
   target matrix.
+- [x] 2026-12-08: M4.5 built and ran paired standalone C11 and Java 17 desktop
+  showcases from the verified M4 macOS arm64 handoff. Resized-window input,
+  drawing, interaction, animation, and close evidence is recorded below.
+- [x] M4.5: consume the existing M4 archive and JAR from independent C and JVM
+  showcase applications; expose Java API gaps without changing the binding.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
 - [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
@@ -705,6 +710,65 @@ missing mandatory artifact keeps downstream gates closed.
 - `MDB-M2-Linux-ARM64` was started only for the Linux clean consumers and is
   stopped after validation. M2 and depot worktrees/caches remain read-only.
 
+### M4.5 — Consume the handoff from standalone C and JVM showcases
+
+Build two independent macOS arm64 applications from the exact M4 static archive
+and desktop JAR. Both expose Drawing and Interaction views with the same
+320-by-240 logical scene, palette, PNG, controls, and 600 ms transition. Keep
+the C app in C11 and use only installed public MDB headers/targets; compile the
+Java app against the public M3 API on Java 17. Do not rebuild or modify M4
+artifacts, change the bridge, or add TotalCross SDK dependencies.
+
+Gate: both clean consumers compile and open real SDL2/CPU/Skia windows. Confirm
+view switching, clipped and transformed artwork, image/text/shapes, mouse and
+keyboard activation, hover/pressed visuals, transition completion, resizing,
+and clean close. Document the Java gaps and exact build/run commands. Keep the
+existing BridgeSmoke fixture intact and stop before M5.
+
+#### M4.5 local execution (2026-12-08)
+
+- Consumed, without rebuilding, the M4 archive
+  mdb-static-0.1.0-macos-arm64-sdl2-cpu-skia.tar.gz with SHA-256
+  2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b and
+  mdb-desktop.jar with SHA-256
+  27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df.
+  The copied alpha-gradient.png has SHA-256
+  22aba9434bd6a2c101c69efa34da456599db9764b95e88777855d44b7dbd7afd.
+  The jar contains META-INF/mdb/natives/macos-arm64/libmdb_jni.dylib; the
+  extracted library reports Mach-O arm64. Archive and jar hashes match the M4
+  handoff manifest; the asset hash matches the M3 fixture.
+- Extracted the archive under ignored build/mdb-m4.5/, then configured and
+  built a fresh C consumer against its installed headers and CMake exports in
+  build/mdb-m4.5/c-consumer-ui/. The C source remains C11; its CMake target
+  selects the C++ linker driver because the installed Skia static libraries
+  need the C++ runtime. The resulting executable is Mach-O arm64.
+- Compiled the standalone Java consumer with javac --release 17 against the
+  exact M4 jar and ran it with Zulu Java 17.0.12 and -XstartOnFirstThread.
+  No JAR or binding changes were needed. Exact clean build and launch commands
+  are in examples/mdb-m4.5/README.md.
+- In real macOS windows, both versions switched views, rendered the same
+  clipped composition and PNG, accepted pointer and keyboard activation, and
+  completed the short progress animation. Hover color and layered translucent
+  rounded-rectangle shadow were visible. Window Zoom exercised the resize path
+  in both applications. The C window exited on Esc; the Java window exited via
+  the macOS Window > Close command. A process check found neither app running.
+- Captured both views from each live window at resized dimensions:
+  artifacts/mdb-m4.5/screenshots/c-drawing.png,
+  artifacts/mdb-m4.5/screenshots/c-interaction.png,
+  artifacts/mdb-m4.5/screenshots/java-drawing.png, and
+  artifacts/mdb-m4.5/screenshots/java-interaction.png. The Java interaction
+  capture shows the hovered button after pointer and Space activation; the C
+  interaction capture shows the normal button after pointer and keyboard use.
+- Recorded Java API gaps in the sample README: no Canvas transform/save/restore,
+  simple rectangle primitive, text measurement, named key constants, or frame
+  callback timestamp; clipRect has no restore. The app handles these locally
+  with affine coordinate math, rounded-rectangle primitives, System.nanoTime,
+  ASCII-compatible SDL2 key values, and by clipping content after drawing the
+  header and footer. No binding changes were made.
+- The existing M4 branch codex/mdb-luna-m4 was pushed and already synchronized
+  with origin on 2026-12-08; its build artifacts remain unpublished. M4.5 is a
+  local review checkpoint only. M5-M7 remain not started.
+
 ### M5 — Prove the JVM/TCVM bridge with a headless SDK app
 
 Add an explicit MDB portable-class allowlist/projection input to Gradle, J2TC
@@ -838,6 +902,18 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   reused SDL3's boolean SDL_Init condition; SDL2 returns zero on success. The
   backend now follows SDL2's return contracts, and the three-frame runtime
   smoke passed after correction.
+- The M4.5 C executable uses a C++ linker driver despite its C11 source because
+  the installed Skia renderer is distributed as C++ static libraries. Keeping
+  this at the example target avoids changing any public layer boundary.
+- The SDL2 desktop backend already drives frames at 60 Hz. Requesting another
+  frame from each callback flooded wake events and starved the window; removing
+  the redundant requests restored input responsiveness. Retina drawing also
+  needs drawable-pixel transforms while pointer hit testing stays in logical
+  coordinates, so the sample keeps separate input and render transforms.
+- M3's public Java Canvas API omits transforms/save/restore, a plain rectangle,
+  text metrics, named key constants, and frame timestamps. clipRect cannot be
+  restored. The Java showcase records and works around those gaps locally; they
+  do not block side-by-side use of the archived API.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. The published depot Skia simulator slice
   has iOS 18.5 object minimums, above MDB's 14.0 floor; the separately rebuilt
@@ -982,6 +1058,20 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Rationale: the install bundles are generated outputs and the third-party
   Skia, SDL2, PNG, and zlib archives must remain external; the report keeps
   their identities and hashes reviewable without vendoring binaries.
+- Decision (M4.5): keep the paired C and Java showcases under
+  examples/mdb-m4.5/ and consume only the already staged M4 archive/JAR.
+  Rationale: this proves that installed CMake exports and the public Java API
+  support standalone consumers while preserving the immutable handoff and
+  making Java gaps visible without adding binding scope.
+- Decision (M4.5): map Java drawing transforms explicitly in sample code, draw
+  header/footer before the non-restorable content clip, and layer translucent
+  rounded rectangles for the soft shadow.
+  Rationale: these sample-local techniques work with the published M3 API and
+  do not imply new renderer or widget APIs.
+- Decision (M4.5): use the SDL2 backend's existing frame cadence and separate
+  logical pointer transforms from drawable-pixel rendering transforms.
+  Rationale: extra per-frame requests starved input, and Retina surfaces use a
+  distinct drawable size while hit testing remains in window coordinates.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -1146,4 +1236,12 @@ its extracted package. The available desktop and Linux consumers also ran, the
 link maps contain one pinned Skia archive per profile and only SDL2 for desktop,
 and the Win32 I386 package was rejected by a 64-bit macOS consumer at package
 discovery. Windows runtime and mobile device execution were not part of this
-handoff. M4 artifacts were not published, and M4 was not pushed.
+handoff. M4 artifacts were not published. The codex/mdb-luna-m4 branch was
+pushed at the user's request and was already synchronized with origin.
+
+M4.5 is complete for the local consumer showcase gate. The C11 and Java 17
+applications built from the unmodified M4 handoff, rendered and interacted in
+real macOS windows, resized, and closed cleanly. Four resized-window captures,
+exact build/run commands, input hashes, and the Java API gap inventory are
+checked in with the example and this checkpoint. No M4 artifact was published.
+M4.5 itself was not pushed. M5 remains not started.
