@@ -49,3 +49,16 @@ absolute paths when loading.
   under x86 emulation. This exercises JNI and the headless SDL driver.
 - Windows x86: the I386 JNI DLL is built and included in the combined JAR.
   Loading and running it still requires a 32-bit Java 17 process on Windows.
+
+## M4.5 development surface
+
+The standalone M4.5 demos add Java `MdbFrame` save/restore, translate, scale,
+rotate, stroked line, and Roboto text measurement calls, plus window dimensions
+and title on the `MdbRuntime.open` / `MdbSession.open` overloads. These are
+additive Java calls over existing public Doodle Canvas and text-layout
+operations; no foreign graphics types enter public headers. The M4.5 artifact
+is packaged separately with
+`scripts/package-mdb-jvm-jar.py --implementation-version 0.1.0-m4.5.1-dev`.
+The default M3/M4 packaging command omits that option and retains the existing
+manifest version behavior. See `examples/mdb-m4.5/demos/README.md` for the
+standalone app build and the focused real-window bridge smoke.

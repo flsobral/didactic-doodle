@@ -311,6 +311,13 @@ static void mdb_session_destroy(MdbNativeSession *session) {
 
 int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
                     uint64_t *out_token, uint64_t out_values[6]) {
+    return mdb_native_open_window(bridge_abi,required_caps,320U,240U,
+                                  "Magic Doodle Board",out_token,out_values);
+}
+
+int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
+                           uint32_t width, uint32_t height, const char *title,
+                           uint64_t *out_token, uint64_t out_values[6]) {
     const uint64_t capabilities = MDB_CAP_OWNED_WINDOW | MDB_CAP_CPU | MDB_CAP_SKIA |
                                   MDB_CAP_PNG_IMAGE | MDB_CAP_TEXT | MDB_CAP_POINTER_INPUT |
                                   MDB_CAP_FRAME_DISCARD;
@@ -319,7 +326,7 @@ int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
     MagicConfig magic_config;
     DoodleRendererConfig doodle_config;
     int result;
-    if (!out_token || !out_values) return -1;
+    if (!out_token || !out_values || !title || !title[0] || width<1U || height<1U || width>8192U || height>8192U) return -1;
     if (bridge_abi != MDB_BRIDGE_ABI) return -2;
     if (required_caps & ~capabilities) return -3;
     session = (MdbNativeSession *)calloc(1, sizeof(*session));
@@ -328,7 +335,7 @@ int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
     atomic_init(&session->request_refs, 0U);
     atomic_init(&session->closing, 0);
     board_config = (BoardBackendConfig){sizeof(BoardBackendConfig), BOARD_ABI_VERSION,
-        BOARD_BACKEND_SDL2, "Magic Doodle Board", 320U, 240U, 1.0f, 1U,
+        BOARD_BACKEND_SDL2, title, width, height, 1.0f, 1U,
         BOARD_HOST_MODE_FULLSCREEN_OWNED};
     result = mdb_board_status(board_backend_create(&board_config, &session->board));
     if (result != 0) goto failed;

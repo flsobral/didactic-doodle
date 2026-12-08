@@ -34,8 +34,14 @@ public final class MdbSession implements AutoCloseable {
     }
 
     public static MdbSession open(long requiredCapabilities) {
+        return open(requiredCapabilities, 320, 240, "Magic Doodle Board");
+    }
+
+    public static MdbSession open(long requiredCapabilities, int width, int height, String title) {
+        if (width < 1 || height < 1 || title == null || title.isBlank())
+            throw new IllegalArgumentException("window dimensions and title must be valid");
         long[] result = new long[6];
-        check(Native.open(BRIDGE_ABI_VERSION, requiredCapabilities, result), "open");
+        check(Native.openWindow(BRIDGE_ABI_VERSION, requiredCapabilities, width, height, title, result), "openWindow");
         if (result[0] <= 0) throw new MdbException(-9, "open returned no session");
         return new MdbSession(result);
     }

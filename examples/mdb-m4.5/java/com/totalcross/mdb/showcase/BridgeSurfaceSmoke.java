@@ -5,6 +5,7 @@ package com.totalcross.mdb.showcase;
 import com.totalcross.mdb.MdbFrame;
 import com.totalcross.mdb.MdbSession;
 import com.totalcross.mdb.MdbException;
+import com.totalcross.mdb.SurfaceMetrics;
 import com.totalcross.mdb.jvm.MdbRuntime;
 
 /** Focused M4.5 proof for the additive Java Canvas operations. */
@@ -14,7 +15,12 @@ public final class BridgeSurfaceSmoke {
     public static void main(String[] args) {
         long caps = MdbSession.CAP_OWNED_WINDOW | MdbSession.CAP_CPU |
             MdbSession.CAP_SKIA | MdbSession.CAP_TEXT | MdbSession.CAP_FRAME_DISCARD;
-        try (MdbSession session = MdbRuntime.open(caps)) {
+        try (MdbSession session = MdbRuntime.open(caps, 432, 768, "MDB Java bridge smoke")) {
+            SurfaceMetrics metrics = session.surfaceMetrics();
+            if (Math.abs(metrics.logicalWidth() - 432.0f) > 1.0f ||
+                Math.abs(metrics.logicalHeight() - 768.0f) > 1.0f) {
+                throw new AssertionError("requested window dimensions were not applied");
+            }
             try (MdbFrame frame = session.acquireFrame()) {
                 frame.clear(0xFFF5F2EA);
                 frame.save();

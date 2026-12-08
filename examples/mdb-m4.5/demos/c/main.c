@@ -1,0 +1,377 @@
+/* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
+/* SPDX-License-Identifier: LGPL-2.1-only */
+#include <board/board_app.h>
+#include <board/board_backend.h>
+#include <doodle/doodle_canvas.h>
+#include <doodle/doodle_image.h>
+#include <doodle/doodle_renderer.h>
+#include <doodle/doodle_renderer_provider.h>
+#include <doodle/doodle_text.h>
+#include <magic/magic_context.h>
+
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef __APPLE__
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreText/CoreText.h>
+#endif
+
+enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
+enum { TARGET_NONE, TARGET_GALLERY_CLIP, TARGET_GALLERY_PAUSE,
+       TARGET_DASH_PAUSE, TARGET_DASH_MODE, TARGET_DASH_RESET,
+       TARGET_QUOTE_0 = 20, TARGET_SHEET_CLOSE = 30 };
+enum { PAPER = 0xFFF5F2EA, NAVY = 0xFF203960, NAVY_DARK = 0xFF142743,
+       MINT = 0xFF83D5BF, GOLD = 0xFFF4C96D, CORAL = 0xFFF1806A,
+       WHITE = 0xFFFFFFFF, PALE = 0xFFE3EBF4, INK = 0xFF203960,
+       CARD = 0xFFFFFCF5, MUTED = 0xFF8090A2, GREEN = 0xFF14815D,
+       RED = 0xFFC84D3C };
+
+typedef struct MdbProduct { char name[24]; float points[30]; } MdbProduct;
+typedef struct MdbDemo {
+    BoardBackend *backend; BoardApp *app; MagicContext *magic;
+    DoodleRenderer *renderer; DoodleImage *image;
+    int scene; int callback_error; int clip_enabled; int paused; int test_mode;
+    int pressed_target; int focused_product; int selected_product;
+    float pointer_x, pointer_y; int pointer_valid;
+    double seconds; uint64_t last_timestamp_ns;
+    float sheet_from, sheet_target, sheet_progress; uint64_t sheet_started_ns;
+    uint64_t sheet_duration_ns; int sheet_animating;
+    MdbProduct products[4];
+} MdbDemo;
+
+static DoodleColor color(uint32_t value) {
+    return (DoodleColor){((value >> 16U) & 255U) / 255.0f,
+                         ((value >> 8U) & 255U) / 255.0f,
+                         (value & 255U) / 255.0f,
+                         ((value >> 24U) & 255U) / 255.0f};
+}
+static void rect(DoodleCanvas *c, float x, float y, float w, float h, uint32_t col) {
+    doodle_canvas_draw_rect(c, (DoodleRect){x,y,w,h},
+        (DoodlePaint){color(col),1.0f,DOODLE_PAINT_FILL});
+}
+static void round_rect(DoodleCanvas *c,float x,float y,float w,float h,float r,uint32_t col) {
+    doodle_canvas_draw_round_rect(c,(DoodleRect){x,y,w,h},r,
+        (DoodlePaint){color(col),1.0f,DOODLE_PAINT_FILL});
+}
+static void line(DoodleCanvas *c,float x1,float y1,float x2,float y2,float width,uint32_t col) {
+    doodle_canvas_draw_line(c,(DoodlePoint){x1,y1},(DoodlePoint){x2,y2},
+        (DoodlePaint){color(col),width,DOODLE_PAINT_STROKE});
+}
+static void circle(DoodleCanvas *c,float x,float y,float r,uint32_t col) {
+    doodle_canvas_draw_circle(c,(DoodlePoint){x,y},r,(DoodlePaint){color(col),1.0f,DOODLE_PAINT_FILL});
+}
+static void label(DoodleCanvas *c,const char *text,float x,float baseline,float size,uint32_t col) {
+    doodle_canvas_draw_text(c,text,x,baseline,(DoodleTextStyle){color(col),size,"Roboto"});
+}
+static void centered(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,float baseline,float size,uint32_t col) {
+    DoodleTextLayout *layout=NULL; DoodleTextMetrics m={0};
+    m.struct_size=sizeof(m); m.abi_version=DOODLE_ABI_VERSION;
+    if (doodle_text_layout_create(d->renderer,text,(DoodleTextStyle){color(col),size,"Roboto"},&layout)==DOODLE_OK) {
+        if(doodle_text_layout_query_metrics(layout,DOODLE_ABI_VERSION,&m)==DOODLE_OK)
+            (void)doodle_canvas_draw_text_layout(c,layout,cx-m.advance*0.5f,baseline);
+        else d->callback_error=1;
+        doodle_text_layout_release(layout);
+    } else d->callback_error=1;
+}
+static int inside(float x,float y,float left,float top,float w,float h) {
+    return x>=left && y>=top && x<=left+w && y<=top+h;
+}
+static int read_file(const char *path,uint8_t **bytes,uint64_t *length) {
+    FILE *f=fopen(path,"rb"); long n; uint8_t *p;
+    if(!f) return 0;
+    if(fseek(f,0,SEEK_END)!=0||(n=ftell(f))<=0||fseek(f,0,SEEK_SET)!=0){fclose(f);return 0;}
+    p=(uint8_t*)malloc((size_t)n); if(!p){fclose(f);return 0;}
+    if(fread(p,1,(size_t)n,f)!=(size_t)n){free(p);fclose(f);return 0;}
+    fclose(f); *bytes=p; *length=(uint64_t)n; return 1;
+}
+static int load_quotes(MdbDemo *d,const char *path) {
+    static const char *names[4]={"Coffee","Cocoa","Corn","Soybeans"};
+    FILE *f=fopen(path,"r"); char row[2048]; int n=0;
+    if(!f) return 0;
+    while(fgets(row,sizeof(row),f) && n<4) {
+        char *sep,*value,*save=NULL; int count=0;
+        if(row[0]=='#'||row[0]=='\n') continue;
+        row[strcspn(row,"\r\n")]=0; sep=strchr(row,'|'); if(!sep) {fclose(f);return 0;}
+        *sep++=0; if(strcmp(row,names[n])!=0) {fclose(f);return 0;}
+        value=strtok_r(sep,",",&save);
+        while(value && count<30) { d->products[n].points[count++]=strtof(value,NULL); value=strtok_r(NULL,",",&save); }
+        if(count!=30||value) {fclose(f);return 0;}
+        (void)snprintf(d->products[n].name,sizeof(d->products[n].name),"%s",row); ++n;
+    }
+    fclose(f); return n==4;
+}
+static void register_roboto(const char *path) {
+#ifdef __APPLE__
+    CFURLRef url=CFURLCreateFromFileSystemRepresentation(kCFAllocatorDefault,(const UInt8*)path,
+                                                         (CFIndex)strlen(path),false);
+    if(url) { CFErrorRef error=NULL; (void)CTFontManagerRegisterFontsForURL(url,kCTFontManagerScopeProcess,&error);
+        if(error) CFRelease(error); CFRelease(url); }
+#else
+    (void)path;
+#endif
+}
+static void advance_clock(MdbDemo *d,uint64_t now) {
+    if(d->last_timestamp_ns && now>=d->last_timestamp_ns && !d->paused)
+        d->seconds+=(double)(now-d->last_timestamp_ns)/1000000000.0;
+    d->last_timestamp_ns=now;
+}
+static float ease(float x) { return x*x*(3.0f-2.0f*x); }
+static float gallery_radius(double t) {
+    const float phase=(float)fmod(t,4.0); float x;
+    if(phase<1.0f) x=0.22f*ease(phase);
+    else if(phase<2.0f) x=0.22f+0.28f*ease(phase-1.0f);
+    else if(phase<3.0f) x=0.50f-0.28f*ease(phase-2.0f);
+    else x=0.22f*(1.0f-ease(phase-3.0f));
+    return x;
+}
+static float pressure_at(const MdbDemo *d,double t) {
+    static const float normal[5]={3.2f,6.4f,9.2f,5.4f,1.8f};
+    static const float test[5]={0.0f,4.0f,6.4f,8.0f,12.0f};
+    const float *sequence=d->test_mode?test:normal;
+    if(t<=0.0) return 0.0f;
+    const int step=(int)floor(t/2.0); const float phase=(float)fmod(t,2.0);
+    const float target=sequence[step%5];
+    const float from=step==0?0.0f:sequence[(step-1)%5];
+    if(phase>=0.65f) return target;
+    return from+(target-from)*ease(phase/0.65f);
+}
+static float slow_value(double t,const float *values,int count) {
+    const int step=(int)floor(t/5.0); const float phase=(float)fmod(t,5.0);
+    const float a=values[step%count], b=values[(step+1)%count];
+    const float p=fminf(1.0f,phase/1.0f); return a+(b-a)*ease(p);
+}
+static void sheet_progress(MdbDemo *d,uint64_t now) {
+    if(!d->sheet_animating) return;
+    if(now<=d->sheet_started_ns) return;
+    const float p=fminf(1.0f,(float)(now-d->sheet_started_ns)/(float)d->sheet_duration_ns);
+    const float eased=d->sheet_target>d->sheet_from?1.0f-(1.0f-p)*(1.0f-p):p*p;
+    d->sheet_progress=d->sheet_from+(d->sheet_target-d->sheet_from)*eased;
+    if(p>=1.0f){d->sheet_progress=d->sheet_target;d->sheet_animating=0;}
+}
+static void sheet_request(MdbDemo *d,int open,uint64_t now) {
+    sheet_progress(d,now); if(open && d->selected_product<0) d->selected_product=d->focused_product;
+    d->sheet_from=d->sheet_progress; d->sheet_target=open?1.0f:0.0f; d->sheet_started_ns=now;
+    d->sheet_duration_ns=(uint64_t)((open?280000000.0:220000000.0)*fabs(d->sheet_target-d->sheet_from));
+    if(!d->sheet_duration_ns){d->sheet_progress=d->sheet_target;d->sheet_animating=0;}
+    else d->sheet_animating=1;
+}
+static int sheet_is_visible(const MdbDemo *d) { return d->sheet_progress>0.001f||d->sheet_animating; }
+static float quote_percent(const MdbProduct *p,int start) {
+    const float base=p->points[start]; return base==0?0:(p->points[29]-base)*100.0f/base;
+}
+static void money(char *out,size_t cap,float value) {
+    const unsigned long whole=(unsigned long)floorf(value), cents=(unsigned long)lroundf((value-(float)floorf(value))*100.0f);
+    if(whole>=1000UL)(void)snprintf(out,cap,"R$ %lu,%03lu.%02lu",whole/1000UL,whole%1000UL,cents);
+    else (void)snprintf(out,cap,"R$ %lu.%02lu",whole,cents);
+}
+static void draw_gallery(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
+    const float phase=(float)fmod(d->seconds,4.0); const float radius=gallery_radius(d->seconds);
+    (void)now;
+    rect(c,0,0,960,600,PAPER);
+    label(c,"Magic Doodle Board",28,42,27,NAVY);label(c,"C  ·  SDL2 / CPU",520,42,12,NAVY); label(c,"Drawing Gallery",31,111,17,NAVY);
+    round_rect(c,682,28,122,52,18,d->clip_enabled?NAVY:MUTED);
+    label(c,d->clip_enabled?"Clip: On":"Clip: Off",700,60,15,WHITE);
+    round_rect(c,818,28,116,52,18,d->paused?GOLD:CORAL);
+    label(c,d->paused?"Resume":"Pause",840,60,15,NAVY);
+    round_rect(c,36,138,888,352,24,NAVY);
+    if(d->clip_enabled){doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){36,138,888,352});}
+    label(c,"Magic",72,235,66,WHITE); label(c,"Doodle",72,303,66,GOLD); label(c,"Board",72,371,66,WHITE);
+    round_rect(c,75,391,243,15,7,CORAL); round_rect(c,75,419,190,10,5,MINT);
+    /* Rays deliberately cross the artboard edge so the Clip control has visible work to do. */
+    for(int i=0;i<12;i++){float a=(float)i*30.0f+phase*90.0f;float r=a*0.01745329252f;
+        line(c,520+cosf(r)*96,310+sinf(r)*96,520+cosf(r)*290,310+sinf(r)*290,2.0f,0xB3E3EBF4);}
+    doodle_canvas_save(c); doodle_canvas_translate(c,520,310); doodle_canvas_rotate(c,phase*90.0f);
+    round_rect(c,-104,-104,208,208,radius*104.0f,0xCCD5BF76);
+    round_rect(c,-88,-88,176,176,radius*88.0f,GOLD);
+    doodle_canvas_restore(c);
+    circle(c,520,310,10,MINT); round_rect(c,365,174,54,54,27,CORAL); round_rect(c,640,384,43,43,21,MINT);
+    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){757,174,124,124},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
+        d->callback_error=1;
+    label(c,"Square  /  rounded square  /  circle",680,324,14,PALE);
+    label(c,"4 second morph  ·  one turn per cycle",680,348,12,PALE);
+    if(d->clip_enabled) doodle_canvas_restore(c);
+    /* Controls stay above uncropped artwork when the clip is turned off. */
+    label(c,"Magic Doodle Board",28,42,27,NAVY);label(c,"C  ·  SDL2 / CPU",520,42,12,NAVY);label(c,"Drawing Gallery",31,111,17,NAVY);
+    round_rect(c,682,28,122,52,18,d->clip_enabled?NAVY:MUTED);label(c,d->clip_enabled?"Clip: On":"Clip: Off",700,60,15,WHITE);
+    round_rect(c,818,28,116,52,18,d->paused?GOLD:CORAL);label(c,d->paused?"Resume":"Pause",840,60,15,NAVY);
+    round_rect(c,36,510,284,64,16,CARD); round_rect(c,338,510,284,64,16,CARD); round_rect(c,640,510,284,64,16,CARD);
+    label(c,"Shapes",56,535,15,NAVY); round_rect(c,58,544,35,20,5,CORAL); circle(c,120,554,12,GOLD); round_rect(c,151,542,30,24,3,MINT);
+    label(c,"Clipping",358,535,15,NAVY); circle(c,390,556,14,MINT); line(c,424,544,452,568,4,NAVY); line(c,452,544,424,568,4,NAVY);
+    label(c,"Nearest PNG",660,535,15,NAVY);
+    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){824,518,72,54},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
+        d->callback_error=1;
+}
+static void draw_gauge(MdbDemo *d,DoodleCanvas *c,float value) {
+    const float cx=230,cy=242,r=145; int lit=(int)floorf(fminf(12,fmaxf(0,value))*2.5f+0.0001f);
+    for(int i=0;i<30;i++){float a=(135.0f+(float)i*270.0f/29.0f)*0.01745329252f;
+        float x1=cx+cosf(a)*(r-9),y1=cy+sinf(a)*(r-9),x2=cx+cosf(a)*(r+9),y2=cy+sinf(a)*(r+9);
+        uint32_t active=i<10?MINT:(i<20?GOLD:CORAL);uint32_t dim=i<10?0x5562B8A8:(i<20?0x556C6344:0x556F463F);
+        line(c,x1,y1,x2,y2,10,i<lit?active:dim);}
+    for(int k=0;k<=6;k++){float a=(135.0f+(float)k*45.0f)*0.01745329252f;char text[8];
+        (void)snprintf(text,sizeof(text),"%d",k*2);label(c,text,cx+cosf(a)*116-7,cy+sinf(a)*116+6,15,WHITE);}
+    char v[24];(void)snprintf(v,sizeof(v),"%.1f",fminf(12,fmaxf(0,value)));
+    centered(d,c,v,cx,cy+16,57,MINT); centered(d,c,"bar",cx,cy+49,22,WHITE);
+}
+static void draw_dashboard(MdbDemo *d,DoodleCanvas *c) {
+    static const float temps[7]={22,24,26,29,27,25,23}; static const float loads[7]={18,34,48,62,55,30,22};
+    const float value=pressure_at(d,d->seconds); char reading[32];
+    rect(c,0,0,800,480,NAVY_DARK); label(c,"Embedded Dashboard",24,38,25,WHITE);label(c,"C  ·  SDL2 / CPU",680,38,11,PALE);
+    round_rect(c,454,70,322,72,18,0xFF1B3555); label(c,"Temperature",474,98,15,WHITE);
+    (void)snprintf(reading,sizeof(reading),"%.0f °C",slow_value(d->seconds,temps,7));label(c,reading,645,114,24,GOLD);
+    round_rect(c,454,153,322,72,18,0xFF1B3555); label(c,"Load",474,181,15,WHITE);
+    (void)snprintf(reading,sizeof(reading),"%.0f %%",slow_value(d->seconds,loads,7));label(c,reading,645,197,24,MINT);
+    round_rect(c,454,236,322,169,18,0xFF1B3555); label(c,"Last 30 s",472,261,14,WHITE);
+    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){474,271,282,116});
+    for(int i=0;i<=6;i++){float y=280+(float)i*16;line(c,476,y,754,y,1,0x334F7294);}
+    const double window_start=fmax(0.0,d->seconds-30.0);
+    const int first_tick=(int)floor(window_start*2.0);
+    const int last_tick=(int)floor(d->seconds*2.0);
+    for(int tick=first_tick+1;tick<=last_tick;tick++){double t=(double)(tick-1)*0.5,t2=(double)tick*0.5;float a=pressure_at(d,t),b=pressure_at(d,t2);
+        float x1=476+(float)((t-window_start)*278.0/30.0),x2=476+(float)((t2-window_start)*278.0/30.0);
+        line(c,x1,383-a*8.2f,x2,383-b*8.2f,2,MINT);}
+    doodle_canvas_restore(c);
+    line(c,474,386,758,386,2,PALE);line(c,474,278,474,386,2,PALE);
+    draw_gauge(d,c,value);
+    round_rect(c,18,412,244,56,14,CORAL); round_rect(c,278,412,244,56,14,GOLD); round_rect(c,538,412,244,56,14,MINT);
+    centered(d,c,d->paused?"Resume":"Pause",140,449,19,WHITE);
+    centered(d,c,d->test_mode?"Mode: Test":"Mode: Normal",400,449,17,NAVY);
+    centered(d,c,"Reset",660,449,19,NAVY);
+}
+static void draw_sparkline(DoodleCanvas *c,const MdbProduct *p,float x,float y,float w,float h,int start,uint32_t col) {
+    float lo=p->points[start],hi=lo; for(int i=start;i<30;i++){lo=fminf(lo,p->points[i]);hi=fmaxf(hi,p->points[i]);}
+    if(hi-lo<0.01f) hi=lo+1.0f;
+    for(int i=start+1;i<30;i++){float x1=x+(float)(i-start-1)*w/(float)(29-start),x2=x+(float)(i-start)*w/(float)(29-start);
+        float y1=y+h-(p->points[i-1]-lo)*h/(hi-lo),y2=y+h-(p->points[i]-lo)*h/(hi-lo);line(c,x1,y1,x2,y2,2.2f,col);}
+}
+static float product_low(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fminf(v,p->points[i]);return v;}
+static float product_high(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fmaxf(v,p->points[i]);return v;}
+static void draw_quotes_list(MdbDemo *d,DoodleCanvas *c) {
+    rect(c,0,0,432,768,PAPER); label(c,"Magic Doodle Board",24,43,14,NAVY);label(c,"C",313,43,14,NAVY); label(c,"Quotes",26,110,32,NAVY);
+    label(c,"Last 7 days",28,140,18,NAVY); line(c,374,44,405,44,4,NAVY);line(c,374,54,405,54,4,NAVY);line(c,374,64,405,64,4,NAVY);
+    static const uint32_t colors[4]={GOLD,CORAL,GOLD,MINT};
+    for(int i=0;i<4;i++){float y=166+(float)i*112;const MdbProduct *p=&d->products[i];char money_value[48],pct[32];
+        round_rect(c,18,y,396,96,18,d->focused_product==i?0xFFF0E9D9:CARD);circle(c,54,y+46,23,colors[i]);
+        label(c,p->name,88,y+45,18,NAVY);draw_sparkline(c,p,190,y+31,94,38,23,quote_percent(p,23)>=0?GREEN:CORAL);
+        money(money_value,sizeof(money_value),p->points[29]);label(c,money_value,292,y+41,15,NAVY);
+        (void)snprintf(pct,sizeof(pct),"%+.2f%%",quote_percent(p,23));round_rect(c,298,y+51,102,31,15,quote_percent(p,23)>=0?0xFFDDF4E8:0xFFFCE2D9);
+        label(c,pct,310,y+72,13,quote_percent(p,23)>=0?GREEN:RED);
+    }
+    label(c,"Simulated data",25,738,14,NAVY);
+}
+static void draw_quote_sheet(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
+    sheet_progress(d,now); const float p=d->sheet_progress,top=768.0f-768.0f*0.85f*p;
+    if(p<=0.001f)return;
+    rect(c,0,0,432,768,0x6B142743);
+    const MdbProduct *item=&d->products[d->selected_product<0?0:d->selected_product];
+    for(int layer=6;layer>0;--layer){uint32_t alpha=(uint32_t)(5+layer*4);round_rect(c,0,top-(float)layer,432,653,24,(alpha<<24U)|0x00142743U);}
+    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){0,top,432,768-top});
+    round_rect(c,0,top,432,653,24,PAPER);round_rect(c,191,top+15,50,5,3,0xFFBDB7AD);
+    circle(c,390,top+53,21,0xFFECE6DB);line(c,383,top+46,397,top+60,2,NAVY);line(c,397,top+46,383,top+60,2,NAVY);
+    label(c,item->name,28,top+105,27,NAVY);
+    char value[48],pct[32];money(value,sizeof(value),item->points[29]);label(c,value,28,top+151,25,NAVY);
+    const float change=quote_percent(item,0);(void)snprintf(pct,sizeof(pct),"%+.2f%%",change);
+    round_rect(c,279,top+124,126,36,18,change>=0?0xFFDDF4E8:0xFFFCE2D9);label(c,pct,292,top+148,15,change>=0?GREEN:RED);
+    label(c,"Last 30 days",28,top+196,16,NAVY);round_rect(c,24,top+211,384,206,12,CARD);
+    draw_sparkline(c,item,39,top+231,354,159,0,NAVY);
+    round_rect(c,24,top+434,384,84,14,0xFFEDE6D9);
+    char low[48],high[48],chg[32];money(low,sizeof(low),product_low(item));money(high,sizeof(high),product_high(item));
+    label(c,"Low",38,top+462,12,NAVY);label(c,"High",166,top+462,12,NAVY);label(c,"Change",290,top+462,12,NAVY);
+    label(c,low,38,top+494,13,NAVY);label(c,high,166,top+494,13,NAVY);(void)snprintf(chg,sizeof(chg),"%+.2f%%",change);label(c,chg,290,top+494,13,change>=0?GREEN:RED);
+    label(c,"Simulated data",26,747,14,NAVY);
+    doodle_canvas_restore(c);
+}
+static void draw_quotes(MdbDemo *d,DoodleCanvas *c,uint64_t now) { draw_quotes_list(d,c); if(sheet_is_visible(d))draw_quote_sheet(d,c,now); }
+static int target_at(MdbDemo *d,float x,float y,uint64_t now) {
+    if(d->scene==SCENE_GALLERY){if(inside(x,y,682,28,122,52))return TARGET_GALLERY_CLIP;if(inside(x,y,818,28,116,52))return TARGET_GALLERY_PAUSE;}
+    if(d->scene==SCENE_DASHBOARD){if(inside(x,y,18,412,244,56))return TARGET_DASH_PAUSE;if(inside(x,y,278,412,244,56))return TARGET_DASH_MODE;if(inside(x,y,538,412,244,56))return TARGET_DASH_RESET;}
+    if(d->scene==SCENE_QUOTES){float p=d->sheet_progress;if(d->sheet_animating){sheet_progress(d,now);p=d->sheet_progress;}
+        if(sheet_is_visible(d)){float top=768-768*0.85f*p;if(y>=top){if(inside(x,y,366,top+29,48,48))return TARGET_SHEET_CLOSE;return TARGET_NONE;}return TARGET_SHEET_CLOSE;}
+        for(int i=0;i<4;i++)if(inside(x,y,18,166+(float)i*112,396,96))return TARGET_QUOTE_0+i;}
+    return TARGET_NONE;
+}
+static void on_event(void *data,const BoardEvent *e) {
+    MdbDemo *d=(MdbDemo*)data;if(!d||!e)return;
+    if(e->type==BOARD_EVENT_RESIZE||e->type==BOARD_EVENT_SCALE_CHANGED){if(magic_context_resize(d->magic,e->data.resize.width,e->data.resize.height,e->data.resize.scale)!=MAGIC_OK){d->callback_error=1;board_app_request_quit(d->app);}return;}
+    if(e->type==BOARD_EVENT_POINTER_MOVE||e->type==BOARD_EVENT_POINTER_DOWN||e->type==BOARD_EVENT_POINTER_UP){
+        BoardSurfaceMetrics m={sizeof(m),BOARD_ABI_VERSION};float sw=960,sh=600;
+        if(board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)==BOARD_OK){sw=m.logical_width;sh=m.logical_height;}
+        const float dw=d->scene==SCENE_GALLERY?960.0f:(d->scene==SCENE_DASHBOARD?800.0f:432.0f);
+        const float dh=d->scene==SCENE_GALLERY?600.0f:(d->scene==SCENE_DASHBOARD?480.0f:768.0f);
+        const float fit=fminf(sw/dw,sh/dh),ox=(sw-dw*fit)*0.5f,oy=(sh-dh*fit)*0.5f;
+        d->pointer_x=(e->data.pointer.x-ox)/fit;d->pointer_y=(e->data.pointer.y-oy)/fit;d->pointer_valid=1;}
+    if(e->type==BOARD_EVENT_POINTER_DOWN&&e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT)d->pressed_target=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);
+    if(e->type==BOARD_EVENT_POINTER_UP){int t=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);if(e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT&&t==d->pressed_target){
+        if(t==TARGET_GALLERY_CLIP)d->clip_enabled=!d->clip_enabled;
+        else if(t==TARGET_GALLERY_PAUSE||t==TARGET_DASH_PAUSE){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
+        else if(t==TARGET_DASH_MODE){d->test_mode=!d->test_mode;}
+        else if(t==TARGET_DASH_RESET){int keep=d->paused;d->seconds=0;d->last_timestamp_ns=e->timestamp_ns;d->paused=keep;}
+        else if(t>=TARGET_QUOTE_0&&t<TARGET_QUOTE_0+4){d->selected_product=t-TARGET_QUOTE_0;d->focused_product=d->selected_product;sheet_request(d,1,e->timestamp_ns);}
+        else if(t==TARGET_SHEET_CLOSE){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
+    }d->pressed_target=TARGET_NONE;}
+    if(e->type==BOARD_EVENT_KEY_DOWN&&!e->data.key.repeat){int k=e->data.key.key;
+        if(k==27){if(d->scene==SCENE_QUOTES&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}else board_app_request_quit(d->app);}
+        else if(d->scene==SCENE_GALLERY&&(k=='c'||k=='C'))d->clip_enabled=!d->clip_enabled;
+        else if((d->scene==SCENE_GALLERY||d->scene==SCENE_DASHBOARD)&&k==32){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
+        else if(d->scene==SCENE_DASHBOARD&&(k=='m'||k=='M'))d->test_mode=!d->test_mode;
+        else if(d->scene==SCENE_DASHBOARD&&(k=='r'||k=='R')){int keep=d->paused;d->seconds=0;d->last_timestamp_ns=e->timestamp_ns;d->paused=keep;}
+        else if(d->scene==SCENE_QUOTES&&(!sheet_is_visible(d))&&(k==38||k==1073741906)){d->focused_product=(d->focused_product+3)%4;}
+        else if(d->scene==SCENE_QUOTES&&(!sheet_is_visible(d))&&(k==40||k==1073741905)){d->focused_product=(d->focused_product+1)%4;}
+        else if(d->scene==SCENE_QUOTES&&(k==13||k==32)&&!sheet_is_visible(d)){d->selected_product=d->focused_product;sheet_request(d,1,e->timestamp_ns);}
+        else if(d->scene==SCENE_QUOTES&&k==13&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
+    }
+}
+static void on_frame(void *data,uint64_t now,double delta) {
+    MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;advance_clock(d,now);
+    MagicFrame *mf=NULL;DoodleCanvas *c=NULL;
+    if(magic_context_begin_frame(d->magic,&mf)!=MAGIC_OK||!mf){d->callback_error=1;board_app_request_quit(d->app);return;}
+    if(doodle_renderer_begin_frame(d->renderer,mf,&c)!=DOODLE_OK||!c){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
+    BoardSurfaceMetrics m={sizeof(m),BOARD_ABI_VERSION};float sw=960,sh=600,surface_scale=1;
+    if(board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)==BOARD_OK&&m.logical_width>0&&m.logical_height>0){sw=m.logical_width;sh=m.logical_height;surface_scale=m.scale>0?m.scale:1;}
+    float design_w=d->scene==SCENE_GALLERY?960:(d->scene==SCENE_DASHBOARD?800:432);
+    float design_h=d->scene==SCENE_GALLERY?600:(d->scene==SCENE_DASHBOARD?480:768);
+    float fit=fminf(sw/design_w,sh/design_h);float ox=(sw-design_w*fit)*0.5f,oy=(sh-design_h*fit)*0.5f;
+    doodle_canvas_clear(c,color(d->scene==SCENE_DASHBOARD?NAVY_DARK:PAPER));doodle_canvas_save(c);
+    doodle_canvas_translate(c,ox*surface_scale,oy*surface_scale);doodle_canvas_scale(c,fit*surface_scale,fit*surface_scale);
+    if(d->scene==SCENE_GALLERY)draw_gallery(d,c,now);else if(d->scene==SCENE_DASHBOARD)draw_dashboard(d,c);else draw_quotes(d,c,now);
+    doodle_canvas_restore(c);
+    if(d->callback_error){(void)doodle_renderer_end_frame(d->renderer,c);(void)magic_context_discard_frame(d->magic,mf);board_app_request_quit(d->app);return;}
+    DoodleResult dr=doodle_renderer_end_frame(d->renderer,c);
+    if(dr!=DOODLE_OK){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
+    if(magic_context_end_frame(d->magic,mf)!=MAGIC_OK){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);}
+}
+static const char *scene_name(int scene){return scene==SCENE_GALLERY?"Drawing Gallery":(scene==SCENE_DASHBOARD?"Embedded Dashboard":"Quotes");}
+int main(int argc,char **argv) {
+    if(argc==2&&strcmp(argv[1],"--verify-fixture")==0){
+        MdbDemo sample={0}; const char *file="examples/mdb-m4.5/demos/assets/quotes-fixture.txt";
+        if(!load_quotes(&sample,file)){fprintf(stderr,"quote fixture rejected\n");return 1;}
+        const float expected[5]={0,4,6.4f,8,12};
+        for(int i=0;i<5;i++){sample.test_mode=1;float got=pressure_at(&sample,0.65+2.0*i);int lit=(int)floorf(got*2.5f+0.0001f);int want=(int)(expected[i]*2.5f);
+            if(fabsf(got-expected[i])>0.001f||lit!=want){fprintf(stderr,"dashboard target %d mismatch %.2f/%d\n",i,got,lit);return 1;}}
+        const float finals[4]={1248.0f,542.3f,87.4f,136.8f};
+        for(int i=0;i<4;i++)if(fabsf(sample.products[i].points[29]-finals[i])>0.01f)return 1;
+        puts("fixture: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed");return 0;
+    }
+    if(argc<2||argc>3){fprintf(stderr,"usage: %s gallery|dashboard|quotes [assets-directory]\n       %s --verify-fixture\n",argv[0],argv[0]);return 2;}
+    MdbDemo d={0};const char *assets=argc==3?argv[2]:"examples/mdb-m4.5/demos/assets";
+    char png_path[1024],font_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
+    if(strcmp(argv[1],"gallery")==0)d.scene=SCENE_GALLERY;else if(strcmp(argv[1],"dashboard")==0)d.scene=SCENE_DASHBOARD;else if(strcmp(argv[1],"quotes")==0)d.scene=SCENE_QUOTES;else{fprintf(stderr,"unknown demo: %s\n",argv[1]);return 2;}
+    d.clip_enabled=1;d.selected_product=-1;d.focused_product=0;
+    (void)snprintf(png_path,sizeof(png_path),"%s/alpha-gradient.png",assets);(void)snprintf(font_path,sizeof(font_path),"%s/Roboto-Regular.ttf",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
+    if(!read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
+    if(!load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}
+    register_roboto(font_path);
+    BoardBackendConfig bc={sizeof(bc),BOARD_ABI_VERSION,BOARD_BACKEND_SDL2,"MDB demo C",(uint32_t)(d.scene==SCENE_GALLERY?960:(d.scene==SCENE_DASHBOARD?800:432)),(uint32_t)(d.scene==SCENE_GALLERY?600:(d.scene==SCENE_DASHBOARD?480:768)),1.0f,1U,BOARD_HOST_MODE_FULLSCREEN_OWNED};
+    MagicConfig mc={sizeof(mc),MAGIC_ABI_VERSION,MAGIC_BACKEND_CPU,1U};DoodleRendererConfig dc={sizeof(dc),DOODLE_ABI_VERSION,0};
+    if(board_backend_create(&bc,&d.backend)!=BOARD_OK||magic_context_create(board_backend_surface(d.backend),&mc,&d.magic)!=MAGIC_OK||doodle_renderer_create(doodle_skia_provider(),d.magic,&dc,&d.renderer)!=DOODLE_OK||doodle_image_create_png(d.renderer,png,png_size,&d.image)!=DOODLE_OK){fprintf(stderr,"MDB setup failed\n");goto done;}
+    free(png);png=NULL;
+    BoardAppCallbacks callbacks={0};callbacks.struct_size=sizeof(callbacks);callbacks.abi_version=BOARD_ABI_VERSION;callbacks.on_event=on_event;callbacks.on_frame=on_frame;
+    BoardAppConfig ac={0};ac.struct_size=sizeof(ac);ac.abi_version=BOARD_ABI_VERSION;ac.backend=d.backend;ac.callbacks=callbacks;ac.user_data=&d;
+    if(board_app_create(&ac,&d.app)!=BOARD_OK||board_app_start(d.app)!=BOARD_OK){fprintf(stderr,"Board app start failed\n");goto done;}
+    (void)snprintf(title,sizeof(title),"MDB %s · C",scene_name(d.scene));printf("%s — Esc exits\n",title);
+    if(board_app_run(d.app)!=BOARD_OK||d.callback_error){fprintf(stderr,"MDB render failed\n");goto done;}code=0;
+done:
+    if(d.app)board_app_destroy(d.app);if(d.image)doodle_image_release(d.image);if(d.renderer)doodle_renderer_destroy(d.renderer);if(d.magic)magic_context_destroy(d.magic);if(d.backend)board_backend_destroy(d.backend);free(png);return code;
+}

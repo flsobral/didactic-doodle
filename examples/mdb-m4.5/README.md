@@ -5,6 +5,12 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 # M4.5 desktop showcases
 
+The three-scene expansion required by `plans/MDB-Demo-Specification.md` is in
+[`demos/README.md`](demos/README.md). It builds the C consumer against the M4
+handoff and the Java consumer against a separately versioned M4.5 development
+JAR. The original two-view showcase below remains the consumer of the exact M4
+archive and JAR and preserves its earlier API-gap comparison.
+
 This folder contains two standalone apps with the same 320 × 240 logical
 layout, palette, PNG, keyboard and pointer controls, and 600 ms interaction
 transition:

@@ -30,6 +30,8 @@ static int mdb_jni_float_array(JNIEnv *env, jfloatArray array, jsize minimum) {
     return array && env->GetArrayLength(array) >= minimum;
 }
 
+static int mdb_jni_string_utf8(JNIEnv *env, jstring text, char **out_text);
+
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_open(
     JNIEnv *env, jclass, jint bridge_abi, jlong required_caps, jlongArray result) {
     uint64_t token = 0;
@@ -45,6 +47,22 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_o
         (void)mdb_native_close(token);
         return -8;
     }
+    return 0;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_openWindow(
+    JNIEnv *env, jclass, jint bridge_abi, jlong required_caps, jint width,
+    jint height, jstring title, jlongArray result) {
+    if (!result || env->GetArrayLength(result)<6 || required_caps<0 || width<1 || height<1) return -1;
+    char *utf8=nullptr; const int converted=mdb_jni_string_utf8(env,title,&utf8);
+    if(converted)return converted;
+    uint64_t token=0,values[6]={};
+    const int status=mdb_native_open_window((uint32_t)bridge_abi,(uint64_t)required_caps,
+        (uint32_t)width,(uint32_t)height,utf8,&token,values);
+    free(utf8); if(status)return status;
+    jlong output[6];for(int i=0;i<6;i++)output[i]=(jlong)values[i];
+    env->SetLongArrayRegion(result,0,6,output);
+    if(env->ExceptionCheck()){(void)mdb_native_close(token);return -8;}
     return 0;
 }
 

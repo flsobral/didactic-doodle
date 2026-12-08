@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -27,6 +28,7 @@ def main() -> int:
     parser.add_argument("--classes", type=Path, required=True)
     parser.add_argument("--resources", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--implementation-version")
     parser.add_argument("--native", action="append", default=[], metavar="VARIANT=FILE")
     parser.add_argument("--dependency", action="append", default=[], metavar="VARIANT=FILE")
     args = parser.parse_args()
@@ -88,7 +90,13 @@ def main() -> int:
     (native_root / "manifest.properties").write_text("\n".join(manifest) + "\n", encoding="ascii")
     manifest_file = stage / "META-INF/MANIFEST.MF"
     manifest_file.parent.mkdir(parents=True, exist_ok=True)
-    manifest_file.write_bytes(b"Manifest-Version: 1.0\r\nMain-Class: com.totalcross.mdb.jvm.ReferenceSmoke\r\n\r\n")
+    version = args.implementation_version
+    if version is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+-]{0,63}", version):
+        raise SystemExit("implementation version must be 1-64 safe ASCII version characters")
+    manifest_lines = ["Manifest-Version: 1.0", "Main-Class: com.totalcross.mdb.jvm.ReferenceSmoke"]
+    if version is not None:
+        manifest_lines.append(f"Implementation-Version: {version}")
+    manifest_file.write_bytes(("\r\n".join(manifest_lines) + "\r\n\r\n").encode("ascii"))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(stage.rglob("*")):

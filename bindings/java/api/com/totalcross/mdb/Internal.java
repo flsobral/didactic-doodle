@@ -6,6 +6,8 @@ package com.totalcross.mdb;
 final class Internal {
     static final class Native {
         static native int open(int bridgeAbi, long requiredCapabilities, long[] result);
+        static native int openWindow(int bridgeAbi, long requiredCapabilities,
+                                     int width, int height, String title, long[] result);
         static native int surfaceMetrics(long session, float[] logical, int[] drawable,
                                         float[] scale, long[] generation);
         static native int drainEvents(long session, int maxEvents, int[] records,

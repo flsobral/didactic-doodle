@@ -20,6 +20,9 @@ extern "C" {
 
 int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
                     uint64_t *out_token, uint64_t out_values[6]);
+int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
+                           uint32_t width, uint32_t height, const char *title,
+                           uint64_t *out_token, uint64_t out_values[6]);
 int mdb_native_surface_metrics(uint64_t session, float logical[2],
                                int32_t drawable[2], float *scale,
                                uint64_t *generation);
