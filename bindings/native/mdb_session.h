@@ -30,8 +30,15 @@ int mdb_native_acquire_frame(uint64_t session, uint64_t out_values[3]);
 int mdb_native_present(uint64_t session, uint64_t frame);
 int mdb_native_discard(uint64_t session, uint64_t frame);
 int mdb_native_clear(uint64_t session, uint64_t frame, uint32_t argb);
+int mdb_native_save(uint64_t session, uint64_t frame);
+int mdb_native_restore(uint64_t session, uint64_t frame);
+int mdb_native_translate(uint64_t session, uint64_t frame, float x, float y);
+int mdb_native_scale(uint64_t session, uint64_t frame, float x, float y);
+int mdb_native_rotate(uint64_t session, uint64_t frame, float degrees);
 int mdb_native_clip_rect(uint64_t session, uint64_t frame, float x, float y,
                          float width, float height);
+int mdb_native_draw_line(uint64_t session, uint64_t frame, float x1, float y1,
+                         float x2, float y2, float stroke_width, uint32_t argb);
 int mdb_native_round_rect(uint64_t session, uint64_t frame, float x, float y,
                           float width, float height, float radius, uint32_t argb);
 int mdb_native_create_image(uint64_t session, const uint8_t *png,
@@ -41,6 +48,8 @@ int mdb_native_draw_image(uint64_t session, uint64_t frame, uint64_t image,
 int mdb_native_release_image(uint64_t session, uint64_t image);
 int mdb_native_draw_label(uint64_t session, uint64_t frame, const char *utf8,
                           float x, float baseline_y, float size, uint32_t argb);
+int mdb_native_measure_text(uint64_t session, const char *utf8, float size,
+                            float *out_advance);
 int mdb_native_close(uint64_t session);
 int mdb_native_run(uint64_t session, uint32_t max_frames,
                    MdbNativeFrameCallback callback, void *user_data);

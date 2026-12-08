@@ -15,8 +15,15 @@ final class Internal {
         static native int present(long session, long frame);
         static native int discard(long session, long frame);
         static native int clear(long session, long frame, int argb);
+        static native int save(long session, long frame);
+        static native int restore(long session, long frame);
+        static native int translate(long session, long frame, float x, float y);
+        static native int scale(long session, long frame, float x, float y);
+        static native int rotate(long session, long frame, float degrees);
         static native int clipRect(long session, long frame, float x, float y,
                                    float width, float height);
+        static native int drawLine(long session, long frame, float x1, float y1,
+                                   float x2, float y2, float strokeWidth, int argb);
         static native int roundRect(long session, long frame, float x, float y,
                                     float width, float height, float radius, int argb);
         static native int createImage(long session, byte[] png, int offset, int length,
@@ -26,6 +33,7 @@ final class Internal {
         static native int releaseImage(long session, long image);
         static native int drawLabel(long session, long frame, String text, float x,
                                     float baselineY, float size, int argb);
+        static native int measureText(long session, String text, float size, float[] advance);
         static native int close(long session);
         static native int registerFont(String absolutePath);
 

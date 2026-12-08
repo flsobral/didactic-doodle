@@ -82,6 +82,12 @@ dirty checkouts and default branches were not edited.
   drawing, interaction, animation, and close evidence is recorded below.
 - [x] M4.5: consume the existing M4 archive and JAR from independent C and JVM
   showcase applications; expose Java API gaps without changing the binding.
+- [x] 2026-12-08: M4.5 expansion added scoped Java Canvas state, transforms,
+  line segments, and text measurement. The new macOS arm64 development JAR
+  passed its focused visible-window smoke; CTest passed 12/12.
+- [ ] M4.5 expansion: deliver three standalone C and Java demos from
+  `plans/MDB-Demo-Specification.md`, keep the new Java drawing bridge in a
+  separately versioned development JAR, and check in runtime captures/clips.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
 - [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
@@ -914,6 +920,13 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   text metrics, named key constants, and frame timestamps. clipRect cannot be
   restored. The Java showcase records and works around those gaps locally; they
   do not block side-by-side use of the archived API.
+- The M4.5 expansion specification intentionally changes the earlier
+  sample-only workaround: gauge segments, rotated morph geometry, and layered
+  modal clipping need the same save/restore, transforms, line, and text-width
+  operations in Java. The additive methods are private-bridge backed and are
+  packaged into a separate development JAR; the M4 JAR and archive hashes
+  remain unchanged. Focused Java smoke reports a Roboto advance of 57.86 units,
+  and rejects a zero transform scale while discarding its acquired frame.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. The published depot Skia simulator slice
   has iOS 18.5 object minimums, above MDB's 14.0 floor; the separately rebuilt
@@ -1072,6 +1085,17 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   logical pointer transforms from drawable-pixel rendering transforms.
   Rationale: extra per-frame requests starved input, and Retina surfaces use a
   distinct drawable size while hit testing remains in window coordinates.
+- Decision (M4.5 expansion): add Java `MdbFrame` save/restore,
+  translate/scale/rotate, stroked-line, and Roboto text-measure operations
+  through the existing private JNI bridge; keep the stable M4 package and Java
+  JAR immutable, and package the development variant separately.
+  Rationale: the expanded showcase requires rotating rounded geometry, 30
+  individual gauge dashes, scoped clipping, and matching C/Java text layout.
+  Sample-local geometry workarounds would duplicate Canvas semantics and could
+  not restore clips. The API methods map to existing public Doodle operations;
+  text measurement queries the same Roboto `DoodleTextLayout` used by drawing.
+  The focused bridge smoke, source tests, and new artifact hash qualify this
+  additive route without changing the M4 handoff.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -1245,3 +1269,14 @@ real macOS windows, resized, and closed cleanly. Four resized-window captures,
 exact build/run commands, input hashes, and the Java API gap inventory are
 checked in with the example and this checkpoint. No M4 artifact was published.
 M4.5 itself was not pushed. M5 remains not started.
+
+The separate M4.5 expansion is in progress from exact M4.5 base commit
+`b87c01b4dbff0bda9e23e8c6dd948bc30f8eee7f`. The Java bridge now exposes scoped
+Canvas state, transforms, stroked lines, and text width through additive
+private JNI entries. A fresh macOS arm64 development JAR was built outside the
+M4 artifact directory. Its focused smoke rendered and presented the new
+operations, measured Roboto at 57.86 logical units for an 18-unit sample, and
+verified that a rejected zero scale can be followed by clean frame discard.
+The repository CTest suite passed 12/12. The three application scenes,
+standalone run commands, and the required eight PNG / three MP4 evidence set
+remain in progress. This checkpoint still ends before M5.

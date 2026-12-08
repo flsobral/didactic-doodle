@@ -3,6 +3,7 @@
 #include "mdb_session.h"
 
 #include <board/board_app.h>
+#include <doodle/doodle_canvas.h>
 #include <doodle/doodle_image.h>
 #include <doodle/doodle_text.h>
 #include <magic/magic_context.h>
@@ -520,6 +521,61 @@ int mdb_native_clear(uint64_t token, uint64_t frame_token, uint32_t argb) {
     return 0;
 }
 
+int mdb_native_save(uint64_t token, uint64_t frame_token) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    doodle_canvas_save(frame->canvas);
+    return 0;
+}
+
+int mdb_native_restore(uint64_t token, uint64_t frame_token) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    doodle_canvas_restore(frame->canvas);
+    return 0;
+}
+
+int mdb_native_translate(uint64_t token, uint64_t frame_token, float x, float y) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!isfinite(x) || !isfinite(y)) return -1;
+    doodle_canvas_translate(frame->canvas, x, y);
+    return 0;
+}
+
+int mdb_native_scale(uint64_t token, uint64_t frame_token, float x, float y) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!isfinite(x) || !isfinite(y) || x == 0.0f || y == 0.0f) return -1;
+    doodle_canvas_scale(frame->canvas, x, y);
+    return 0;
+}
+
+int mdb_native_rotate(uint64_t token, uint64_t frame_token, float degrees) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!isfinite(degrees)) return -1;
+    doodle_canvas_rotate(frame->canvas, degrees);
+    return 0;
+}
+
+int mdb_native_draw_line(uint64_t token, uint64_t frame_token, float x1, float y1,
+                         float x2, float y2, float stroke_width, uint32_t argb) {
+    MdbNativeSession *session; MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!isfinite(x1) || !isfinite(y1) || !isfinite(x2) || !isfinite(y2) ||
+        !isfinite(stroke_width) || stroke_width <= 0.0f) return -1;
+    doodle_canvas_draw_line(frame->canvas, (DoodlePoint){x1, y1}, (DoodlePoint){x2, y2},
+        (DoodlePaint){mdb_color(argb), stroke_width, DOODLE_PAINT_STROKE});
+    return 0;
+}
+
 int mdb_native_clip_rect(uint64_t token, uint64_t frame_token, float x, float y,
                          float width, float height) {
     MdbNativeSession *session;
@@ -604,6 +660,24 @@ int mdb_native_draw_label(uint64_t token, uint64_t frame_token, const char *utf8
     result = mdb_doodle_status(doodle_text_layout_create(session->renderer, utf8, style, &layout));
     if (result) return result;
     result = mdb_doodle_status(doodle_canvas_draw_text_layout(frame->canvas, layout, x, baseline_y));
+    doodle_text_layout_release(layout);
+    return result;
+}
+
+int mdb_native_measure_text(uint64_t token, const char *utf8, float size,
+                            float *out_advance) {
+    MdbNativeSession *session;
+    DoodleTextLayout *layout = NULL;
+    DoodleTextMetrics metrics = {sizeof(DoodleTextMetrics), DOODLE_ABI_VERSION};
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    if (!utf8 || !isfinite(size) || size <= 0.0f || !out_advance) return -1;
+    result = mdb_doodle_status(doodle_text_layout_create(session->renderer, utf8,
+        (DoodleTextStyle){mdb_color(0xffffffffU), size, "Roboto"}, &layout));
+    if (result) return result;
+    result = mdb_doodle_status(doodle_text_layout_query_metrics(layout, DOODLE_ABI_VERSION,
+                                                                 &metrics));
+    if (!result) *out_advance = metrics.advance;
     doodle_text_layout_release(layout);
     return result;
 }

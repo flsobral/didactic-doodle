@@ -142,10 +142,42 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_c
     return mdb_native_clear((uint64_t)session, (uint64_t)frame, (uint32_t)argb);
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_save(
+    JNIEnv *, jclass, jlong session, jlong frame) {
+    return mdb_native_save((uint64_t)session, (uint64_t)frame);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_restore(
+    JNIEnv *, jclass, jlong session, jlong frame) {
+    return mdb_native_restore((uint64_t)session, (uint64_t)frame);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_translate(
+    JNIEnv *, jclass, jlong session, jlong frame, jfloat x, jfloat y) {
+    return mdb_native_translate((uint64_t)session, (uint64_t)frame, x, y);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_scale(
+    JNIEnv *, jclass, jlong session, jlong frame, jfloat x, jfloat y) {
+    return mdb_native_scale((uint64_t)session, (uint64_t)frame, x, y);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_rotate(
+    JNIEnv *, jclass, jlong session, jlong frame, jfloat degrees) {
+    return mdb_native_rotate((uint64_t)session, (uint64_t)frame, degrees);
+}
+
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_clipRect(
     JNIEnv *, jclass, jlong session, jlong frame, jfloat x, jfloat y,
     jfloat width, jfloat height) {
     return mdb_native_clip_rect((uint64_t)session, (uint64_t)frame, x, y, width, height);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_drawLine(
+    JNIEnv *, jclass, jlong session, jlong frame, jfloat x1, jfloat y1,
+    jfloat x2, jfloat y2, jfloat stroke_width, jint argb) {
+    return mdb_native_draw_line((uint64_t)session, (uint64_t)frame, x1, y1,
+        x2, y2, stroke_width, (uint32_t)argb);
 }
 
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_roundRect(
@@ -287,6 +319,21 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_d
         utf8, x, baseline_y, size, (uint32_t)argb);
     free(utf8);
     return status;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_measureText(
+    JNIEnv *env, jclass, jlong session, jstring text, jfloat size,
+    jfloatArray output) {
+    if (!output || env->GetArrayLength(output) < 1) return -1;
+    char *utf8 = nullptr;
+    const int conversion = mdb_jni_string_utf8(env, text, &utf8);
+    if (conversion) return conversion;
+    float advance = 0.0f;
+    const int status = mdb_native_measure_text((uint64_t)session, utf8, size, &advance);
+    free(utf8);
+    if (status) return status;
+    env->SetFloatArrayRegion(output, 0, 1, &advance);
+    return env->ExceptionCheck() ? -1 : 0;
 }
 
 typedef struct MdbJniCallback {

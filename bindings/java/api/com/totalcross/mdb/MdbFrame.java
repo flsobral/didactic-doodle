@@ -26,6 +26,12 @@ public final class MdbFrame implements AutoCloseable {
         MdbSession.check(Native.clear(session.token(), token, argb), "clear");
     }
 
+    public void save() { ensureActive(); MdbSession.check(Native.save(session.token(), token), "save"); }
+    public void restore() { ensureActive(); MdbSession.check(Native.restore(session.token(), token), "restore"); }
+    public void translate(float x, float y) { ensureActive(); MdbSession.check(Native.translate(session.token(), token, x, y), "translate"); }
+    public void scale(float x, float y) { ensureActive(); MdbSession.check(Native.scale(session.token(), token, x, y), "scale"); }
+    public void rotate(float degrees) { ensureActive(); MdbSession.check(Native.rotate(session.token(), token, degrees), "rotate"); }
+
     public void clipRect(float x, float y, float width, float height) {
         ensureActive();
         MdbSession.check(Native.clipRect(session.token(), token, x, y, width, height), "clipRect");
@@ -38,6 +44,11 @@ public final class MdbFrame implements AutoCloseable {
                                            height, radius, argb), "roundRect");
     }
 
+    public void drawLine(float x1, float y1, float x2, float y2, float strokeWidth, int argb) {
+        ensureActive();
+        MdbSession.check(Native.drawLine(session.token(), token, x1, y1, x2, y2, strokeWidth, argb), "drawLine");
+    }
+
     public void drawImage(MdbImage image, float x, float y, float width, float height) {
         ensureActive();
         MdbSession.check(Native.drawImage(session.token(), token, image.token(),
@@ -48,6 +59,13 @@ public final class MdbFrame implements AutoCloseable {
         ensureActive();
         MdbSession.check(Native.drawLabel(session.token(), token, text, x,
                                            baselineY, size, argb), "drawLabel");
+    }
+
+    public float measureText(String text, float size) {
+        ensureActive();
+        float[] advance = new float[1];
+        MdbSession.check(Native.measureText(session.token(), text, size, advance), "measureText");
+        return advance[0];
     }
 
     public void present() {
