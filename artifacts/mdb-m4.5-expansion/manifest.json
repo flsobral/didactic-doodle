@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "checkpoint": "M4.5 demo expansion",
+  "source_base_commit": "b87c01b4dbff0bda9e23e8c6dd948bc30f8eee7f",
+  "scope": "Standalone C11 and Java 17 gallery, embedded dashboard, and quotes applications. M5 was not started.",
+  "environment": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "board_backend": "SDL2",
+    "magic_backend": "CPU",
+    "doodle_renderer": "Skia",
+    "c_compiler": "AppleClang 21.0.0 (clang-2100.4.1.1)",
+    "java": "Zulu 17.0.12",
+    "ffmpeg": "8.0.1",
+    "capture_date": "2026-12-08"
+  },
+  "inputs": [
+    {
+      "path": "plans/MDB-Demo-Specification.md",
+      "bytes": 9371,
+      "sha256": "554d55a8715a2036851f2c10cb82b1d4e0ea01a3a2eefe2c0628584d2700f665"
+    },
+    {
+      "path": "plans/references/mdb-gallery-mockup.png",
+      "bytes": 1387742,
+      "sha256": "ef0cf7e99ca4e5ada78116c595f7eaa94d794a52a6aacfce6b259c54691f5357"
+    },
+    {
+      "path": "plans/references/mdb-dashboard-mockup.png",
+      "bytes": 1406058,
+      "sha256": "d76868aed697f9aa1b7a3d9a8d992862002b01a253f2b2f7e6057da820bb699a"
+    },
+    {
+      "path": "plans/references/mdb-quotes-mockup.png",
+      "bytes": 1624776,
+      "sha256": "74eafbab9e66a0e0916e7082c03a70dd4985ed2b59eb6afded8412be65c3cc5f"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/alpha-gradient.png",
+      "bytes": 249,
+      "sha256": "22aba9434bd6a2c101c69efa34da456599db9764b95e88777855d44b7dbd7afd"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/Roboto-Regular.ttf",
+      "bytes": 171676,
+      "sha256": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/Roboto-OFL.txt",
+      "bytes": 4393,
+      "sha256": "ee94f8704aa81e9a3bf4271e8320e99d975a3ee08ea45a088b494b918476ec12"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/quotes-fixture.txt",
+      "bytes": 655,
+      "sha256": "bea5e6c5b8f8e4f80e4b910f276a8ddb8f46b8f6a870e738a631f92991758bc1"
+    },
+    {
+      "name": "M4 macOS arm64 SDL2/CPU/Skia static package",
+      "sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
+      "status": "consumed unchanged from M4 handoff"
+    },
+    {
+      "name": "M4 desktop Java JAR",
+      "sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df",
+      "status": "consumed unchanged from M4 handoff"
+    },
+    {
+      "name": "M4.5.1 development Java JAR",
+      "path": "build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar",
+      "sha256": "f272ef7e6cff5da846823155091208941803c8b4b00aadef16c0594c5e14e48d",
+      "implementation_version": "0.1.0-m4.5.1-dev"
+    },
+    {
+      "name": "M4.5.1 JNI library",
+      "path": "build/mdb-jni-m4.5-dev/libmdb_jni.dylib",
+      "sha256": "d8294fc89c2e991556e48115180d5dcfcd77452a3c046f40d57c3974ff692622"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/c-coffee-sheet.png",
+      "bytes": 113010,
+      "sha256": "e3adce1ebb0af2fbd3dc31d89341a684998956c4a99302d469455b4465640d2c",
+      "width": 864,
+      "height": 1536,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/c-dashboard-6.4.png",
+      "bytes": 125304,
+      "sha256": "67e0d95725fa1c00ff20e746d1786f6ca288f03a39b294dba1468c7908949de7",
+      "width": 1600,
+      "height": 960,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/c-gallery.png",
+      "bytes": 233254,
+      "sha256": "9fc22ccc3c5a03a756b89d487645821ea75303ea3efa4bf71870173747ea465d",
+      "width": 1920,
+      "height": 1200,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/c-quotes-list.png",
+      "bytes": 131194,
+      "sha256": "0eb4dd1c870c191511bfa5769013b316460eed3d73f7518132a37ab8a5039693",
+      "width": 864,
+      "height": 1536,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/java-coffee-sheet.png",
+      "bytes": 113016,
+      "sha256": "11dcbe2f68b376abfba80c2d8e03731f83b897821c52a133f0b3c9d76f216b46",
+      "width": 864,
+      "height": 1536,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/java-dashboard-6.4.png",
+      "bytes": 126397,
+      "sha256": "e2763ef34817f8baa40c12da4215a8946710e73aee1ec1f1da1e4a41a484b01f",
+      "width": 1600,
+      "height": 960,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/java-gallery.png",
+      "bytes": 205299,
+      "sha256": "d76580755f94c3c289dacefe7ac29ef4b48fcf5c0d642636c2c2ef5e7e054bad",
+      "width": 1920,
+      "height": 1200,
+      "format": "PNG"
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/screenshots/java-quotes-list.png",
+      "bytes": 131326,
+      "sha256": "23356f5e6b2ccaff82f1156a658682b0aa63c6102bd3ed61ce9f685ec0df990c",
+      "width": 864,
+      "height": 1536,
+      "format": "PNG"
+    }
+  ],
+  "videos": [
+    {
+      "path": "artifacts/mdb-m4.5-expansion/videos/dashboard-c-java.mp4",
+      "bytes": 231976,
+      "sha256": "3cccf2e1cdc8fe53277cbbb3d772c5724c600f81b18ec0114d4b979990cbfd92",
+      "container": "MP4",
+      "video_codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv420p",
+      "frame_rate": "30/1",
+      "frame_count": 390,
+      "duration_seconds": 13.0,
+      "audio": false,
+      "sequence": "Normal pressure rises through red, falls, pauses, resumes, pauses again, and resets to 0.0 bar in both apps."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/videos/gallery-c-java.mp4",
+      "bytes": 1718250,
+      "sha256": "aa6710b1226b6c345d65b37cdf7c71878d7e183cd16536029781f74b2ecf3035",
+      "container": "MP4",
+      "video_codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv420p",
+      "frame_rate": "30/1",
+      "frame_count": 252,
+      "duration_seconds": 8.4,
+      "audio": false,
+      "sequence": "A complete four-second gallery morph-and-rotation cycle in the C and Java app windows.",
+      "capture_note": "The single 4.2-second live capture was repeated once to meet the requested approximately 8–16 second clip length."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-expansion/videos/quotes-c-java.mp4",
+      "bytes": 580485,
+      "sha256": "890c9293e59d747f939a71f0ea28c9cc19b511e8246ea29a0a8ffeb8d2dde443",
+      "container": "MP4",
+      "video_codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv420p",
+      "frame_rate": "30/1",
+      "frame_count": 450,
+      "duration_seconds": 15.0,
+      "audio": false,
+      "sequence": "Open Coffee, dismiss with a backdrop click, then open Cocoa and show its declining chart beside Coffee’s rising chart."
+    }
+  ],
+  "validation": [
+    {
+      "command": "cmake --build build/mdb-m4.5/demos-c --parallel",
+      "result": "passed"
+    },
+    {
+      "command": "./build/mdb-m4.5/demos-c/mdb_demo_c --verify-fixture",
+      "result": "passed: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed"
+    },
+    {
+      "command": "javac --release 17 -cp build/mdb-m4.5-dev/classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar -d build/mdb-m4.5-dev/demo-classes examples/mdb-m4.5/demos/java/com/totalcross/mdb/demo/MdbDemos.java",
+      "result": "passed"
+    },
+    {
+      "command": "java -ea -cp build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar com.totalcross.mdb.demo.MdbDemos --verify-fixture",
+      "result": "passed: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed"
+    },
+    {
+      "command": "java -XstartOnFirstThread -ea -cp build/mdb-m4.5-dev/test-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar com.totalcross.mdb.showcase.BridgeSurfaceSmoke",
+      "result": "passed in a real macOS window; transform/state/line/text operations rendered, Roboto measured 57.86 logical units, zero scale was rejected, and the acquired frame was discarded"
+    },
+    {
+      "command": "ctest --test-dir build/mdb-jni-m4.5-dev --output-on-failure",
+      "result": "passed: 12/12 tests"
+    },
+    {
+      "command": "for f in artifacts/mdb-m4.5-expansion/videos/*.mp4; do ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames -of json \"$f\"; done",
+      "result": "all clips are H.264, 1920×1080, yuv420p, 30 fps, silent; durations 8.4, 13, and 15 seconds"
+    }
+  ],
+  "implementation_commit": "f052f93"
+}

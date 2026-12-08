@@ -177,8 +177,9 @@ The three silent videos are under `artifacts/mdb-m4.5-expansion/videos/`.
 Each compares C and Java side by side in a 1920 × 1080 H.264 / yuv420p
 30-fps frame. Gallery shows a complete 4.2-second live morph-and-rotation
 capture twice in an 8.4-second clip, satisfying both the full-cycle and clip
-length requirements. Dashboard shows the same normal pressure sequence rising through red,
-falling, pausing, resuming, pausing again, and resetting to 0.0 bar. Quotes
+length requirements. Dashboard shows the same normal pressure sequence rising
+through red, falling, pausing, resuming, pausing again, and resetting to 0.0
+bar. Quotes
 opens Coffee, closes the sheet with a real backdrop click, then opens Cocoa so
 the declining chart can be compared with Coffee's rising chart. The manifest
 records hashes, capture dimensions, runtime versions, and interaction timing.

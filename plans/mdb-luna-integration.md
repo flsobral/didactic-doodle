@@ -85,9 +85,10 @@ dirty checkouts and default branches were not edited.
 - [x] 2026-12-08: M4.5 expansion added scoped Java Canvas state, transforms,
   line segments, and text measurement. The new macOS arm64 development JAR
   passed its focused visible-window smoke; CTest passed 12/12.
-- [ ] M4.5 expansion: deliver three standalone C and Java demos from
-  `plans/MDB-Demo-Specification.md`, keep the new Java drawing bridge in a
-  separately versioned development JAR, and check in runtime captures/clips.
+- [x] 2026-12-08: M4.5 expansion delivered three standalone scenes in C11
+  and Java 17, the isolated Java drawing bridge, a separately versioned dev
+  JAR, eight app captures, and three silent comparison videos. Validation and
+  exact artifact checksums are recorded in the local evidence manifest below.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
 - [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
@@ -775,6 +776,50 @@ existing BridgeSmoke fixture intact and stop before M5.
   with origin on 2026-12-08; its build artifacts remain unpublished. M4.5 is a
   local review checkpoint only. M5-M7 remain not started.
 
+### M4.5 expansion local execution (2026-12-08)
+
+This checkpoint implements the user's M4.5 demo request from the exact base
+commit `b87c01b4dbff0bda9e23e8c6dd948bc30f8eee7f`. The attached
+`plans/MDB-Demo-Specification.md` defines visible scene details and acceptance;
+the three attached mockups in `plans/references/` guide the colors and
+composition. The separate Luna handoff and all M5 work remain outside this
+checkpoint.
+
+`examples/mdb-m4.5/demos/c/main.c` is a standalone C11 application that uses
+the installed public M4 Board, Magic, and Doodle package exports.
+`examples/mdb-m4.5/demos/java/com/totalcross/mdb/demo/MdbDemos.java` is its
+Java 17 counterpart. Each starts one of three resizable windows: Drawing
+Gallery at 960 × 600, Embedded Dashboard at 800 × 480, or Quotes at 432 × 768.
+They share the same Roboto font, palette, nearest-neighbor PNG, four-product
+30-point fixture, simulated pressure sequences, and interaction behavior.
+The runnable commands and platform limits are in
+`examples/mdb-m4.5/demos/README.md`.
+
+The Java API needed saved canvas state, translate/scale/rotate, stroked lines,
+and Roboto text measurement. These were added to `MdbFrame` through private
+JNI entries. Additive sized `MdbSession.open` and `MdbRuntime.open` overloads
+preserve the prior default-size API while allowing the three scene viewports.
+The separately versioned development artifact is
+`mdb-desktop-0.1.0-m4.5.1-dev.jar`; the archived M4 JAR and static package were
+consumed unchanged.
+
+C and Java fixture checks both report four products with 30 points each and
+dashboard gauge acceptance steps `0/10/16/20/30`. The live bridge smoke
+renders transforms, lines and Roboto text in a real window, measures the test
+string at 57.86 logical units, rejects zero scale, and then discards the frame.
+The fresh C demo build passed, Java 17 compilation and fixture verification
+passed, and CTest passed 12/12. Both apps ran in macOS arm64 windows. Evidence
+contains eight app-only PNGs and three silent H.264 MP4s in
+`artifacts/mdb-m4.5-expansion/`; `manifest.json` records input and output
+hashes, dimensions, versions, codecs, durations, and interaction sequence.
+Gallery video duration is 8.4 seconds: it shows the complete 4.2-second live
+capture twice to satisfy the clip-length range while preserving a full loop.
+The dashboard clip is 13 seconds, and Quotes is 15 seconds. The videos are
+1920 × 1080, yuv420p, 30 fps, with no audio.
+
+M4.5 expansion is complete as a local review checkpoint. No artifact was
+published or branch pushed. M5 remains not started.
+
 ### M5 — Prove the JVM/TCVM bridge with a headless SDK app
 
 Add an explicit MDB portable-class allowlist/projection input to Gradle, J2TC
@@ -927,6 +972,17 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   packaged into a separate development JAR; the M4 JAR and archive hashes
   remain unchanged. Focused Java smoke reports a Roboto advance of 57.86 units,
   and rejects a zero transform scale while discarding its acquired frame.
+- The existing Java open methods selected a fixed 320 × 240 window. The three
+  specification viewports therefore required additive width/height overloads;
+  retaining the old overloads preserves prior callers.
+- Automated menu scripting did not produce click events in the screen-capture
+  frames. A small temporary macOS CGEvent mouse helper delivered the backdrop
+  and row clicks used by the Quotes recording; sampled frames show Coffee,
+  the dismissed list, and Cocoa in that order.
+- The gallery’s real screen recording covered one 4.2-second loop, shorter
+  than the specification’s approximate 8–16-second video range. Repeating
+  that captured loop once produces the committed 8.4-second clip without
+  claiming a second distinct interaction.
 - The SDK package workflow configures Pods for arm64 simulator architecture but
   only packages an iOS device build. The published depot Skia simulator slice
   has iOS 18.5 object minimums, above MDB's 14.0 floor; the separately rebuilt
@@ -1096,6 +1152,23 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   text measurement queries the same Roboto `DoodleTextLayout` used by drawing.
   The focused bridge smoke, source tests, and new artifact hash qualify this
   additive route without changing the M4 handoff.
+- Decision (M4.5 expansion): add sized Java window-open overloads alongside
+  the existing defaults, and keep the drawing methods additive in the
+  separately versioned development JAR.
+  Rationale: the demos need three exact logical viewport sizes, while the
+  released M4 JAR must remain immutable and existing Java callers must retain
+  their original defaults.
+- Decision (M4.5 expansion): share one 30-point data fixture and one set of
+  layout/interaction rules across the C11 and Java 17 implementations; store
+  source, docs, and checksummed runtime evidence in Git.
+  Rationale: paired source code and a deterministic fixture make cross-language
+  behavior reviewable, while generated package/JAR outputs remain reproducible
+  build products rather than new vendored runtime dependencies.
+- Decision (M4.5 expansion): repeat the live-captured 4.2-second Gallery clip
+  once to produce an 8.4-second comparison video.
+  Rationale: the result retains the full morph cycle and reaches the specified
+  approximate video duration; the manifest discloses that it is a repeated
+  capture.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -1270,13 +1343,143 @@ exact build/run commands, input hashes, and the Java API gap inventory are
 checked in with the example and this checkpoint. No M4 artifact was published.
 M4.5 itself was not pushed. M5 remains not started.
 
-The separate M4.5 expansion is in progress from exact M4.5 base commit
-`b87c01b4dbff0bda9e23e8c6dd948bc30f8eee7f`. The Java bridge now exposes scoped
-Canvas state, transforms, stroked lines, and text width through additive
-private JNI entries. A fresh macOS arm64 development JAR was built outside the
-M4 artifact directory. Its focused smoke rendered and presented the new
-operations, measured Roboto at 57.86 logical units for an 18-unit sample, and
-verified that a rejected zero scale can be followed by clean frame discard.
-The repository CTest suite passed 12/12. The three application scenes,
-standalone run commands, and the required eight PNG / three MP4 evidence set
-remain in progress. This checkpoint still ends before M5.
+The M4.5 expansion is complete as a local checkpoint from exact base commit
+`b87c01b4dbff0bda9e23e8c6dd948bc30f8eee7f`. It adds the standalone C11 and
+Java 17 Gallery, Dashboard, and Quotes applications, a focused additive Java
+Canvas bridge and sized-open API, and separately versioned development-JAR
+instructions. C and Java use the same font, PNG, fixture, palette, dimensions,
+and visible behavior. The stable M4 JAR and static package hashes remain
+unchanged. Both fixture verifiers passed, the C app built, Java compiled, the
+live bridge smoke passed, and CTest passed 12/12. Eight app captures and three
+silent H.264 videos are recorded with checksums and runtime metadata in
+`artifacts/mdb-m4.5-expansion/manifest.json`. The Gallery capture is repeated
+once to reach 8.4 seconds; the Dashboard and Quotes videos run 13 and 15
+seconds. The new scenes were executed on macOS arm64 with SDL2/CPU/Skia; other
+platforms remain unverified. Nothing was published or pushed. M5 remains not
+started.
+
+## Editorial Report — M4.5 expansion checkpoint
+
+### Editorial Summary
+
+The original standalone M4.5 examples demonstrated that C and Java could
+consume the same desktop handoff, but they did not provide the three visual
+scenes or the Java drawing operations needed for closer parity. This
+checkpoint adds those scenes and records their visible behavior in comparable
+C/Java captures and clips. Reviewers can follow the build commands in
+`examples/mdb-m4.5/demos/README.md`, launch each scene, and compare the files in
+`artifacts/mdb-m4.5-expansion/`.
+
+### Original Plan versus Actual Outcome
+
+The attached specification requested Gallery, Dashboard, and Quotes in C and
+Java, a minimal Java Canvas extension where needed, and separate implementation
+and runtime-evidence commits. All three apps and the bridge extension were
+implemented. The requested eight PNGs and three silent MP4s were captured and
+committed separately from source. Gallery’s live 4.2-second capture
+is repeated once in the 8.4-second delivery clip to meet both full-loop and
+approximate clip-length expectations; the manifest discloses this choice. The
+checkpoint stops before M5 and the separate Luna integration handoff.
+
+### What Changed
+
+`bindings/java/api/com/totalcross/mdb/MdbSession.java`,
+`bindings/java/api/com/totalcross/mdb/Internal.java`,
+`bindings/java/jvm/com/totalcross/mdb/jvm/MdbRuntime.java`,
+`bindings/java/jni/mdb_jni.cpp`, and the native session files add the sized
+open and Canvas operations. `scripts/package-mdb-jvm-jar.py` can set a
+separate development implementation version while preserving its default
+stable-JAR behavior. `examples/mdb-m4.5/demos/c/` and
+`examples/mdb-m4.5/demos/java/` implement the paired apps. Shared font, license,
+PNG, fixture, documentation, attached spec and mockup references are recorded
+under `examples/mdb-m4.5/demos/` and `plans/`. PNG and video evidence is under
+`artifacts/mdb-m4.5-expansion/`.
+
+### Decisions and Trade-offs
+
+The Java additions use existing public Doodle Canvas operations through the
+private JNI adapter, so no new C runtime layer or foreign graphics type was
+introduced. Sized-open overloads preserve older Java calls. One fixture and
+shared geometry rules support direct comparison; the M4 archive and stable
+JAR remain unchanged. Runtime captures use a side-by-side 1920 × 1080 canvas,
+which preserves scene proportions and gives both implementations the same
+input sequence. Repeating the Gallery capture satisfies the requested video
+length but does not add a new animation pass beyond the original recorded
+loop.
+
+### Unexpected Problems and Discoveries
+
+The Java session API only opened the default 320 × 240 window, so it could not
+represent the three specified viewports until additive size overloads were
+added. Automated menu scripting also failed to put physical click events into
+the screen recording; a temporary CGEvent helper produced the Quotes backdrop
+and row clicks that appear in the final frames. The first Gallery recording
+was 4.2 seconds, so the final clip repeats it once and records that fact in its
+manifest.
+
+### Validation and Measurable Results
+
+The C demo was built with `cmake --build build/mdb-m4.5/demos-c --parallel`.
+`./build/mdb-m4.5/demos-c/mdb_demo_c --verify-fixture` and the Java
+`MdbDemos --verify-fixture` both reported four products × 30 points and passed
+gauge steps 0/10/16/20/30. Java sources compiled with `javac --release 17`.
+The real-window `BridgeSurfaceSmoke` measured the Roboto sample at 57.86
+logical units, rejected a zero scale, then discarded the frame. `ctest --test-dir build/mdb-jni-m4.5-dev --output-on-failure` passed
+12/12. All eight PNGs are
+app-only captures. The three MP4s are silent H.264, 1920 × 1080, yuv420p, 30
+fps, with durations 8.4, 13, and 15 seconds. Exact hashes and image/video
+metadata are in `artifacts/mdb-m4.5-expansion/manifest.json`.
+
+### Useful Evidence and Examples
+
+The primary implementation is in `examples/mdb-m4.5/demos/`; build and launch
+commands and controls are in its `README.md`. The implementation is recorded
+in commit `f052f93`; `examples/mdb-m4.5/java/com/totalcross/mdb/showcase/BridgeSurfaceSmoke.java`
+exercises the new Java operations against a real window. The eight stills and
+three paired videos demonstrate the gallery morph, the dashboard at 6.4 bar
+and through its controls, and the Quotes list plus Coffee/Cocoa detail states.
+`plans/MDB-Demo-Specification.md` and `plans/references/` preserve the
+provided acceptance text and mockups.
+
+### Limitations, Remaining Work, and Open Questions
+
+Only macOS arm64 SDL2/CPU/Skia execution is claimed for the new scenes. Android,
+iOS, Linux, Windows, web, and physical-device behavior remain unverified. The
+versioned development JAR is built under ignored `build/` output; its checksum
+and exact rebuild commands are documented, but the binary itself is not
+checked in. The Gallery video repeats a recorded cycle once. M5, TCVM, the
+Luna integration handoff, publication, and push remain outside this completed
+checkpoint.
+
+### Possible Article Angles
+
+For C and Java graphics-binding maintainers, “Keeping two standalone drawing
+clients visually aligned” can explain how one fixture, shared logical units,
+and side-by-side running-app evidence catch drift. For JNI authors, “Adding
+just enough Canvas state to a Java bridge” can show the small set of operations
+required to preserve transform and clipping behavior while keeping native
+handles private.
+
+### Suggested Narrative
+
+Start with three independently styled mockups and the gap between the M3 Java
+Canvas API and the drawing operations required by the Gallery, gauge, and
+modal sheet. Explain the constraints: immutable M4 binaries, independent C and
+Java clients, common data and viewport sizes, and a checkpoint before M5.
+Compare sample-local workarounds with an additive JNI-backed Canvas extension.
+Describe the sized-open overload and the real-click capture issue, then show
+the paired scenes, fixture checks, bridge smoke, and eight stills/three clips.
+State that only macOS arm64 was executed and that the Gallery clip repeats one
+recorded loop. The next separate decision is whether to begin M5.
+
+### Claims Requiring Human Review
+
+Keep the dashboard and market prices labeled simulated; they are deterministic
+fixtures, not live telemetry or financial data. Preserve the Roboto license
+text when redistributing its font. No external publication or compatibility
+claim for untested platforms is supported by this checkpoint.
+
+Revision note: 2026-12-08. Replaced the M4.5 expansion in-progress note with
+observed build/runtime outcomes and a factual editorial report after completing
+the three scenes, bridge smoke, CTest, screenshots, and videos. This records
+the requested scope only; M5 and the Luna handoff remain paused.
