@@ -99,16 +99,22 @@ only for the old profile and later JVM/TCVM proof.
   `artifacts/mdb-m4.5-refinement/fixture-interactions/`. These assertions call
   the demo's actual state and target-selection functions, while OS-driven
   pointer sequences remain separate visual/runtime evidence.
+- [x] Extended the Java bridge smoke with empty and supplementary text
+  measurement, malformed UTF-16 measurement, too-few-point and 4097-point
+  polygon rejection. Rebuilt the macOS arm64 JAR and reran `scripts/test-mdb-jvm.sh`;
+  portable projection 8/8, CTest 13/13, BridgeSmoke, and the three-frame
+  reference-scene smoke passed. Logs are in the fixture-interactions evidence
+  directory.
 - [ ] Windows runtime remains pending because this host has no Windows runner
   or VM. Remote CI was not run without separate authorization. The M4.5 paired
   C/Java showcase remains qualified on macOS only; M5 remains paused.
 - [ ] Remaining section 7 acceptance includes overlapping registry
   teardown/allocation stress, callback exception combined with cleanup
-  failure, retained-surface isolation, C/Java text metric parity, polygon
-  concavity and capacity boundaries, and live OS pointer sequences for Quotes
-  reversal/resize and Dashboard/Gallery responsive controls. The new fixture
-  assertions cover their deterministic model state, not the full live-input
-  and 1×/2× comparison requirements.
+  failure, retained-surface isolation, C/Java text metric parity at 1×/2×,
+  asymmetric concave polygon interior parity, and live OS pointer sequences
+  for Quotes reversal/resize and Dashboard/Gallery responsive controls. The
+  new fixture assertions cover deterministic model state, not the full
+  live-input and text-comparison requirements.
 
 ## Surprises & Discoveries
 

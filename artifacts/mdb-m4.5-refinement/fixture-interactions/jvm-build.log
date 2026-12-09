@@ -1,0 +1,31 @@
+portable projection contains 8 classes
+-- Magic Doodle Board: board=SDL2; magic=CPU; doodle=SKIA
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64
+[ 11%] Built target board_core
+[ 20%] Built target board_headless_test
+[ 20%] Built target board_events_test
+[ 27%] Built target magic_core
+[ 31%] Built target magic_cpu_test
+[ 52%] Built target doodle_core
+[ 72%] Building C object doodle/CMakeFiles/doodle_provider_test.dir/tests/doodle_provider_test.c.o
+[ 75%] Built target doodle_recorder_test
+[ 75%] Built target mdb_public_headers_cpp
+[ 77%] Built target mdb_public_headers_c
+[ 77%] Built target mdb_frame_failure
+[ 77%] Built target doodle_provider_stubs_test
+[ 81%] Built target doodle_renderer_skia
+[ 90%] Built target mdb_skia_resources
+[ 90%] Built target mdb_headless_skia
+[ 93%] Building CXX object CMakeFiles/mdb_jni.dir/bindings/java/jni/mdb_jni.cpp.o
+[ 95%] Linking C executable doodle_provider_test
+[ 95%] Built target doodle_provider_test
+[ 97%] Linking CXX shared library libmdb_jni.dylib
+ld: warning: ignoring duplicate libraries: 'magic/libmagic_core.a'
+[100%] Built target mdb_jni
+JNI dependency paths are clean: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64/libmdb_jni.dylib
+packaged /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jvm/mdb-desktop.jar with variants: macos-arm64
+macos-arm64 sha256=75700d4b6ba108368a95518bdb8f17f9111ffe834dd0fe1c9925d7acdf6e21b4 path=/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64/libmdb_jni.dylib
+portable projection verified: 8 matching classes
+class digests: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jvm/mdb-portable.sha256

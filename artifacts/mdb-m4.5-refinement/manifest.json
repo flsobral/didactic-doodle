@@ -139,11 +139,15 @@
       {
         "command": "Linux Ubuntu 22.04 arm64 HEADLESS / CPU / Skia",
         "result": "passed; CTest 13/13; deterministic headless-skia hash b4a6c6d43e590ffe; executable is ELF AArch64"
+      },
+      {
+        "command": "BridgeSmoke text and polygon boundaries",
+        "result": "passed; empty and supplementary Unicode measurements, malformed UTF-16 rejection, too-few-point polygon rejection, and Java 4097-point capacity rejection"
       }
     ],
     "pending": [
       "Windows runtime qualification; no local Windows runner or VM was available, and remote CI was not run.",
-      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; retained-surface isolation; C/Java text metric parity at 1x/2x; polygon concavity and capacity boundaries; live OS pointer sequences for Quotes reversal/resize and Dashboard/Gallery responsive controls. The current fixture assertions cover deterministic model behavior, not the complete live-input or text-comparison requirements.",
+      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; retained-surface isolation; C/Java text metric parity at 1x/2x; asymmetric concave polygon interior parity; live OS pointer sequences for Quotes reversal/resize and Dashboard/Gallery responsive controls. The current fixture assertions cover deterministic model behavior, not the complete live-input or text-comparison requirements.",
       "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
       "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
     ]
@@ -747,6 +751,14 @@
   },
   "source_commits": [
     {
+      "commit": "bd889bbac1709e1ef1fd705d5535cdc0d145a9ad",
+      "subject": "test(mdb-java): cover text and polygon boundaries"
+    },
+    {
+      "commit": "518de883af3008417c5d32ed854c7d095dd6eecd",
+      "subject": "docs(mdb): record demo interaction verification"
+    },
+    {
       "commit": "6eacc1ca6bd6b5c9ac178029a68437c3d133f6ee",
       "subject": "docs(mdb): record M4.5 platform smoke evidence"
     },
@@ -835,7 +847,7 @@
       "subject": "docs(mdb): record M4.5 architecture and visual handoff"
     }
   ],
-  "review_source_head": "91a4428fd3b039577b813869f67e92f6106a8545",
+  "review_source_head": "bd889bbac1709e1ef1fd705d5535cdc0d145a9ad",
   "platform_smokes": [
     {
       "platform": "macOS 27.2.1 arm64",
@@ -950,6 +962,30 @@
           "sha256": "4644fa3e4162f2f2ac2141c6aaadf198bddf24266263ebe42868089fd6b0313b"
         }
       ]
+    },
+    {
+      "command": "scripts/test-mdb-jvm.sh",
+      "result": "exit 0; CTest 13/13 and BridgeSmoke passed after text/shape boundary additions",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
+          "sha256": "c2c129d564c271cc0e44b2a10757e1420e90966d4156125749ca70a25cc113a5"
+        }
+      ]
     }
-  ]
+  ],
+  "macos_jvm_revalidation": {
+    "build_command": "bash scripts/build-mdb-jvm-macos-arm64.sh",
+    "build_result": "passed; portable projection 8/8; ABI-2 macOS arm64 JAR and native library rebuilt; JNI dependency check clean",
+    "build_log": {
+      "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-build.log",
+      "sha256": "af0a98768e99f371276e51b521daf41c44f4e5c69ac804a8087e0dd9367624ee"
+    },
+    "test_command": "bash scripts/test-mdb-jvm.sh",
+    "test_result": "passed; CTest 13/13; BridgeSmoke passed including new text and polygon boundary checks; ABI 2, C-ABI 2/2/2, caps 0x3fe; reference scene completed 3 frames",
+    "test_log": {
+      "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
+      "sha256": "c2c129d564c271cc0e44b2a10757e1420e90966d4156125749ca70a25cc113a5"
+    }
+  }
 }
