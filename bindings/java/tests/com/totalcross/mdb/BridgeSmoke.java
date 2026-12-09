@@ -163,6 +163,17 @@ public final class BridgeSmoke {
             float bold = session.measureText("Roboto", "Roboto", 28, 700);
             check(regular > 0 && bold > 0 && Math.abs(regular-bold) > 0.1f,
                   "regular and bold faces have distinct metrics");
+            float empty = session.measureText("", "Roboto", 16, 400);
+            check(Float.isFinite(empty) && empty >= 0, "empty text measurement");
+            float supplementary = session.measureText("A\ud83d\ude00B", "Roboto", 16, 400);
+            check(Float.isFinite(supplementary) && supplementary > 0,
+                  "supplementary Unicode measurement");
+            try {
+                session.measureText("\ud800", "Roboto", 16, 400);
+                throw new AssertionError("unpaired UTF-16 surrogate measured");
+            } catch (MdbException invalid) {
+                check(invalid.status() == -1, "malformed UTF-16 measurement status");
+            }
             try {
                 session.measureText("Roboto", "MDB Missing Face", 16, 700);
                 throw new AssertionError("missing family was substituted");
@@ -183,6 +194,14 @@ public final class BridgeSmoke {
                 try {
                     frame.fillPolygon(new float[]{0,0, 1,1, 2,2}, 5, 2, 0xffffffff);
                     throw new AssertionError("invalid polygon slice accepted");
+                } catch (IllegalArgumentException expected) { }
+                try {
+                    frame.fillPolygon(new float[]{0,0, 1,1, 2,2}, 0, 2, 0xffffffff);
+                    throw new AssertionError("polygon with too few points accepted");
+                } catch (IllegalArgumentException expected) { }
+                try {
+                    frame.fillPolygon(new float[8194], 0, 4097, 0xffffffff);
+                    throw new AssertionError("polygon capacity limit exceeded");
                 } catch (IllegalArgumentException expected) { }
                 try {
                     frame.fillPolygon(new float[]{0,0, Float.NaN,1, 2,2}, 0, 3, 0xffffffff);
