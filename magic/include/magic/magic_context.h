@@ -13,6 +13,9 @@ MagicResult magic_context_create(BoardNativeSurface *surface, const MagicConfig 
 void magic_context_destroy(MagicContext *context);
 MagicResult magic_context_resize(MagicContext *context, uint32_t width, uint32_t height, float scale);
 MagicResult magic_context_begin_frame(MagicContext *context, MagicFrame **out_frame);
+/* Each terminal call consumes the context's active frame, even if the
+ * backend returns an error. Rejected arguments leave the active frame live.
+ * The caller must stop using the frame after an accepted terminal call. */
 MagicResult magic_context_end_frame(MagicContext *context, MagicFrame *frame);
 MagicResult magic_context_discard_frame(MagicContext *context, MagicFrame *frame);
 MagicBackend magic_context_backend(const MagicContext *context);

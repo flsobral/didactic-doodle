@@ -8,6 +8,9 @@ extern "C" {
 #endif
 DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, MagicContext *magic, const DoodleRendererConfig *config, DoodleRenderer **out_renderer);
 void doodle_renderer_destroy(DoodleRenderer *renderer);
+/* A successful begin lends the caller a canvas for this frame. End releases
+ * the borrow and frame resources even if the provider reports an error
+ * after accepting the canvas. Finish the Magic frame separately. */
 DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *frame, DoodleCanvas **out_canvas);
 DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *canvas);
 const char *doodle_renderer_name(const DoodleRenderer *renderer);

@@ -337,10 +337,17 @@ static void on_frame(void *data,uint64_t now,double delta) {
     doodle_canvas_translate(c,ox*surface_scale,oy*surface_scale);doodle_canvas_scale(c,fit*surface_scale,fit*surface_scale);
     if(d->scene==SCENE_GALLERY)draw_gallery(d,c,now);else if(d->scene==SCENE_DASHBOARD)draw_dashboard(d,c);else draw_quotes(d,c,now);
     doodle_canvas_restore(c);
-    if(d->callback_error){(void)doodle_renderer_end_frame(d->renderer,c);(void)magic_context_discard_frame(d->magic,mf);board_app_request_quit(d->app);return;}
-    DoodleResult dr=doodle_renderer_end_frame(d->renderer,c);
-    if(dr!=DOODLE_OK){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
-    if(magic_context_end_frame(d->magic,mf)!=MAGIC_OK){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);}
+    DoodleResult draw_result = doodle_renderer_end_frame(d->renderer, c);
+    if (d->callback_error || draw_result != DOODLE_OK) {
+        (void)magic_context_discard_frame(d->magic, mf);
+        d->callback_error = 1;
+        board_app_request_quit(d->app);
+        return;
+    }
+    if (magic_context_end_frame(d->magic, mf) != MAGIC_OK) {
+        d->callback_error = 1;
+        board_app_request_quit(d->app);
+    }
 }
 static const char *scene_name(int scene){return scene==SCENE_GALLERY?"Drawing Gallery":(scene==SCENE_DASHBOARD?"Embedded Dashboard":"Quotes");}
 int main(int argc,char **argv) {

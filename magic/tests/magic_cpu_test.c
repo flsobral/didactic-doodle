@@ -5,6 +5,17 @@
 #include <board/board_backend.h>
 #include <string.h>
 
+#include "../src/magic_context_private.h"
+
+static unsigned terminal_calls;
+static MagicResult (*cpu_discard)(MagicContext *, MagicFrame *);
+
+static MagicResult fail_after_release(MagicContext *context, MagicFrame *frame) {
+    ++terminal_calls;
+    MagicResult result = cpu_discard(context, frame);
+    return result == MAGIC_OK ? MAGIC_ERROR_SURFACE : result;
+}
+
 static BoardResult post_resize(BoardBackend *backend, uint32_t width, uint32_t height, float scale) {
     BoardEvent event = { sizeof(event), BOARD_ABI_VERSION, BOARD_EVENT_RESIZE, 1, {{0}} };
     event.data.resize.width = width;
@@ -44,7 +55,21 @@ int main(void) {
     if (magic_context_discard_frame(context, frame) != MAGIC_OK) return 12;
     if (surface.map_pixels(surface.user_data, &published_pixels, &published_width, &published_height, &published_stride, &published_format, &published_scale) != BOARD_OK || ((unsigned char *)published_pixels)[0] != 7) return 13;
 
-    if (magic_context_begin_frame(context, &frame) != MAGIC_OK || magic_frame_sequence(frame) != 3) return 14;
+    const MagicBackendOps *cpu_ops = context->ops;
+    MagicBackendOps failing_ops = *cpu_ops;
+    cpu_discard = cpu_ops->discard_frame;
+    failing_ops.end_frame = fail_after_release;
+    failing_ops.discard_frame = fail_after_release;
+    context->ops = &failing_ops;
+
+    if (magic_context_begin_frame(context, &frame) != MAGIC_OK) return 17;
+    if (magic_context_end_frame(context, frame) != MAGIC_ERROR_SURFACE || terminal_calls != 1) return 18;
+
+    if (magic_context_begin_frame(context, &frame) != MAGIC_OK) return 19;
+    if (magic_context_discard_frame(context, frame) != MAGIC_ERROR_SURFACE || terminal_calls != 2) return 20;
+
+    context->ops = cpu_ops;
+    if (magic_context_begin_frame(context, &frame) != MAGIC_OK || magic_frame_sequence(frame) != 5) return 14;
     if (magic_frame_query_interop(frame, MAGIC_INTEROP_CPU, MAGIC_ABI_VERSION, &pixels, sizeof(pixels)) != MAGIC_OK) return 15;
     ((unsigned char *)pixels.pixels)[0] = 23;
     magic_context_destroy(context);
