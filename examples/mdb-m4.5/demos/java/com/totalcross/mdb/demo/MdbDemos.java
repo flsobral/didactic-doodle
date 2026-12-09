@@ -41,6 +41,79 @@ public final class MdbDemos {
 
     private MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;}
 
+    private static void require(boolean condition,String message){if(!condition)throw new AssertionError("interaction verification failed: "+message);}
+    private static void verifyInteractions(Product[] products){
+        final long start=1_000_000_000L;
+        MdbDemos quotes=new MdbDemos(null,null,QUOTES,products);
+        require(quotes.targetAt(50,220,start)==Q_BASE,"Coffee row hit test");
+        quotes.activate(Q_BASE,start);
+        require(quotes.selectedProduct==0&&quotes.focusedProduct==0,"opening a product selects and focuses it");
+        quotes.updateSheet(start+140_000_000L);
+        require(Math.abs(quotes.sheetProgress-.75f)<.001f,"Quotes opening midpoint");
+        require(Math.abs(sheetTop(quotes.sheetProgress)-278.4f)<.1f,"Quotes midpoint sheet top");
+        require(Math.round(107*quotes.sheetProgress)==80,"Quotes midpoint backdrop opacity");
+        require(quotes.targetAt(100,220,start+140_000_000L)==Q_BACKDROP,"outside tap targets backdrop");
+        require(quotes.targetAt(50,220,start+140_000_000L)==Q_BACKDROP&&quotes.selectedProduct==0,"opening sheet blocks click-through to quote rows");
+        require(quotes.targetAt(200,420,start+140_000_000L)==NONE&&quotes.sheetVisible(),"chart tap leaves the sheet open");
+        quotes.updateSheet(start+280_000_000L);
+        require(Math.abs(sheetTop(quotes.sheetProgress)-115.2f)<.1f,"settled sheet top");
+        int close=quotes.targetAt(396,sheetTop(quotes.sheetProgress)+42,start+280_000_000L);
+        require(close==Q_CLOSE,"X control hit test");
+        quotes.activate(close,start+280_000_000L);
+        require(quotes.focusedProduct==quotes.selectedProduct&&quotes.sheetTarget==0,"X dismissal restores product focus");
+        require(quotes.targetAt(50,220,start+300_000_000L)==NONE,"closing sheet still blocks click-through");
+        quotes.updateSheet(start+500_000_000L);
+        require(!quotes.sheetVisible()&&quotes.targetAt(50,220,start+500_000_000L)==Q_BASE,"dismissed sheet reveals list hit targets");
+
+        MdbDemos escape=new MdbDemos(null,null,QUOTES,products);escape.selectedProduct=1;escape.focusedProduct=1;escape.sheetProgress=1;
+        escape.keyDown(27,start);
+        require(escape.focusedProduct==1&&escape.sheetTarget==0,"Escape dismisses and returns focus");
+        MdbDemos backdrop=new MdbDemos(null,null,QUOTES,products);backdrop.selectedProduct=2;backdrop.focusedProduct=2;backdrop.sheetProgress=1;
+        require(backdrop.targetAt(150,80,start)==Q_BACKDROP,"outside tap hits exposed backdrop");
+        backdrop.activate(Q_BACKDROP,start);
+        require(backdrop.focusedProduct==2&&backdrop.sheetTarget==0,"backdrop dismissal returns focus");
+
+        MdbDemos reversed=new MdbDemos(null,null,QUOTES,products);reversed.focusedProduct=2;
+        reversed.requestSheet(true,start);reversed.updateSheet(start+140_000_000L);
+        reversed.requestSheet(false,start+140_000_000L);reversed.updateSheet(start+222_500_000L);
+        require(Math.abs(reversed.sheetProgress-.5625f)<.002f,"closing midpoint before reversal");
+        reversed.requestSheet(true,start+222_500_000L);reversed.updateSheet(start+283_750_000L);
+        require(reversed.sheetProgress>.56f&&reversed.sheetProgress<1&&reversed.sheetTarget==1,"mid-animation reversal continues from current progress");
+
+        Viewport quotesViewport=Viewport.fit(1000,768,432,768);
+        float qx=50*quotesViewport.sx+quotesViewport.tx,qy=220*quotesViewport.sy+quotesViewport.ty;
+        qx=(qx-quotesViewport.tx)/quotesViewport.sx;qy=(qy-quotesViewport.ty)/quotesViewport.sy;
+        require(Math.abs(qx-50)<.001f&&Math.abs(qy-220)<.001f&&quotes.targetAt(qx,qy,start+500_000_000L)==Q_BASE,"Quotes resize round-trip preserves hit geometry");
+
+        MdbDemos dashboard=new MdbDemos(null,null,DASHBOARD,products);
+        require(Math.abs(dashboard.pressure(4.65)-9.2f)<.001f&&pressureTenths(dashboard.pressure(4.65))/4>20,"Dashboard enters red band");
+        require(Math.abs(dashboard.pressure(6.65)-5.4f)<.001f&&dashboard.pressure(6.65)<dashboard.pressure(4.65),"Dashboard red-band value falls");
+        float normal=dashboard.pressure(4.65);dashboard.seconds=4.65;dashboard.lastTimestamp=start;
+        dashboard.toggleMode(start);
+        require(dashboard.testMode&&Math.abs(dashboard.pressure(dashboard.seconds)-normal)<.001f,"Mode toggle preserves current pressure");
+        Viewport dashViewport=Viewport.fit(1000,600,800,480);
+        float dx=138*dashViewport.sx+dashViewport.tx,dy=432*dashViewport.sy+dashViewport.ty;
+        dx=(dx-dashViewport.tx)/dashViewport.sx;dy=(dy-dashViewport.ty)/dashViewport.sy;
+        require(dashboard.targetAt(dx,dy,start)==D_PAUSE,"Dashboard resized button hit geometry");
+        MdbDemos history=new MdbDemos(null,null,DASHBOARD,products);history.advanceClock(start);history.advanceClock(31_000_000_000L);
+        require(Math.abs(history.seconds-30)<.001,"Dashboard clock advances to history window");
+        float[] savedHistory=history.history.clone();history.paused=true;history.advanceClock(32_000_000_000L);
+        require(Math.abs(history.seconds-30)<.001&&java.util.Arrays.equals(savedHistory,history.history),"pause stops dashboard clock and history");
+        history.activate(D_PAUSE,32_000_000_000L);history.advanceClock(32_500_000_000L);
+        require(!history.paused&&Math.abs(history.seconds-30.5)<.001,"resume continues dashboard time");
+
+        MdbDemos gallery=new MdbDemos(null,null,GALLERY,products);gallery.clipEnabled=true;gallery.seconds=1.75;gallery.lastTimestamp=start;
+        int clipOn=gallery.targetAt(700,20,start),pauseOn=gallery.targetAt(850,20,start);gallery.clipEnabled=false;
+        require(clipOn==G_CLIP&&pauseOn==G_PAUSE&&gallery.targetAt(700,20,start)==clipOn&&gallery.targetAt(850,20,start)==pauseOn,"clip-off leaves Gallery controls in place");
+        gallery.clipEnabled=true;gallery.activate(G_PAUSE,start);
+        require(gallery.paused&&Math.abs(gallery.seconds-1.75)<.001,"Gallery pause freezes current phase");
+        gallery.advanceClock(start+4_000_000_000L);
+        require(Math.abs(gallery.seconds-1.75)<.001,"Gallery remains frozen while paused");
+        gallery.activate(G_PAUSE,start+4_000_000_000L);gallery.advanceClock(start+4_500_000_000L);
+        require(!gallery.paused&&Math.abs(gallery.seconds-2.25)<.001,"Gallery resumes from frozen phase");
+        require(Math.abs(galleryRadius(2)-.5f)<.001f&&Math.abs(galleryRadius(4))<.001f&&Math.abs(galleryRadius(0))<.001f,"Gallery circle and square cycle geometry");
+    }
+
     public static void main(String[] args)throws Exception{
         if(args.length==1&&args[0].equals("--verify-fixture")){
             Product[] p=readFixture(Path.of("examples/mdb-m4.5/demos/assets/quotes-fixture.txt"));
@@ -49,7 +122,8 @@ public final class MdbDemos {
             for(int i=0;i<5;i++){float got=model.pressure(.65+2*i);int lit=pressureTenths(got)/4;if(Math.abs(got-pressure[i])>.001f||lit!=(int)(pressure[i]*2.5f))throw new AssertionError("pressure step mismatch: "+got+"/"+lit);}
             if (pressureTenths(6.36f) != 64 || pressureTenths(6.36f)/4 != 16)
                 throw new AssertionError("display and dash thresholds diverge");
-            System.out.println("fixture: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed");return;
+            verifyInteractions(p);
+            System.out.println("fixture: quote values; dashboard steps, history, mode and hit testing; Quotes dismissal/reversal; Gallery pause/clip/morph passed");return;
         }
         if(args.length<1||args.length>2){System.err.println("usage: MdbDemos gallery|dashboard|quotes [assets-directory]");System.exit(2);}
         int scene=switch(args[0]){case "gallery"->GALLERY;case "dashboard"->DASHBOARD;case "quotes"->QUOTES;default->throw new IllegalArgumentException("unknown scene: "+args[0]);};
@@ -174,7 +248,8 @@ public final class MdbDemos {
     private static boolean inside(float x,float y,float l,float t,float w,float h){return x>=l&&y>=t&&x<=l+w&&y<=t+h;}
 
     private static float ease(float x){return x*x*(3-2*x);}
-    private float galleryRadius(){float p=(float)(seconds%4);return p<1?.22f*ease(p):p<2?.22f+.28f*ease(p-1):p<3?.5f-.28f*ease(p-2):.22f*(1-ease(p-3));}
+    private float galleryRadius(){return galleryRadius(seconds);}
+    private static float galleryRadius(double time){float p=(float)(time%4);return p<1?.22f*ease(p):p<2?.22f+.28f*ease(p-1):p<3?.5f-.28f*ease(p-2):.22f*(1-ease(p-3));}
     private static final float[] TEST_PRESSURE = {0,4,6.4f,8,12};
     private static final float[] NORMAL_PRESSURE = {3.2f,6.4f,9.2f,5.4f,1.8f};
     private float pressure(double time){float[] seq=testMode?TEST_PRESSURE:NORMAL_PRESSURE;time-=modeStart;if(time<=0)return modePressure;int step=(int)Math.floor(time/2);float phase=(float)(time%2);float from=step==0?modePressure:seq[(step-1)%5],to=seq[step%5];return phase>=.65f?to:from+(to-from)*ease(phase/.65f);}

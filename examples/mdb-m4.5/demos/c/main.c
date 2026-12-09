@@ -112,6 +112,15 @@ static void centered_bold(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,
 static int inside(float x,float y,float left,float top,float w,float h) {
     return x>=left && y>=top && x<=left+w && y<=top+h;
 }
+typedef struct DemoViewport { float scale, offset_x, offset_y; } DemoViewport;
+static DemoViewport demo_viewport_fit(float sw,float sh,float dw,float dh) {
+    const float scale=fminf(sw/dw,sh/dh);
+    return (DemoViewport){scale,(sw-dw*scale)*0.5f,(sh-dh*scale)*0.5f};
+}
+static void demo_viewport_to_design(const DemoViewport *v,float *x,float *y) {
+    *x=(*x-v->offset_x)/v->scale;
+    *y=(*y-v->offset_y)/v->scale;
+}
 static int read_file(const char *path,uint8_t **bytes,uint64_t *length) {
     FILE *f=fopen(path,"rb"); long n; uint8_t *p;
     if(!f) return 0;
@@ -519,9 +528,10 @@ static void on_event(void *data,const BoardEvent *e) {
         if(board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)==BOARD_OK){sw=m.logical_width;sh=m.logical_height;}
         const float dw=d->scene==SCENE_GALLERY?960.0f:(d->scene==SCENE_DASHBOARD?800.0f:432.0f);
         const float dh=d->scene==SCENE_GALLERY?600.0f:(d->scene==SCENE_DASHBOARD?480.0f:768.0f);
-        const float fit=fminf(sw/dw,sh/dh),ox=(sw-dw*fit)*0.5f,oy=(sh-dh*fit)*0.5f;
-        if (fit <= 0) { d->pressed_target = TARGET_NONE; d->pointer_valid = 0; return; }
-        d->pointer_x=(e->data.pointer.x-ox)/fit;d->pointer_y=(e->data.pointer.y-oy)/fit;d->pointer_valid=1;}
+        const DemoViewport viewport=demo_viewport_fit(sw,sh,dw,dh);
+        if (viewport.scale <= 0) { d->pressed_target = TARGET_NONE; d->pointer_valid = 0; return; }
+        d->pointer_x=e->data.pointer.x;d->pointer_y=e->data.pointer.y;
+        demo_viewport_to_design(&viewport,&d->pointer_x,&d->pointer_y);d->pointer_valid=1;}
     if (e->type == BOARD_EVENT_POINTER_CANCEL || e->type == BOARD_EVENT_FOCUS)
         d->pressed_target = TARGET_NONE;
     if (e->type == BOARD_EVENT_POINTER_DOWN && e->data.pointer.button == BOARD_POINTER_BUTTON_LEFT) {
@@ -609,6 +619,83 @@ static void apply_capture_state(MdbDemo *d) {
     else if(strcmp(state,"gallery-clip-off")==0){d->seconds=2.0;d->clip_enabled=0;}
     else {fprintf(stderr,"unknown MDB_CAPTURE_STATE=%s\n",state);d->callback_error=1;}
 }
+static int verify_interactions(const MdbDemo *fixture) {
+#define CHECK(condition, message) do { if(!(condition)){fprintf(stderr,"interaction verification failed: %s\n",message);return 0;} } while(0)
+    const uint64_t start=1000000000ULL;
+    MdbDemo quotes=*fixture;quotes.scene=SCENE_QUOTES;quotes.focused_product=0;quotes.selected_product=-1;
+    CHECK(target_at(&quotes,50,220,start)==TARGET_QUOTE_0,"Coffee row hit test");
+    activate_target(&quotes,TARGET_QUOTE_0,start);
+    CHECK(quotes.selected_product==0&&quotes.focused_product==0,"opening a product selects and focuses it");
+    sheet_progress(&quotes,start+140000000ULL);
+    CHECK(fabsf(quotes.sheet_progress-0.75f)<0.001f,"Quotes opening midpoint");
+    CHECK(fabsf(sheet_top(quotes.sheet_progress)-278.4f)<0.1f,"Quotes midpoint sheet top");
+    CHECK((int)lroundf(107.0f*quotes.sheet_progress)==80,"Quotes midpoint backdrop opacity");
+    CHECK(target_at(&quotes,100,220,start+140000000ULL)==TARGET_BACKDROP,"outside tap targets backdrop");
+    CHECK(target_at(&quotes,50,220,start+140000000ULL)==TARGET_BACKDROP&&quotes.selected_product==0,"opening sheet blocks click-through to quote rows");
+    CHECK(target_at(&quotes,200,420,start+140000000ULL)==TARGET_NONE&&sheet_is_visible(&quotes),"chart tap leaves the sheet open");
+    sheet_progress(&quotes,start+280000000ULL);
+    CHECK(fabsf(sheet_top(quotes.sheet_progress)-115.2f)<0.1f,"settled sheet top");
+    CHECK(target_at(&quotes,396,sheet_top(quotes.sheet_progress)+42,start+280000000ULL)==TARGET_SHEET_CLOSE,"X control hit test");
+    activate_target(&quotes,TARGET_SHEET_CLOSE,start+280000000ULL);
+    CHECK(quotes.focused_product==quotes.selected_product&&quotes.sheet_target==0.0f,"X dismissal restores product focus");
+    CHECK(target_at(&quotes,50,220,start+300000000ULL)==TARGET_NONE,"closing sheet still blocks click-through");
+    sheet_progress(&quotes,start+500000000ULL);
+    CHECK(!sheet_is_visible(&quotes)&&target_at(&quotes,50,220,start+500000000ULL)==TARGET_QUOTE_0,"dismissed sheet reveals list hit targets");
+
+    MdbDemo escape=*fixture;escape.scene=SCENE_QUOTES;escape.selected_product=1;escape.focused_product=1;escape.sheet_progress=1.0f;
+    BoardEvent key={0};key.struct_size=sizeof(key);key.abi_version=BOARD_ABI_VERSION;key.type=BOARD_EVENT_KEY_DOWN;key.timestamp_ns=start;key.data.key.key=27;
+    on_event(&escape,&key);
+    CHECK(escape.focused_product==1&&escape.sheet_target==0.0f,"Escape dismisses and returns focus");
+    MdbDemo backdrop=*fixture;backdrop.scene=SCENE_QUOTES;backdrop.selected_product=2;backdrop.focused_product=2;backdrop.sheet_progress=1.0f;
+    CHECK(target_at(&backdrop,150,80,start)==TARGET_BACKDROP,"outside tap hits exposed backdrop");
+    activate_target(&backdrop,TARGET_BACKDROP,start);
+    CHECK(backdrop.focused_product==2&&backdrop.sheet_target==0.0f,"backdrop dismissal returns focus");
+
+    MdbDemo reversed=*fixture;reversed.scene=SCENE_QUOTES;reversed.focused_product=2;reversed.selected_product=-1;
+    sheet_request(&reversed,1,start);sheet_progress(&reversed,start+140000000ULL);
+    sheet_request(&reversed,0,start+140000000ULL);sheet_progress(&reversed,start+222500000ULL);
+    CHECK(fabsf(reversed.sheet_progress-0.5625f)<0.002f,"closing midpoint before reversal");
+    sheet_request(&reversed,1,start+222500000ULL);sheet_progress(&reversed,start+283750000ULL);
+    CHECK(reversed.sheet_progress>0.56f&&reversed.sheet_progress<1.0f&&reversed.sheet_target==1.0f,"mid-animation reversal continues from current progress");
+
+    DemoViewport quotes_view=demo_viewport_fit(1000,768,432,768);
+    float qx=50.0f*quotes_view.scale+quotes_view.offset_x,qy=220.0f*quotes_view.scale+quotes_view.offset_y;
+    demo_viewport_to_design(&quotes_view,&qx,&qy);
+    CHECK(fabsf(qx-50.0f)<0.001f&&fabsf(qy-220.0f)<0.001f&&target_at(&quotes,qx,qy,start+500000000ULL)==TARGET_QUOTE_0,"Quotes resize round-trip preserves hit geometry");
+
+    MdbDemo dashboard={0};dashboard.scene=SCENE_DASHBOARD;
+    CHECK(fabsf(pressure_at(&dashboard,4.65)-9.2f)<0.001f&&pressure_tenths(pressure_at(&dashboard,4.65))/4>20,"Dashboard enters red band");
+    CHECK(fabsf(pressure_at(&dashboard,6.65)-5.4f)<0.001f&&pressure_at(&dashboard,6.65)<pressure_at(&dashboard,4.65),"Dashboard red-band value falls");
+    const float normal=pressure_at(&dashboard,4.65f);
+    dashboard.seconds=4.65;dashboard.last_timestamp_ns=start;
+    toggle_mode(&dashboard,start);
+    CHECK(dashboard.test_mode&&fabsf(pressure_at(&dashboard,dashboard.seconds)-normal)<0.001f,"Mode toggle preserves current pressure");
+    DemoViewport dash_view=demo_viewport_fit(1000,600,800,480);
+    float dx=138.0f*dash_view.scale+dash_view.offset_x,dy=432.0f*dash_view.scale+dash_view.offset_y;
+    demo_viewport_to_design(&dash_view,&dx,&dy);
+    CHECK(target_at(&dashboard,dx,dy,start)==TARGET_DASH_PAUSE,"Dashboard resized button hit geometry");
+    MdbDemo history={0};history.scene=SCENE_DASHBOARD;advance_clock(&history,start);advance_clock(&history,31000000000ULL);
+    CHECK(fabs(history.seconds-30.0)<0.001,"Dashboard clock advances to history window");
+    float saved_history[HISTORY_SAMPLES];memcpy(saved_history,history.history,sizeof(saved_history));
+    history.paused=1;advance_clock(&history,32000000000ULL);
+    CHECK(fabs(history.seconds-30.0)<0.001&&memcmp(saved_history,history.history,sizeof(saved_history))==0,"pause stops dashboard clock and history");
+    activate_target(&history,TARGET_DASH_PAUSE,32000000000ULL);advance_clock(&history,32500000000ULL);
+    CHECK(!history.paused&&fabs(history.seconds-30.5)<0.001,"resume continues dashboard time");
+
+    MdbDemo gallery={0};gallery.scene=SCENE_GALLERY;gallery.clip_enabled=1;gallery.seconds=1.75;gallery.last_timestamp_ns=start;
+    const int clip_on=target_at(&gallery,700,20,start),pause_on=target_at(&gallery,850,20,start);
+    gallery.clip_enabled=0;
+    CHECK(clip_on==TARGET_GALLERY_CLIP&&pause_on==TARGET_GALLERY_PAUSE&&target_at(&gallery,700,20,start)==clip_on&&target_at(&gallery,850,20,start)==pause_on,"clip-off leaves Gallery controls in place");
+    gallery.clip_enabled=1;activate_target(&gallery,TARGET_GALLERY_PAUSE,start);
+    CHECK(gallery.paused&&fabs(gallery.seconds-1.75)<0.001,"Gallery pause freezes current phase");
+    advance_clock(&gallery,start+4000000000ULL);
+    CHECK(fabs(gallery.seconds-1.75)<0.001,"Gallery remains frozen while paused");
+    activate_target(&gallery,TARGET_GALLERY_PAUSE,start+4000000000ULL);advance_clock(&gallery,start+4500000000ULL);
+    CHECK(!gallery.paused&&fabs(gallery.seconds-2.25)<0.001,"Gallery resumes from frozen phase");
+    CHECK(fabsf(gallery_radius(2.0)-0.5f)<0.001f&&fabsf(gallery_radius(4.0))<0.001f&&fabsf(gallery_radius(0.0))<0.001f,"Gallery circle and square cycle geometry");
+#undef CHECK
+    return 1;
+}
 int main(int argc,char **argv) {
     if(argc==2&&strcmp(argv[1],"--verify-fixture")==0){
         MdbDemo sample={0}; const char *file="examples/mdb-m4.5/demos/assets/quotes-fixture.txt";
@@ -619,7 +706,8 @@ int main(int argc,char **argv) {
         if (pressure_tenths(6.36f) != 64 || pressure_tenths(6.36f)/4 != 16) return 1;
         const float finals[4]={1248.0f,542.3f,87.4f,136.8f};
         for(int i=0;i<4;i++)if(fabsf(sample.products[i].points[29]-finals[i])>0.01f)return 1;
-        puts("fixture: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed");return 0;
+        if(!verify_interactions(&sample))return 1;
+        puts("fixture: quote values; dashboard steps, history, mode and hit testing; Quotes dismissal/reversal; Gallery pause/clip/morph passed");return 0;
     }
     if(argc<2||argc>3){fprintf(stderr,"usage: %s gallery|dashboard|quotes [assets-directory]\n       %s --verify-fixture\n",argv[0],argv[0]);return 2;}
     MdbDemo d={0};const char *assets=argc==3?argv[2]:"examples/mdb-m4.5/demos/assets";
