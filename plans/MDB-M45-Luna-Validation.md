@@ -164,10 +164,13 @@ only for the old profile and later JVM/TCVM proof.
   transfer for the Linux build.
 - The original checkpoint left Windows runtime qualification pending until a
   Windows runner was available or remote CI was separately authorized. The
-  user has now authorized remote CI. The failed Windows run showed MSVC 19.52
-  needs `/experimental:c11atomics` for C11 `<stdatomic.h>`; apply it to the C
-  targets that use atomics and run a three-frame SDL3/CPU desktop smoke in
-  CTest before packaging.
+  user has now authorized remote CI. The first Windows build showed MSVC 19.52
+  needs `/experimental:c11atomics` for C11 `<stdatomic.h>`. The second build
+  proved this flag must also cover Board's internal-header tests, and found two
+  C compound literals rejected by MSVC in the Skia C++ renderer. Apply the
+  flag to C compilation within Board and Doodle, use C++ aggregate
+  initialization in the renderer, and run a three-frame SDL3/CPU desktop smoke
+  in CTest before packaging.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.

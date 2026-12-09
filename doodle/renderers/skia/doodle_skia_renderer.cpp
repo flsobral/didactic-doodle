@@ -159,7 +159,7 @@ static DoodleResult skia_text_create(void *, const char *text, DoodleTextStyle s
   SkRect bounds=SkRect::MakeEmpty(); SkFontMetrics font_metrics{};
   float advance=layout->font.measureText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
   layout->font.getMetrics(&font_metrics);
-  *out_metrics=(DoodleTextMetrics){sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-font_metrics.fAscent,font_metrics.fDescent,font_metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
+  *out_metrics=DoodleTextMetrics{sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-font_metrics.fAscent,font_metrics.fDescent,font_metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
   *out_layout=layout; return DOODLE_OK;
 }
 static void skia_text_destroy(void *, void *layout) { delete static_cast<DoodleSkiaText *>(layout); }
@@ -193,7 +193,7 @@ static DoodleResult skia_weighted_text_create(void *, const char *text,
   SkRect bounds=SkRect::MakeEmpty(); SkFontMetrics metrics{};
   float advance=layout->font.measureText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
   layout->font.getMetrics(&metrics);
-  *out_metrics=(DoodleTextMetrics){sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-metrics.fAscent,metrics.fDescent,metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
+  *out_metrics=DoodleTextMetrics{sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-metrics.fAscent,metrics.fDescent,metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
   *out_layout=layout; return DOODLE_OK;
 }
 
