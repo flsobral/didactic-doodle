@@ -21,9 +21,9 @@ jobs:
       - name: Build pinned SDL3
         run: |
           git clone --depth 1 --branch release-3.4.12 https://github.com/libsdl-org/SDL.git .cache/SDL3
-          cmake -S .cache/SDL3 -B .cache/SDL3-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/.cache/sdl3" -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TESTS=OFF
-          cmake --build .cache/SDL3-build --parallel
-          cmake --install .cache/SDL3-build
+          cmake -S .cache/SDL3 -B .cache/SDL3/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/.cache/sdl3" -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TESTS=OFF
+          cmake --build .cache/SDL3/build --parallel
+          cmake --install .cache/SDL3/build
       - name: Fetch pinned native dependencies
         run: |
           bash scripts/fetch-totalcross-skia.sh "$PWD/.cache/skia-158dc9d7-r5" linux-x86_64

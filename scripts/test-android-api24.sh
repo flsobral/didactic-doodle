@@ -33,8 +33,8 @@ apk="$root/android/app/build/outputs/apk/debug/app-debug.apk"
 aapt=$(find "$android_home/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt -print | sort -V | tail -n 1)
 [[ -x "$aapt" ]] || { echo "Android aapt was not found under $android_home/build-tools" >&2; exit 1; }
 badging=$("$aapt" dump badging "$apk")
-printf '%s\n' "$badging" | rg -q "^sdkVersion:'24'$" || { printf '%s\n' "$badging" >&2; echo "APK minSdk is not 24" >&2; exit 1; }
-printf '%s\n' "$badging" | rg -q "^targetSdkVersion:'36'$" || { printf '%s\n' "$badging" >&2; echo "APK targetSdk is not 36" >&2; exit 1; }
-printf '%s\n' "$badging" | rg -q "^native-code: 'arm64-v8a'$" || { printf '%s\n' "$badging" >&2; echo "APK does not contain arm64-v8a" >&2; exit 1; }
+printf '%s\n' "$badging" | grep -qE "^sdkVersion:'24'$" || { printf '%s\n' "$badging" >&2; echo "APK minSdk is not 24" >&2; exit 1; }
+printf '%s\n' "$badging" | grep -qE "^targetSdkVersion:'36'$" || { printf '%s\n' "$badging" >&2; echo "APK targetSdk is not 36" >&2; exit 1; }
+printf '%s\n' "$badging" | grep -qE "^native-code: 'arm64-v8a'$" || { printf '%s\n' "$badging" >&2; echo "APK does not contain arm64-v8a" >&2; exit 1; }
 printf 'Android API 24 APK: %s\n' "$apk"
-printf '%s\n' "$badging" | rg "^(sdkVersion|targetSdkVersion|native-code):"
+printf '%s\n' "$badging" | grep -E "^(sdkVersion|targetSdkVersion|native-code):"

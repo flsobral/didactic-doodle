@@ -162,6 +162,13 @@ only for the old profile and later JVM/TCVM proof.
   Its Windows Skia output matched the Linux headless hash, while macOS uses a
   separate reference hash; the deterministic integration test now selects by
   platform explicitly.
+- Authorized remote CI exposed setup assumptions: the iOS static-consumer
+  script used `rg`, which is absent on the Apple runner; the Android APK script
+  also used `rg`, so both now use standard `grep`. Android setup v3's default
+  includes Google's removed `tools` package, so the workflow requests only
+  `platform-tools`. SDL's generated Wayland sources must stay under the SDL
+  source root for its `source_group` check, so Linux CI keeps Wayland enabled
+  with the SDL build tree nested under its source directory.
 
 ## Decision Log
 
@@ -178,6 +185,10 @@ only for the old profile and later JVM/TCVM proof.
   `b4a6c6d43e590ffe`. Final run `48291059132` passed the build, CTest 15/15,
   the three-frame SDL3/CPU demo, and release artifact packaging; its log and
   downloaded package hash are in `artifacts/mdb-m4.5-refinement/manifest.json`.
+- Preserve Wayland support in the Linux CI SDL build by placing its generated
+  build tree beneath the pinned SDL source directory; disabling Wayland would
+  hide the upstream source-group path issue instead of qualifying the desktop
+  dependency configuration.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.

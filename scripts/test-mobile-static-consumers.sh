@@ -117,15 +117,15 @@ if [[ "$platform" == android ]]; then
     Linux) ndk_host=linux-x86_64 ;;
     *) echo "Unsupported NDK host: $(uname -s)" >&2; exit 1 ;;
   esac
-  "$ndk/toolchains/llvm/prebuilt/$ndk_host/bin/llvm-readelf" -h "$consumer_binary" | rg 'Machine:.*AArch64'
+  "$ndk/toolchains/llvm/prebuilt/$ndk_host/bin/llvm-readelf" -h "$consumer_binary" | grep -E 'Machine:.*AArch64'
 else
   build_metadata=$(xcrun vtool -show-build "$consumer_binary")
   printf '%s\n' "$build_metadata"
   if [[ "$platform" == ios ]]; then
-    printf '%s\n' "$build_metadata" | rg -q 'platform IOS$'
+    printf '%s\n' "$build_metadata" | grep -qE 'platform IOS$'
   else
-    printf '%s\n' "$build_metadata" | rg -q 'platform IOSSIMULATOR$'
+    printf '%s\n' "$build_metadata" | grep -qE 'platform IOSSIMULATOR$'
   fi
-  printf '%s\n' "$build_metadata" | rg -q "minos ${expected_minos}"
+  printf '%s\n' "$build_metadata" | grep -qE "minos ${expected_minos}"
 fi
 echo "Clean $target static consumer built and linked: $consumer_binary"
