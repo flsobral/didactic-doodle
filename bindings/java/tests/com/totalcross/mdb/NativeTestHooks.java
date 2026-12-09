@@ -8,4 +8,6 @@ final class NativeTestHooks {
     static native int postResize(long session, int width, int height, float scale);
     static native void failNextArrayWriteback(int kind);
     static native int failNextFinishMetricsQuery();
+    static native int failNextFrameCleanup();
+    static native int frameCleanupFailures();
 }

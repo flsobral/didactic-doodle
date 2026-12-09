@@ -79,6 +79,10 @@ struct MdbNativeSession {
 
 static MdbTokenSlot mdb_slots[MDB_TOKEN_SLOTS];
 static atomic_flag mdb_slots_lock = ATOMIC_FLAG_INIT;
+#if defined(MDB_JNI_TEST_HOOKS)
+static _Atomic int mdb_test_fail_next_frame_cleanup;
+static _Atomic int mdb_test_frame_cleanup_failures;
+#endif
 
 static void mdb_lock(void) {
     while (atomic_flag_test_and_set_explicit(&mdb_slots_lock, memory_order_acquire)) { }
@@ -264,6 +268,14 @@ static int mdb_frame_release(MdbNativeSession *session, MdbNativeFrame *frame,
     MagicResult magic_result;
     if (!session || !frame || !frame->active) return -5;
     if (frame->canvas) doodle_result = doodle_renderer_end_frame(session->renderer, frame->canvas);
+#if defined(MDB_JNI_TEST_HOOKS)
+    if (atomic_exchange_explicit(&mdb_test_fail_next_frame_cleanup, 0,
+                                 memory_order_acq_rel)) {
+        atomic_fetch_add_explicit(&mdb_test_frame_cleanup_failures, 1,
+                                  memory_order_acq_rel);
+        if (doodle_result == DOODLE_OK) doodle_result = DOODLE_ERROR_RENDERER;
+    }
+#endif
     frame->canvas = NULL;
     if (present && doodle_result == DOODLE_OK) magic_result = magic_context_end_frame(session->magic, frame->magic_frame);
     else magic_result = magic_context_discard_frame(session->magic, frame->magic_frame);
@@ -467,6 +479,19 @@ int mdb_native_test_fail_next_finish_metrics_query(void) {
     atomic_store_explicit(&mdb_test_fail_next_finish_metrics_query, 1,
                           memory_order_release);
     return 0;
+}
+
+int mdb_native_test_fail_next_frame_cleanup(void) {
+    atomic_store_explicit(&mdb_test_frame_cleanup_failures, 0,
+                          memory_order_release);
+    atomic_store_explicit(&mdb_test_fail_next_frame_cleanup, 1,
+                          memory_order_release);
+    return 0;
+}
+
+int mdb_native_test_frame_cleanup_failures(void) {
+    return atomic_load_explicit(&mdb_test_frame_cleanup_failures,
+                                memory_order_acquire);
 }
 #endif
 

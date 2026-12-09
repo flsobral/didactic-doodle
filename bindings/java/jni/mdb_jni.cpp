@@ -86,6 +86,16 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNe
     return mdb_native_test_fail_next_finish_metrics_query();
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextFrameCleanup(
+    JNIEnv *, jclass) {
+    return mdb_native_test_fail_next_frame_cleanup();
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_frameCleanupFailures(
+    JNIEnv *, jclass) {
+    return mdb_native_test_frame_cleanup_failures();
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextArrayWriteback(
     JNIEnv *env, jclass, jint kind) {
     if (kind != 1 && kind != 2) {

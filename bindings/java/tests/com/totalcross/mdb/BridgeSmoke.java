@@ -28,6 +28,7 @@ public final class BridgeSmoke {
         testRequestFrameRaceWithClose();
         testStaleGenerationConsumesFrame();
         testDrawExceptionCleanup();
+        testCallbackExceptionSurvivesCleanupFailure();
         testCloseFromCallback();
         testForeignAndClosedImage(png);
         testParentBeforeChildClose(png);
@@ -327,6 +328,28 @@ public final class BridgeSmoke {
         } catch (RuntimeException actual) {
             check(actual == expected, "callback exception identity");
         } finally {
+            session.close();
+        }
+    }
+
+    private static void testCallbackExceptionSurvivesCleanupFailure() {
+        MdbSession session = MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW |
+            MdbSession.CAP_CPU | MdbSession.CAP_SKIA | MdbSession.CAP_FRAME_DISCARD);
+        RuntimeException expected = new IllegalStateException("callback with cleanup failure");
+        try {
+            session.runFrames(3, () -> {
+                session.acquireFrame();
+                check(NativeTestHooks.failNextFrameCleanup() == 0,
+                      "arm frame cleanup failure");
+                throw expected;
+            });
+            throw new AssertionError("callback exception did not escape cleanup failure");
+        } catch (RuntimeException actual) {
+            check(actual == expected, "callback exception identity after cleanup failure");
+        } finally {
+            check(NativeTestHooks.frameCleanupFailures() == 1,
+                  "frame cleanup failure injection was consumed");
+            try (MdbFrame next = session.acquireFrame()) { next.present(); }
             session.close();
         }
     }
