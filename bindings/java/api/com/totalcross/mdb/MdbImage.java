@@ -15,6 +15,10 @@ public final class MdbImage implements AutoCloseable {
 
     public synchronized void close() {
         if (token == 0) return;
+        if (session.isClosed()) {
+            token = 0;
+            return;
+        }
         long value = token;
         MdbSession.check(Native.releaseImage(session.token(), value), "releaseImage");
         token = 0;

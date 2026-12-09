@@ -62,3 +62,15 @@ is packaged separately with
 The default M3/M4 packaging command omits that option and retains the existing
 manifest version behavior. See `examples/mdb-m4.5/demos/README.md` for the
 standalone app build and the focused real-window bridge smoke.
+
+## Refinement ABI
+
+The refinement build uses private bridge ABI 2. Build its desktop JAR and
+portable projection from the same Java output and package only JNI libraries
+built from the same revision. A portable or JVM open checks the native ABI
+before allocating a session. ABI 1 belongs to the archived M4/M4.5 artifacts.
+
+The owner thread presents and closes frames. A call rejected on another thread
+leaves the frame open. After the owner starts finishing an active frame, the
+frame is consumed even when the backend returns an error. Session close also
+releases any outstanding frame and images.

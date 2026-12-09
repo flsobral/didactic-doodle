@@ -70,14 +70,23 @@ public final class MdbFrame implements AutoCloseable {
 
     public void present() {
         ensureActive();
-        finished = true;
-        MdbSession.check(Native.present(session.token(), token), "present");
+        finish(true);
     }
 
     public void close() {
         if (finished) return;
-        MdbSession.check(Native.discard(session.token(), token), "discard");
-        finished = true;
+        if (session.isClosed()) {
+            finished = true;
+            return;
+        }
+        finish(false);
+    }
+
+    private void finish(boolean present) {
+        int[] consumed = new int[1];
+        int status = Native.finish(session.token(), token, present, consumed);
+        if (consumed[0] != 0 || status == -5) finished = true;
+        MdbSession.check(status, present ? "present" : "discard");
     }
 
     private void ensureActive() {

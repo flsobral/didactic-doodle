@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class MdbSession implements AutoCloseable {
-    public static final int BRIDGE_ABI_VERSION = 1;
+    public static final int BRIDGE_ABI_VERSION = 2;
     public static final long CAP_OFFSCREEN = 0x01;
     public static final long CAP_OWNED_WINDOW = 0x02;
     public static final long CAP_CPU = 0x04;
@@ -17,7 +17,7 @@ public final class MdbSession implements AutoCloseable {
     public static final long CAP_POINTER_INPUT = 0x40;
     public static final long CAP_FRAME_DISCARD = 0x80;
 
-    private long token;
+    private volatile long token;
     private final int bridgeAbi;
     private final long capabilities;
     private final int boardAbi;
@@ -33,17 +33,48 @@ public final class MdbSession implements AutoCloseable {
         doodleAbi = (int)result[5];
     }
 
+    /** Checks that the native implementation loaded by the host matches this façade. */
+    public static void verifyNativeBridge() {
+        int actual;
+        try {
+            actual = Native.bridgeAbi();
+        } catch (UnsatisfiedLinkError error) {
+            MdbException mismatch = new MdbException(-2, "bridge ABI " + BRIDGE_ABI_VERSION + " probe");
+            mismatch.initCause(error);
+            throw mismatch;
+        }
+        if (actual != BRIDGE_ABI_VERSION)
+            throw new MdbException(-2, "bridge ABI " + BRIDGE_ABI_VERSION + " (loaded " + actual + ")");
+    }
+
     public static MdbSession open(long requiredCapabilities) {
-        return open(requiredCapabilities, 320, 240, "Magic Doodle Board");
+        verifyNativeBridge();
+        long[] result = new long[6];
+        check(Native.open(BRIDGE_ABI_VERSION, requiredCapabilities, result), "open");
+        return adopt(result, requiredCapabilities);
     }
 
     public static MdbSession open(long requiredCapabilities, int width, int height, String title) {
-        if (width < 1 || height < 1 || title == null || title.isBlank())
+        if (width < 1 || height < 1 || width > 8192 || height > 8192 ||
+            title == null || title.isBlank())
             throw new IllegalArgumentException("window dimensions and title must be valid");
+        verifyNativeBridge();
         long[] result = new long[6];
         check(Native.openWindow(BRIDGE_ABI_VERSION, requiredCapabilities, width, height, title, result), "openWindow");
+        return adopt(result, requiredCapabilities);
+    }
+
+    private static MdbSession adopt(long[] result, long requiredCapabilities) {
         if (result[0] <= 0) throw new MdbException(-9, "open returned no session");
-        return new MdbSession(result);
+        try {
+            if (result[1] != BRIDGE_ABI_VERSION) throw new MdbException(-2, "open returned another bridge ABI");
+            if ((result[2] & requiredCapabilities) != requiredCapabilities)
+                throw new MdbException(-3, "open did not grant required capabilities");
+            return new MdbSession(result);
+        } catch (RuntimeException | Error error) {
+            Native.close(result[0]);
+            throw error;
+        }
     }
 
     public int bridgeAbi() { return bridgeAbi; }
@@ -84,14 +115,24 @@ public final class MdbSession implements AutoCloseable {
     public MdbFrame acquireFrame() {
         long[] result = new long[3];
         check(Native.acquireFrame(token(), result), "acquireFrame");
-        return new MdbFrame(this, result);
+        try {
+            return new MdbFrame(this, result);
+        } catch (Error error) {
+            Native.discard(token(), result[0]);
+            throw error;
+        }
     }
 
     public MdbImage createPngImage(byte[] png, int offset, int length) {
         if (png == null) throw new NullPointerException("png");
         long[] result = new long[1];
         check(Native.createImage(token(), png, offset, length, result), "createImage");
-        return new MdbImage(this, result[0]);
+        try {
+            return new MdbImage(this, result[0]);
+        } catch (Error error) {
+            Native.releaseImage(token(), result[0]);
+            throw error;
+        }
     }
 
     public void runFrames(int maxFrames, Runnable frameCallback) {
@@ -106,6 +147,8 @@ public final class MdbSession implements AutoCloseable {
         check(Native.close(value), "close");
         token = 0;
     }
+
+    boolean isClosed() { return token == 0; }
 
     long token() {
         if (token == 0) throw new MdbException(-5, "session");

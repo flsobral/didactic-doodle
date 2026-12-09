@@ -32,10 +32,16 @@ static int mdb_jni_float_array(JNIEnv *env, jfloatArray array, jsize minimum) {
 
 static int mdb_jni_string_utf8(JNIEnv *env, jstring text, char **out_text);
 
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_bridgeAbi(
+    JNIEnv *, jclass) {
+    return (jint)mdb_native_bridge_abi();
+}
+
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_open(
     JNIEnv *env, jclass, jint bridge_abi, jlong required_caps, jlongArray result) {
     uint64_t token = 0;
     uint64_t values[6] = {};
+    if ((uint32_t)bridge_abi != mdb_native_bridge_abi()) return -2;
     if (!result || env->GetArrayLength(result) < 6 || required_caps < 0) return -1;
     const int status = mdb_native_open((uint32_t)bridge_abi, (uint64_t)required_caps,
                                        &token, values);
@@ -53,6 +59,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_o
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_openWindow(
     JNIEnv *env, jclass, jint bridge_abi, jlong required_caps, jint width,
     jint height, jstring title, jlongArray result) {
+    if ((uint32_t)bridge_abi != mdb_native_bridge_abi()) return -2;
     if (!result || env->GetArrayLength(result)<6 || required_caps<0 || width<1 || height<1) return -1;
     char *utf8=nullptr; const int converted=mdb_jni_string_utf8(env,title,&utf8);
     if(converted)return converted;
@@ -145,9 +152,15 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_a
     return 0;
 }
 
-extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_present(
-    JNIEnv *, jclass, jlong session, jlong frame) {
-    return mdb_native_present((uint64_t)session, (uint64_t)frame);
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_finish(
+    JNIEnv *env, jclass, jlong session, jlong frame, jboolean present, jintArray output) {
+    if (!mdb_jni_int_array(env, output, 1)) return -1;
+    int32_t consumed = 0;
+    const int status = mdb_native_finish((uint64_t)session, (uint64_t)frame,
+        present == JNI_TRUE, &consumed);
+    const jint disposition = (jint)consumed;
+    env->SetIntArrayRegion(output, 0, 1, &disposition);
+    return status;
 }
 
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_discard(

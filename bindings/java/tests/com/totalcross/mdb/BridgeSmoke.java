@@ -14,6 +14,7 @@ public final class BridgeSmoke {
         if (args.length != 1) throw new IllegalArgumentException("expected the desktop JAR path");
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
         testErrorsAndIdempotentClose();
+        testWrongThreadDoesNotConsumeFrame();
         testDrawExceptionCleanup();
         testSharedParentLoader(new File(args[0]).toURI().toURL());
         System.out.println("MDB bridge smoke passed");
@@ -32,12 +33,37 @@ public final class BridgeSmoke {
                   "surface metrics");
             check(Internal.Native.createImage(session.token(), new byte[4], 3, 2,
                                                unchanged) == -1, "PNG bounds");
-            check(Internal.Native.present(session.token(), 1L) == -5, "bad frame handle");
+            int[] consumed = {-1};
+            check(Internal.Native.finish(session.token(), 1L, true, consumed) == -5 &&
+                  consumed[0] == 0, "bad frame handle");
             check(unchanged[0] == 0x1234L, "error changed output array");
         }
         MdbSession closed = MdbRuntime.open(0);
         closed.close();
         closed.close();
+    }
+
+    private static void testWrongThreadDoesNotConsumeFrame() throws InterruptedException {
+        try (MdbSession session = MdbRuntime.open(0);
+             MdbFrame frame = session.acquireFrame()) {
+            java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+                new java.util.concurrent.atomic.AtomicReference<>();
+            Thread other = new Thread(() -> {
+                try {
+                    frame.present();
+                } catch (Throwable error) {
+                    failure.set(error);
+                }
+            });
+            other.start();
+            other.join();
+            check(failure.get() instanceof MdbException &&
+                  ((MdbException) failure.get()).status() == -4, "wrong-thread present");
+            frame.close();
+            try (MdbFrame next = session.acquireFrame()) {
+                check(next.sequence() > frame.sequence(), "owner can acquire after cleanup");
+            }
+        }
     }
 
     private static void testDrawExceptionCleanup() {

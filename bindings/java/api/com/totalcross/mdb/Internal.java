@@ -5,6 +5,7 @@ package com.totalcross.mdb;
 /** Package-private namespace for the stable native method declarations. */
 final class Internal {
     static final class Native {
+        static native int bridgeAbi();
         static native int open(int bridgeAbi, long requiredCapabilities, long[] result);
         static native int openWindow(int bridgeAbi, long requiredCapabilities,
                                      int width, int height, String title, long[] result);
@@ -14,7 +15,7 @@ final class Internal {
                                       float[] values, long[] timestamps, int[] count);
         static native int requestFrame(long session);
         static native int acquireFrame(long session, long[] result);
-        static native int present(long session, long frame);
+        static native int finish(long session, long frame, boolean present, int[] consumed);
         static native int discard(long session, long frame);
         static native int clear(long session, long frame, int argb);
         static native int save(long session, long frame);

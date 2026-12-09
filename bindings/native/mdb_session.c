@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MDB_BRIDGE_ABI 1U
+#define MDB_BRIDGE_ABI 2U
 #define MDB_CAP_OFFSCREEN 0x01ULL
 #define MDB_CAP_OWNED_WINDOW 0x02ULL
 #define MDB_CAP_CPU 0x04ULL
@@ -239,20 +239,25 @@ static void mdb_app_event(void *user_data, const BoardEvent *event) {
     MdbNativeSession *session = (MdbNativeSession *)user_data;
     if (!session || !event) return;
     if (event->type == BOARD_EVENT_RESIZE || event->type == BOARD_EVENT_SCALE_CHANGED) {
-        (void)magic_context_resize(session->magic, event->data.resize.width,
-                                   event->data.resize.height, event->data.resize.scale);
+        int status = mdb_magic_status(magic_context_resize(session->magic,
+            event->data.resize.width, event->data.resize.height, event->data.resize.scale));
+        if (status) {
+            if (!session->callback_status) session->callback_status = status;
+            if (session->app) board_app_request_quit(session->app);
+            return;
+        }
     }
     if (mdb_queue_event(session, event) != 0) {
-        session->callback_status = -10;
+        if (!session->callback_status) session->callback_status = -10;
         if (session->app) board_app_request_quit(session->app);
     }
 }
 
-static void mdb_frame_release(MdbNativeSession *session, MdbNativeFrame *frame,
+static int mdb_frame_release(MdbNativeSession *session, MdbNativeFrame *frame,
                               int present) {
     DoodleResult doodle_result = DOODLE_OK;
     MagicResult magic_result;
-    if (!session || !frame || !frame->active) return;
+    if (!session || !frame || !frame->active) return -5;
     if (frame->canvas) doodle_result = doodle_renderer_end_frame(session->renderer, frame->canvas);
     frame->canvas = NULL;
     if (present && doodle_result == DOODLE_OK) magic_result = magic_context_end_frame(session->magic, frame->magic_frame);
@@ -262,15 +267,15 @@ static void mdb_frame_release(MdbNativeSession *session, MdbNativeFrame *frame,
     if (session->active_frame == frame) session->active_frame = NULL;
     mdb_slot_release(frame->token, MDB_TOKEN_TYPE_FRAME, session->token);
     free(frame);
-    if (present && doodle_result != DOODLE_OK) session->callback_status = mdb_doodle_status(doodle_result);
-    else if (present && magic_result != MAGIC_OK) session->callback_status = mdb_magic_status(magic_result);
+    if (doodle_result != DOODLE_OK) return mdb_doodle_status(doodle_result);
+    return mdb_magic_status(magic_result);
 }
 
 static void mdb_app_frame(void *user_data, uint64_t timestamp_ns, double delta_seconds) {
     MdbNativeSession *session = (MdbNativeSession *)user_data;
     (void)timestamp_ns;
     (void)delta_seconds;
-    if (!session || !session->app) return;
+    if (!session || !session->app || session->callback_status) return;
     session->in_frame_callback = 1;
     ++session->run_frame_count;
     if (session->frame_callback && session->frame_callback(session->frame_user_data) != 0) {
@@ -291,14 +296,20 @@ static void mdb_session_destroy(MdbNativeSession *session) {
     if (!session) return;
     if (session->active_frame) mdb_frame_release(session, session->active_frame, 0);
     for (uint32_t i = 0; i < MDB_TOKEN_SLOTS; ++i) {
+        MdbNativeImage *record = NULL;
+        mdb_lock();
         MdbTokenSlot *slot = &mdb_slots[i];
         if (slot->type == MDB_TOKEN_TYPE_IMAGE && slot->owner == session->token) {
-            MdbNativeImage *record = (MdbNativeImage *)slot->value;
-            if (record) {
-                doodle_image_release(record->image);
-                free(record);
-            }
-            mdb_slot_release(mdb_token_make(i, slot->generation), MDB_TOKEN_TYPE_IMAGE, session->token);
+            record = (MdbNativeImage *)slot->value;
+            slot->type = 0;
+            slot->owner = 0;
+            slot->value = NULL;
+            if (++slot->generation >= 0x7fffffffU) slot->generation = 1U;
+        }
+        mdb_unlock();
+        if (record) {
+            doodle_image_release(record->image);
+            free(record);
         }
     }
     if (session->app) board_app_destroy(session->app);
@@ -307,6 +318,10 @@ static void mdb_session_destroy(MdbNativeSession *session) {
     if (session->board) board_backend_destroy(session->board);
     mdb_slot_release(session->token, MDB_TOKEN_TYPE_SESSION, 0);
     free(session);
+}
+
+uint32_t mdb_native_bridge_abi(void) {
+    return MDB_BRIDGE_ABI;
 }
 
 int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
@@ -326,8 +341,8 @@ int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
     MagicConfig magic_config;
     DoodleRendererConfig doodle_config;
     int result;
-    if (!out_token || !out_values || !title || !title[0] || width<1U || height<1U || width>8192U || height>8192U) return -1;
     if (bridge_abi != MDB_BRIDGE_ABI) return -2;
+    if (!out_token || !out_values || !title || !title[0] || width<1U || height<1U || width>8192U || height>8192U) return -1;
     if (required_caps & ~capabilities) return -3;
     session = (MdbNativeSession *)calloc(1, sizeof(*session));
     if (!session) return -8;
@@ -486,30 +501,29 @@ static int mdb_validate_frame(uint64_t session_token, uint64_t frame_token,
     return 0;
 }
 
-int mdb_native_present(uint64_t token, uint64_t frame_token) {
+int mdb_native_finish(uint64_t token, uint64_t frame_token, int present,
+                      int32_t *out_consumed) {
     MdbNativeSession *session;
     MdbNativeFrame *frame;
+    if (!out_consumed) return -1;
+    *out_consumed = 0;
     int result = mdb_validate_frame(token, frame_token, &session, &frame);
     if (result) return result;
-    BoardSurfaceMetrics metrics = {sizeof(BoardSurfaceMetrics), BOARD_ABI_VERSION};
-    result = mdb_board_status(board_surface_query_metrics(board_backend_surface(session->board),
-                                                           BOARD_ABI_VERSION, &metrics));
-    if (result) return result;
-    if (metrics.generation != frame->generation) {
-        mdb_frame_release(session, frame, 0);
-        return -6;
+
+    if (present) {
+        BoardSurfaceMetrics metrics = {sizeof(BoardSurfaceMetrics), BOARD_ABI_VERSION};
+        result = mdb_board_status(board_surface_query_metrics(
+            board_backend_surface(session->board), BOARD_ABI_VERSION, &metrics));
+        if (!result && metrics.generation != frame->generation) result = -6;
     }
-    mdb_frame_release(session, frame, 1);
-    return session->callback_status;
+    int release_status = mdb_frame_release(session, frame, present && !result);
+    *out_consumed = 1;
+    return result ? result : release_status;
 }
 
 int mdb_native_discard(uint64_t token, uint64_t frame_token) {
-    MdbNativeSession *session;
-    MdbNativeFrame *frame;
-    int result = mdb_validate_frame(token, frame_token, &session, &frame);
-    if (result) return result;
-    mdb_frame_release(session, frame, 0);
-    return 0;
+    int32_t consumed;
+    return mdb_native_finish(token, frame_token, 0, &consumed);
 }
 
 static DoodleColor mdb_color(uint32_t argb) {

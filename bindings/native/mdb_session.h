@@ -18,6 +18,7 @@ typedef struct MdbNativeEvent {
 extern "C" {
 #endif
 
+uint32_t mdb_native_bridge_abi(void);
 int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
                     uint64_t *out_token, uint64_t out_values[6]);
 int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
@@ -30,7 +31,7 @@ int mdb_native_drain_events(uint64_t session, uint32_t max_events,
                             MdbNativeEvent *events, uint32_t *out_count);
 int mdb_native_request_frame(uint64_t session);
 int mdb_native_acquire_frame(uint64_t session, uint64_t out_values[3]);
-int mdb_native_present(uint64_t session, uint64_t frame);
+int mdb_native_finish(uint64_t session, uint64_t frame, int present, int32_t *out_consumed);
 int mdb_native_discard(uint64_t session, uint64_t frame);
 int mdb_native_clear(uint64_t session, uint64_t frame, uint32_t argb);
 int mdb_native_save(uint64_t session, uint64_t frame);

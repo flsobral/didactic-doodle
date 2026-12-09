@@ -9,12 +9,18 @@ public final class MdbRuntime {
     private MdbRuntime() { }
 
     public static MdbSession open(long requiredCapabilities) {
-        return open(requiredCapabilities, 320, 240, "Magic Doodle Board");
+        prepare();
+        return MdbSession.open(requiredCapabilities);
     }
 
     public static MdbSession open(long requiredCapabilities, int width, int height, String title) {
-        NativeLoader.load();
-        NativeLoader.registerBundledFont();
+        prepare();
         return MdbSession.open(requiredCapabilities, width, height, title);
+    }
+
+    private static void prepare() {
+        NativeLoader.load();
+        MdbSession.verifyNativeBridge();
+        NativeLoader.registerBundledFont();
     }
 }
