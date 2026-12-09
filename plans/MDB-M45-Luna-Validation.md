@@ -126,9 +126,14 @@ only for the old profile and later JVM/TCVM proof.
   the Java bridge and direct C API in the same SDL2/CPU/Skia frame; their
   100×100 backing-pixel regions were byte-identical at 2×. Exact values and
   logs are in the evidence manifest.
-- [ ] Windows runtime remains pending because this host has no Windows runner
-  or VM. Remote CI was not run without separate authorization. The M4.5 paired
-  C/Java showcase remains qualified on macOS only; M5 remains paused.
+- [x] Qualified Windows Server 2025 x64 through the user-authorized Actions
+  run `48291059132` at commit `0998e6f3fbd7f378f305be0647d0b9c26729dcff`.
+  MSVC 19.52 built the SDL3/CPU/Skia configuration; CTest passed 15/15,
+  including `mdb_desktop_cpu` for three frames; the Windows release package was
+  uploaded and its downloaded SHA-256 is recorded in the evidence manifest.
+- [ ] Paired C/Java showcase qualification outside macOS remains pending.
+  Android, iOS, Web, Linux, and Windows records qualify framework/runtime
+  smokes, not the paired M4.5 showcase. M5 remains paused.
 - [ ] Live OS pointer sequences for Quotes reversal/resize and responsive
   Dashboard/Gallery controls remain pending. The deterministic fixture checks
   do not replace these runtime interactions. CUA could not attach to the
@@ -153,6 +158,10 @@ only for the old profile and later JVM/TCVM proof.
   `._*.h` sidecars, which made the boundary checker fail while decoding those
   non-source files. Repacking without the sidecars passed the full Linux CTest
   matrix, including the deterministic Skia hash.
+- MSVC 19.52 requires `/experimental:c11atomics` for C11 `<stdatomic.h>`.
+  Its Windows Skia output matched the Linux headless hash, while macOS uses a
+  separate reference hash; the deterministic integration test now selects by
+  platform explicitly.
 
 ## Decision Log
 
@@ -162,17 +171,13 @@ only for the old profile and later JVM/TCVM proof.
 - Use Lima Ubuntu arm64 for the Linux HEADLESS / CPU / Skia deterministic
   render test. Keep the existing M2 checkout untouched and use a clean source
   transfer for the Linux build.
-- The original checkpoint left Windows runtime qualification pending until a
-  Windows runner was available or remote CI was separately authorized. The
-  user has now authorized remote CI. The first Windows build showed MSVC 19.52
-  needs `/experimental:c11atomics` for C11 `<stdatomic.h>`. The second build
-  proved this flag must also cover Board's internal-header tests, and found two
-  C compound literals rejected by MSVC in the Skia C++ renderer. Apply the
-  flag to C compilation within Board and Doodle, use C++ aggregate
-  initialization in the renderer, and run a three-frame SDL3/CPU desktop smoke
-  in CTest before packaging. The Windows Skia smoke produced the same
-  deterministic pixel hash as Linux (`b4a6c6d43e590ffe`), so the hash assertion
-  now selects that reference on both platforms.
+- The original checkpoint left Windows runtime pending; the user later
+  authorized remote CI. MSVC required `/experimental:c11atomics` for Board and
+  Doodle C compilation, and standard C++ aggregate initialization in the Skia
+  renderer. The Windows Skia run matched Linux hash
+  `b4a6c6d43e590ffe`. Final run `48291059132` passed the build, CTest 15/15,
+  the three-frame SDL3/CPU demo, and release artifact packaging; its log and
+  downloaded package hash are in `artifacts/mdb-m4.5-refinement/manifest.json`.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.
@@ -192,11 +197,12 @@ metrics and JNI write-back failures, mixed ABI rejection in both directions,
 begin/draw/end failure cleanup, Canvas state isolation, image ownership,
 malformed C UTF-8, Java text/polygon boundaries, fixture verifiers, installed C
 consumers, and the real-window BridgeSurfaceSmoke.
-Platform smoke evidence now covers macOS, Android, iOS, Web, and Linux; Linux
-Skia produced the expected deterministic hash. Registry slot concurrency and
-callback-exception preservation through injected cleanup failure are covered
-by BridgeSmoke. The new parity cases passed. Windows runtime and live pointer
-acceptance remain pending. Both language fixtures now
+Platform smoke evidence now covers macOS, Android, iOS, Web, Linux, and
+Windows; Windows CTest passed 15/15 including the SDL3/CPU desktop runtime
+smoke, and Linux Skia produced the expected deterministic hash. Registry slot
+concurrency and callback-exception preservation through injected cleanup
+are covered by BridgeSmoke. The new parity cases passed. Live pointer acceptance
+and the paired showcase outside macOS remain pending. Both language fixtures now
 verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
 Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
 model assertions; live paired showcase qualification remains macOS-only. M5

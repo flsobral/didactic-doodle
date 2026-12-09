@@ -177,10 +177,20 @@
             "sha256": "bf868e49acc2c3038444587ea676d91a9b65f29a65432c25f4cab3e6beee99f8"
           }
         ]
+      },
+      {
+        "command": "GitHub Actions build-windows workflow run 48291059132",
+        "result": "Passed on commit 0998e6f3fbd7f378f305be0647d0b9c26729dcff; Windows Server 2025 x64, MSVC 19.52 / Visual Studio 2026; build succeeded, CTest 15/15 including the three-frame SDL3/CPU desktop runtime smoke, and release artifact upload succeeded.",
+        "evidence": [
+          {
+            "path": "artifacts/mdb-m4.5-refinement/platform-smokes/windows-sdl3-cpu-skia.log",
+            "sha256": "4f00718d5e1f36d23f5385a010ef32891fbbc1a1f3e33ece3933cd117e3d1aee"
+          }
+        ],
+        "release_package_sha256": "10bee3499a8b4bd00f26802039c5f1be10a1986906c450e9a8fb118f3c4c325a"
       }
     ],
     "pending": [
-      "Windows runtime qualification; no local Windows runner or VM was available, and remote CI was not run.",
       "Live OS pointer sequences remain open for Quotes reversal/resize and Dashboard/Gallery responsive controls. The new deterministic fixture assertions and OS-level app runtime are separate evidence; CUA could not attach to the standalone SDL demo, System Events rejected click injection, and Quartz events produced no verifiable interaction on this host.",
       "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
       "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
@@ -1022,6 +1032,28 @@
           "sha256": "2b74ff1f4866af2fa648365045686143a540170a57bf3524c9d569d267148f74"
         }
       ]
+    },
+    {
+      "platform": "Windows Server 2025 x64",
+      "combination": "SDL3 / CPU / Skia",
+      "command": "GitHub Actions .github/workflows/build-windows.yml; workflow run 48291059132 at commit 0998e6f3fbd7f378f305be0647d0b9c26729dcff",
+      "result": "Passed: MSVC 19.52 / Visual Studio 2026 configured and built; CTest 15/15 including mdb_desktop_cpu (SDL3/CPU demo limited to 3 frames); Windows release package created and uploaded.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/windows-sdl3-cpu-skia.log",
+          "sha256": "4f00718d5e1f36d23f5385a010ef32891fbbc1a1f3e33ece3933cd117e3d1aee"
+        }
+      ],
+      "release_artifact": {
+        "name": "magic-doodle-board-v0.1.0-windows-x86_64.zip",
+        "download_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48291059132/artifacts/16279270357",
+        "workflow_artifact_id": 16279270357,
+        "workflow_artifact_sha256": "54c96598fc9aa5d50aa609ae174d020dcc61dd8cc325566a2f3b5c35b5785ae5",
+        "package_sha256": "10bee3499a8b4bd00f26802039c5f1be10a1986906c450e9a8fb118f3c4c325a",
+        "package_size_bytes": 114087,
+        "installed_file_count": 41,
+        "installed_uncompressed_bytes": 407683
+      }
     }
   ],
   "fixture_interaction_verification": [

@@ -1,0 +1,530 @@
+build	Set up job	﻿2026-12-09T11:24:35.4041937Z Current runner version: '2.338.2'
+build	Set up job	2026-12-09T11:24:35.4101612Z ##[group]Runner Image Provisioner
+build	Set up job	2026-12-09T11:24:35.4102385Z Hosted Compute Agent
+build	Set up job	2026-12-09T11:24:35.4102942Z Version: 20261111.635
+build	Set up job	2026-12-09T11:24:35.4103569Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+build	Set up job	2026-12-09T11:24:35.4104251Z Build Date: 2026-11-11T01:49:01Z
+build	Set up job	2026-12-09T11:24:35.4104884Z Worker ID: {55c6ac93-c255-426a-afdf-b58535a5a707}
+build	Set up job	2026-12-09T11:24:35.4105560Z Region: northcentralus
+build	Set up job	2026-12-09T11:24:35.4106070Z Cloud: Azure
+build	Set up job	2026-12-09T11:24:35.4106589Z ##[endgroup]
+build	Set up job	2026-12-09T11:24:35.4107858Z ##[group]Operating System
+build	Set up job	2026-12-09T11:24:35.4108497Z Microsoft Windows Server 2025
+build	Set up job	2026-12-09T11:24:35.4109051Z 10.0.26100
+build	Set up job	2026-12-09T11:24:35.4109520Z Datacenter
+build	Set up job	2026-12-09T11:24:35.4110384Z ##[endgroup]
+build	Set up job	2026-12-09T11:24:35.4110977Z ##[group]Runner Image
+build	Set up job	2026-12-09T11:24:35.4111532Z Image: windows-2025-vs2026
+build	Set up job	2026-12-09T11:24:35.4112091Z Version: 20261129.326.1
+build	Set up job	2026-12-09T11:24:35.4113197Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+build	Set up job	2026-12-09T11:24:35.4115140Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+build	Set up job	2026-12-09T11:24:35.4116749Z ##[endgroup]
+build	Set up job	2026-12-09T11:24:35.4118633Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-12-09T11:24:35.4121020Z Contents: read
+build	Set up job	2026-12-09T11:24:35.4121955Z Metadata: read
+build	Set up job	2026-12-09T11:24:35.4122806Z Packages: read
+build	Set up job	2026-12-09T11:24:35.4123388Z ##[endgroup]
+build	Set up job	2026-12-09T11:24:35.4125469Z Secret source: Actions
+build	Set up job	2026-12-09T11:24:35.4126363Z Cache mode: write
+build	Set up job	2026-12-09T11:24:35.4127016Z Prepare workflow directory
+build	Set up job	2026-12-09T11:24:35.4585872Z Prepare all required actions
+build	Set up job	2026-12-09T11:24:35.4661574Z Getting action download info
+build	Set up job	2026-12-09T11:24:35.6866621Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+build	Set up job	2026-12-09T11:24:35.8329513Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+build	Set up job	2026-12-09T11:24:36.1880706Z Complete job name: build
+build	Run actions/checkout@v4	﻿2026-12-09T11:24:36.3502720Z ##[group]Run actions/checkout@v4
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3503950Z with:
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3504465Z   repository: flsobral/didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3509353Z   token: ***
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3509744Z   ssh-strict: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3510133Z   ssh-user: git
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3510528Z   persist-credentials: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3510970Z   clean: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3511366Z   sparse-checkout-cone-mode: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3511841Z   fetch-depth: 1
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3512215Z   fetch-tags: false
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3512609Z   show-progress: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3513001Z   lfs: false
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3513359Z   submodules: false
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3513759Z   set-safe-directory: true
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3514206Z   allow-unsafe-pr-checkout: false
+build	Run actions/checkout@v4	2026-12-09T11:24:36.3514884Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:36.4974602Z Syncing repository: flsobral/didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:36.4976491Z ##[group]Getting Git version info
+build	Run actions/checkout@v4	2026-12-09T11:24:36.4977198Z Working directory is 'D:\a\didactic-doodle\didactic-doodle'
+build	Run actions/checkout@v4	2026-12-09T11:24:36.6181834Z [command]"C:\Program Files\Git\bin\git.exe" version
+build	Run actions/checkout@v4	2026-12-09T11:24:36.9750963Z git version 2.56.1.windows.1
+build	Run actions/checkout@v4	2026-12-09T11:24:36.9815579Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:36.9836728Z Temporarily overriding HOME='D:\a\_temp\fce1f6f6-ecf8-4ab2-8c20-3a13db52be80' before making global git config changes
+build	Run actions/checkout@v4	2026-12-09T11:24:36.9839192Z Adding repository directory to the temporary git global config as a safe directory
+build	Run actions/checkout@v4	2026-12-09T11:24:36.9847647Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\didactic-doodle\didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:37.0583840Z Deleting the contents of 'D:\a\didactic-doodle\didactic-doodle'
+build	Run actions/checkout@v4	2026-12-09T11:24:37.0589834Z ##[group]Initializing the repository
+build	Run actions/checkout@v4	2026-12-09T11:24:37.0598317Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\didactic-doodle\didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:37.1721231Z Initialized empty Git repository in D:/a/didactic-doodle/didactic-doodle/.git/
+build	Run actions/checkout@v4	2026-12-09T11:24:37.1769839Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/flsobral/didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2441356Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2442589Z ##[group]Disabling automatic garbage collection
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2449887Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2816664Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2818051Z ##[group]Setting up auth
+build	Run actions/checkout@v4	2026-12-09T11:24:37.2829617Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v4	2026-12-09T11:24:37.3202101Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+build	Run actions/checkout@v4	2026-12-09T11:24:38.8425595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v4	2026-12-09T11:24:38.8795927Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+build	Run actions/checkout@v4	2026-12-09T11:24:39.4312447Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Run actions/checkout@v4	2026-12-09T11:24:39.4682176Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+build	Run actions/checkout@v4	2026-12-09T11:24:40.0390511Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+build	Run actions/checkout@v4	2026-12-09T11:24:40.0799396Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:40.0800044Z ##[group]Fetching the repository
+build	Run actions/checkout@v4	2026-12-09T11:24:40.0818343Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0998e6f3fbd7f378f305be0647d0b9c26729dcff:refs/remotes/origin/codex/mdb-luna-m4.5-refinement
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7817709Z From https://github.com/flsobral/didactic-doodle
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7819972Z  * [new ref]         0998e6f3fbd7f378f305be0647d0b9c26729dcff -> origin/codex/mdb-luna-m4.5-refinement
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7862093Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7862790Z ##[group]Determining the checkout info
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7865235Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:41.7875099Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+build	Run actions/checkout@v4	2026-12-09T11:24:41.8420506Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+build	Run actions/checkout@v4	2026-12-09T11:24:41.8805363Z ##[group]Checking out the ref
+build	Run actions/checkout@v4	2026-12-09T11:24:41.8815439Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/mdb-luna-m4.5-refinement refs/remotes/origin/codex/mdb-luna-m4.5-refinement
+build	Run actions/checkout@v4	2026-12-09T11:24:42.1832683Z Switched to a new branch 'codex/mdb-luna-m4.5-refinement'
+build	Run actions/checkout@v4	2026-12-09T11:24:42.2060743Z branch 'codex/mdb-luna-m4.5-refinement' set up to track 'origin/codex/mdb-luna-m4.5-refinement'.
+build	Run actions/checkout@v4	2026-12-09T11:24:42.2125236Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-09T11:24:42.2589408Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+build	Run actions/checkout@v4	2026-12-09T11:24:42.2977007Z 0998e6f3fbd7f378f305be0647d0b9c26729dcff
+build	Install SDL3	﻿2026-12-09T11:24:42.3393964Z ##[group]Run vcpkg install sdl3:x64-windows-static zlib-ng:x64-windows-static libpng:x64-windows-static
+build	Install SDL3	2026-12-09T11:24:42.3394882Z [36;1mvcpkg install sdl3:x64-windows-static zlib-ng:x64-windows-static libpng:x64-windows-static[0m
+build	Install SDL3	2026-12-09T11:24:42.4051066Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+build	Install SDL3	2026-12-09T11:24:42.4051573Z ##[endgroup]
+build	Install SDL3	2026-12-09T11:24:43.1267958Z Computing installation plan...
+build	Install SDL3	2026-12-09T11:24:44.1490908Z The following packages will be built and installed:
+build	Install SDL3	2026-12-09T11:24:44.1491600Z     libpng:x64-windows-static@1.6.59#1
+build	Install SDL3	2026-12-09T11:24:44.1493404Z     sdl3:x64-windows-static@3.4.20#1
+build	Install SDL3	2026-12-09T11:24:44.1493735Z   * vcpkg-cmake:x64-windows@2026-11-09
+build	Install SDL3	2026-12-09T11:24:44.1494087Z   * vcpkg-cmake-config:x64-windows@2026-07-21
+build	Install SDL3	2026-12-09T11:24:44.1494420Z   * zlib:x64-windows-static@1.4
+build	Install SDL3	2026-12-09T11:24:44.1494706Z     zlib-ng:x64-windows-static@2.3.3
+build	Install SDL3	2026-12-09T11:24:44.1495453Z Additional packages (*) will be modified to complete this operation.
+build	Install SDL3	2026-12-09T11:24:44.4514667Z Detecting compiler hash for triplet x64-windows...
+build	Install SDL3	2026-12-09T11:24:54.7577346Z Compiler found: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe
+build	Install SDL3	2026-12-09T11:24:54.8008467Z Detecting compiler hash for triplet x64-windows-static...
+build	Install SDL3	2026-12-09T11:24:55.5195374Z Compiler found: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe
+build	Install SDL3	2026-12-09T11:24:55.6675263Z Restored 0 package(s) from C:\Users\runneradmin\AppData\Local\vcpkg\archives in 401 us. Use --debug to see more details.
+build	Install SDL3	2026-12-09T11:24:55.6752443Z Installing 1/6 vcpkg-cmake:x64-windows@2026-11-09...
+build	Install SDL3	2026-12-09T11:24:55.6753774Z vcpkg-cmake:x64-windows@2026-11-09 package ABI: a5268744a8073d3e74211092000bafd1edfa7df87b8f430ce133d3f1cb722f5e
+build	Install SDL3	2026-12-09T11:24:55.6754699Z Building vcpkg-cmake:x64-windows@2026-11-09...
+build	Install SDL3	2026-12-09T11:24:55.7098641Z -- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows/share/vcpkg-cmake/vcpkg_cmake_configure.cmake
+build	Install SDL3	2026-12-09T11:24:55.7110112Z -- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows/share/vcpkg-cmake/vcpkg_cmake_build.cmake
+build	Install SDL3	2026-12-09T11:24:55.7120407Z -- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows/share/vcpkg-cmake/vcpkg_cmake_install.cmake
+build	Install SDL3	2026-12-09T11:24:55.7158417Z -- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows/share/vcpkg-cmake/vcpkg-port-config.cmake
+build	Install SDL3	2026-12-09T11:24:55.7172293Z -- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows/share/vcpkg-cmake/copyright
+build	Install SDL3	2026-12-09T11:24:55.7414203Z -- Performing post-build validation
+build	Install SDL3	2026-12-09T11:24:55.7830584Z Starting submission of vcpkg-cmake:x64-windows@2026-11-09 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:24:55.7831911Z Elapsed time to handle vcpkg-cmake:x64-windows: 116 ms
+build	Install SDL3	2026-12-09T11:24:55.7832601Z Installing 2/6 vcpkg-cmake-config:x64-windows@2026-07-21...
+build	Install SDL3	2026-12-09T11:24:55.7833849Z vcpkg-cmake-config:x64-windows@2026-07-21 package ABI: 52b9e71c02c8b7f51c1f0033288241632fb9ee196d6568bffdbc272a95388612
+build	Install SDL3	2026-12-09T11:24:55.7835416Z Building vcpkg-cmake-config:x64-windows@2026-07-21...
+build	Install SDL3	2026-12-09T11:24:55.8326599Z -- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows/share/vcpkg-cmake-config/vcpkg_cmake_config_fixup.cmake
+build	Install SDL3	2026-12-09T11:24:55.8337637Z -- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows/share/vcpkg-cmake-config/vcpkg-port-config.cmake
+build	Install SDL3	2026-12-09T11:24:55.8347868Z -- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows/share/vcpkg-cmake-config/copyright
+build	Install SDL3	2026-12-09T11:24:55.8877048Z -- Skipping post-build validation due to VCPKG_POLICY_EMPTY_PACKAGE
+build	Install SDL3	2026-12-09T11:24:55.9468999Z Starting submission of vcpkg-cmake-config:x64-windows@2026-07-21 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:24:55.9470370Z Elapsed time to handle vcpkg-cmake-config:x64-windows: 164 ms
+build	Install SDL3	2026-12-09T11:24:55.9471140Z Installing 3/6 zlib:x64-windows-static@1.4...
+build	Install SDL3	2026-12-09T11:24:55.9472237Z zlib:x64-windows-static@1.4 package ABI: 184605edf516d525bec84f8ce19c0e2ee94f9ba3d574f0dc1242a23486827971
+build	Install SDL3	2026-12-09T11:24:55.9474622Z Building zlib:x64-windows-static@1.4...
+build	Install SDL3	2026-12-09T11:24:56.0023936Z Downloading https://github.com/madler/zlib/archive/v1.4.tar.gz -> madler-zlib-v1.4.tar.gz
+build	Install SDL3	2026-12-09T11:24:56.3936541Z Successfully downloaded madler-zlib-v1.4.tar.gz
+build	Install SDL3	2026-12-09T11:24:56.4425017Z -- Extracting source C:/vcpkg/downloads/madler-zlib-v1.4.tar.gz
+build	Install SDL3	2026-12-09T11:24:56.8822173Z -- Applying patch 0001-no-version-script-on-ohos.patch
+build	Install SDL3	2026-12-09T11:24:56.9217426Z -- Using source at C:/vcpkg/buildtrees/zlib/src/v1.4-d8f41485d5.clean
+build	Install SDL3	2026-12-09T11:24:56.9499358Z -- Configuring x64-windows-static
+build	Install SDL3	2026-12-09T11:25:10.6904232Z -- Building x64-windows-static-dbg
+build	Install SDL3	2026-12-09T11:25:11.2812538Z -- Building x64-windows-static-rel
+build	Install SDL3	2026-12-09T11:25:12.5657486Z -- Fixing pkgconfig file: C:/vcpkg/packages/zlib_x64-windows-static/lib/pkgconfig/zlib.pc
+build	Install SDL3	2026-12-09T11:25:12.5886425Z Downloading msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst, trying https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:13.3783696Z Successfully downloaded msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:13.3923873Z Downloading msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:14.0663651Z Successfully downloaded msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:14.2755708Z -- Using msys root at C:/vcpkg/downloads/tools/msys2/d5586eb050429df1
+build	Install SDL3	2026-12-09T11:25:14.3011807Z -- Fixing pkgconfig file: C:/vcpkg/packages/zlib_x64-windows-static/debug/lib/pkgconfig/zlib.pc
+build	Install SDL3	2026-12-09T11:25:14.3173840Z -- Installing: C:/vcpkg/packages/zlib_x64-windows-static/share/zlib/vcpkg-cmake-wrapper.cmake
+build	Install SDL3	2026-12-09T11:25:14.3195088Z -- Installing: C:/vcpkg/packages/zlib_x64-windows-static/share/zlib/copyright
+build	Install SDL3	2026-12-09T11:25:14.3418114Z -- Performing post-build validation
+build	Install SDL3	2026-12-09T11:25:14.3992258Z Starting submission of zlib:x64-windows-static@1.4 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:25:14.3993606Z Elapsed time to handle zlib:x64-windows-static: 18 s
+build	Install SDL3	2026-12-09T11:25:14.3994724Z Completed submission of vcpkg-cmake:x64-windows@2026-11-09 to 1 binary cache(s) in 289 ms
+build	Install SDL3	2026-12-09T11:25:14.3996095Z Completed submission of vcpkg-cmake-config:x64-windows@2026-07-21 to 1 binary cache(s) in 60.4 ms
+build	Install SDL3	2026-12-09T11:25:14.3997298Z Installing 4/6 libpng:x64-windows-static@1.6.59#1...
+build	Install SDL3	2026-12-09T11:25:14.3999089Z libpng:x64-windows-static@1.6.59#1 package ABI: 2005b217626384fd0e1d1c04c20d0dfac690a1d0ec1293bc46218bd1426da1f4
+build	Install SDL3	2026-12-09T11:25:14.4000277Z Building libpng:x64-windows-static@1.6.59#1...
+build	Install SDL3	2026-12-09T11:25:14.4730773Z Downloading https://github.com/pnggroup/libpng/archive/v1.6.59.tar.gz -> pnggroup-libpng-v1.6.59.tar.gz
+build	Install SDL3	2026-12-09T11:25:14.8860140Z Successfully downloaded pnggroup-libpng-v1.6.59.tar.gz
+build	Install SDL3	2026-12-09T11:25:14.8947811Z -- Extracting source C:/vcpkg/downloads/pnggroup-libpng-v1.6.59.tar.gz
+build	Install SDL3	2026-12-09T11:25:15.9143364Z -- Applying patch cmake.patch
+build	Install SDL3	2026-12-09T11:25:15.9515362Z -- Applying patch genout-compiler-target.patch
+build	Install SDL3	2026-12-09T11:25:15.9890101Z -- Using source at C:/vcpkg/buildtrees/libpng/src/v1.6.59-1479063350.clean
+build	Install SDL3	2026-12-09T11:25:16.0185049Z -- Configuring x64-windows-static
+build	Install SDL3	2026-12-09T11:25:17.9628493Z -- Building x64-windows-static-dbg
+build	Install SDL3	2026-12-09T11:25:21.9016422Z -- Building x64-windows-static-rel
+build	Install SDL3	2026-12-09T11:25:25.5291686Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/share/png/vcpkg-cmake-wrapper.cmake
+build	Install SDL3	2026-12-09T11:25:25.5313608Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/share/libpng/libpng-config.cmake
+build	Install SDL3	2026-12-09T11:25:25.5327304Z -- Fixing pkgconfig file: C:/vcpkg/packages/libpng_x64-windows-static/lib/pkgconfig/libpng16.pc
+build	Install SDL3	2026-12-09T11:25:25.5451402Z -- Using cached msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:25.5533125Z -- Using cached msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:25:25.5538442Z -- Using msys root at C:/vcpkg/downloads/tools/msys2/d5586eb050429df1
+build	Install SDL3	2026-12-09T11:25:25.5634598Z -- Fixing pkgconfig file: C:/vcpkg/packages/libpng_x64-windows-static/debug/lib/pkgconfig/libpng16.pc
+build	Install SDL3	2026-12-09T11:25:25.5733612Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/debug/lib/pkgconfig/libpng.pc
+build	Install SDL3	2026-12-09T11:25:25.5749666Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/lib/pkgconfig/libpng.pc
+build	Install SDL3	2026-12-09T11:25:25.5768689Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/share/libpng/usage
+build	Install SDL3	2026-12-09T11:25:25.5780758Z -- Installing: C:/vcpkg/packages/libpng_x64-windows-static/share/libpng/copyright
+build	Install SDL3	2026-12-09T11:25:25.5886090Z -- Performing post-build validation
+build	Install SDL3	2026-12-09T11:25:25.6364972Z Starting submission of libpng:x64-windows-static@1.6.59#1 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:25:25.6365977Z Elapsed time to handle libpng:x64-windows-static: 11 s
+build	Install SDL3	2026-12-09T11:25:25.6366810Z Completed submission of zlib:x64-windows-static@1.4 to 1 binary cache(s) in 128 ms
+build	Install SDL3	2026-12-09T11:25:25.6367546Z Installing 5/6 sdl3:x64-windows-static@3.4.20#1...
+build	Install SDL3	2026-12-09T11:25:25.6368884Z sdl3:x64-windows-static@3.4.20#1 package ABI: 2fd563feaabecda291e3ba1339a40c8e67ce01b104b6dcbb6e00c63281892683
+build	Install SDL3	2026-12-09T11:25:25.6369907Z Building sdl3:x64-windows-static@3.4.20#1...
+build	Install SDL3	2026-12-09T11:25:25.7012498Z Downloading https://github.com/libsdl-org/SDL/archive/release-3.4.20.tar.gz -> libsdl-org-SDL-release-3.4.20.tar.gz
+build	Install SDL3	2026-12-09T11:25:26.2768361Z Successfully downloaded libsdl-org-SDL-release-3.4.20.tar.gz
+build	Install SDL3	2026-12-09T11:25:26.3388206Z -- Extracting source C:/vcpkg/downloads/libsdl-org-SDL-release-3.4.20.tar.gz
+build	Install SDL3	2026-12-09T11:25:31.7165187Z -- Applying patch fix-freebsd.patch
+build	Install SDL3	2026-12-09T11:25:31.7638642Z -- Applying patch libusb-pkgconfig.patch
+build	Install SDL3	2026-12-09T11:25:31.8043121Z -- Applying patch require-dependencies.patch
+build	Install SDL3	2026-12-09T11:25:31.8410390Z -- Applying patch runtime-loaded-dependencies.patch
+build	Install SDL3	2026-12-09T11:25:31.8779884Z -- Applying patch liburing-static.patch
+build	Install SDL3	2026-12-09T11:25:31.9190884Z -- Using source at C:/vcpkg/buildtrees/sdl3/src/ase-3.4.20-ee4fe50a5f.clean
+build	Install SDL3	2026-12-09T11:25:32.4283952Z -- Configuring x64-windows-static
+build	Install SDL3	2026-12-09T11:25:49.3474587Z CMake Warning at installed/x64-windows/share/vcpkg-cmake/vcpkg_cmake_configure.cmake:359 (message):
+build	Install SDL3	2026-12-09T11:25:49.3475879Z   The following variables are not used in CMakeLists.txt:
+build	Install SDL3	2026-12-09T11:25:49.3476247Z 
+build	Install SDL3	2026-12-09T11:25:49.3476379Z       SDL_UNIX_CONSOLE_BUILD
+build	Install SDL3	2026-12-09T11:25:49.3476609Z 
+build	Install SDL3	2026-12-09T11:25:49.3476869Z   Please recheck them and remove the unnecessary options from the
+build	Install SDL3	2026-12-09T11:25:49.3477512Z   `vcpkg_cmake_configure` call.
+build	Install SDL3	2026-12-09T11:25:49.3477799Z 
+build	Install SDL3	2026-12-09T11:25:49.3478128Z   If these options should still be passed for whatever reason, please use the
+build	Install SDL3	2026-12-09T11:25:49.3478786Z   `MAYBE_UNUSED_VARIABLES` argument.
+build	Install SDL3	2026-12-09T11:25:49.3479195Z Call Stack (most recent call first):
+build	Install SDL3	2026-12-09T11:25:49.3479698Z   ports/sdl3/portfile.cmake:117 (vcpkg_cmake_configure)
+build	Install SDL3	2026-12-09T11:25:49.3480225Z   scripts/ports.cmake:210 (include)
+build	Install SDL3	2026-12-09T11:25:49.3480490Z 
+build	Install SDL3	2026-12-09T11:25:49.3480498Z 
+build	Install SDL3	2026-12-09T11:25:49.3485299Z -- Building x64-windows-static-dbg
+build	Install SDL3	2026-12-09T11:26:06.0439971Z -- Building x64-windows-static-rel
+build	Install SDL3	2026-12-09T11:26:35.8402506Z -- Fixing pkgconfig file: C:/vcpkg/packages/sdl3_x64-windows-static/lib/pkgconfig/sdl3.pc
+build	Install SDL3	2026-12-09T11:26:35.8527985Z -- Using cached msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:26:35.8609951Z -- Using cached msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:26:35.8614900Z -- Using msys root at C:/vcpkg/downloads/tools/msys2/d5586eb050429df1
+build	Install SDL3	2026-12-09T11:26:35.8707819Z -- Fixing pkgconfig file: C:/vcpkg/packages/sdl3_x64-windows-static/debug/lib/pkgconfig/sdl3.pc
+build	Install SDL3	2026-12-09T11:26:35.8807053Z -- Installing: C:/vcpkg/packages/sdl3_x64-windows-static/share/sdl3/usage
+build	Install SDL3	2026-12-09T11:26:35.8987214Z -- Performing post-build validation
+build	Install SDL3	2026-12-09T11:26:36.0352236Z Starting submission of sdl3:x64-windows-static@3.4.20#1 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:26:36.0353396Z Elapsed time to handle sdl3:x64-windows-static: 1.2 min
+build	Install SDL3	2026-12-09T11:26:36.0354323Z Completed submission of libpng:x64-windows-static@1.6.59#1 to 1 binary cache(s) in 294 ms
+build	Install SDL3	2026-12-09T11:26:36.0355397Z Installing 6/6 zlib-ng:x64-windows-static@2.3.3...
+build	Install SDL3	2026-12-09T11:26:36.0356648Z zlib-ng:x64-windows-static@2.3.3 package ABI: 93c92ca868a1fc2131ec82e3bf4729d8863f750221fb5123b00aab8f0bbecc02
+build	Install SDL3	2026-12-09T11:26:36.0357849Z Building zlib-ng:x64-windows-static@2.3.3...
+build	Install SDL3	2026-12-09T11:26:36.1066320Z Downloading https://github.com/zlib-ng/zlib-ng/archive/2.3.3.tar.gz -> zlib-ng-zlib-ng-2.3.3.tar.gz
+build	Install SDL3	2026-12-09T11:26:36.4846011Z Successfully downloaded zlib-ng-zlib-ng-2.3.3.tar.gz
+build	Install SDL3	2026-12-09T11:26:36.4992604Z -- Extracting source C:/vcpkg/downloads/zlib-ng-zlib-ng-2.3.3.tar.gz
+build	Install SDL3	2026-12-09T11:26:36.9656095Z -- Using source at C:/vcpkg/buildtrees/zlib-ng/src/2.3.3-5476f1c205.clean
+build	Install SDL3	2026-12-09T11:26:37.0004240Z -- Configuring x64-windows-static
+build	Install SDL3	2026-12-09T11:26:56.1311407Z -- Building x64-windows-static-dbg
+build	Install SDL3	2026-12-09T11:26:58.3077470Z -- Building x64-windows-static-rel
+build	Install SDL3	2026-12-09T11:27:02.0449195Z -- Fixing pkgconfig file: C:/vcpkg/packages/zlib-ng_x64-windows-static/lib/pkgconfig/zlib-ng.pc
+build	Install SDL3	2026-12-09T11:27:02.0574190Z -- Using cached msys2-mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:27:02.0656628Z -- Using cached msys2-msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst
+build	Install SDL3	2026-12-09T11:27:02.0664560Z -- Using msys root at C:/vcpkg/downloads/tools/msys2/d5586eb050429df1
+build	Install SDL3	2026-12-09T11:27:02.0760578Z -- Fixing pkgconfig file: C:/vcpkg/packages/zlib-ng_x64-windows-static/debug/lib/pkgconfig/zlib-ng.pc
+build	Install SDL3	2026-12-09T11:27:02.1102761Z -- Installing: C:/vcpkg/packages/zlib-ng_x64-windows-static/share/zlib-ng/copyright
+build	Install SDL3	2026-12-09T11:27:02.1207937Z -- Performing post-build validation
+build	Install SDL3	2026-12-09T11:27:02.1653021Z Starting submission of zlib-ng:x64-windows-static@2.3.3 to 1 binary cache(s) in the background
+build	Install SDL3	2026-12-09T11:27:02.1653850Z Elapsed time to handle zlib-ng:x64-windows-static: 26 s
+build	Install SDL3	2026-12-09T11:27:02.1718287Z Total install time: 2.1 min
+build	Install SDL3	2026-12-09T11:27:02.1719643Z Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+build	Install SDL3	2026-12-09T11:27:02.1720885Z Packages installed in this vcpkg installation declare the following licenses:
+build	Install SDL3	2026-12-09T11:27:02.1721532Z Apache-2.0
+build	Install SDL3	2026-12-09T11:27:02.1721845Z BSD-3-Clause
+build	Install SDL3	2026-12-09T11:27:02.1722112Z MIT
+build	Install SDL3	2026-12-09T11:27:02.1722366Z Zlib
+build	Install SDL3	2026-12-09T11:27:02.1722599Z libpng-2.0
+build	Install SDL3	2026-12-09T11:27:02.1722895Z libpng provides CMake targets:
+build	Install SDL3	2026-12-09T11:27:02.1723167Z 
+build	Install SDL3	2026-12-09T11:27:02.1723308Z   find_package(PNG REQUIRED)
+build	Install SDL3	2026-12-09T11:27:02.1728097Z   target_link_libraries(main PRIVATE PNG::PNG)
+build	Install SDL3	2026-12-09T11:27:02.1728504Z 
+build	Install SDL3	2026-12-09T11:27:02.1728679Z sdl3 provides CMake targets:
+build	Install SDL3	2026-12-09T11:27:02.1728942Z 
+build	Install SDL3	2026-12-09T11:27:02.1729117Z   find_package(SDL3 CONFIG REQUIRED)
+build	Install SDL3	2026-12-09T11:27:02.1729636Z   target_link_libraries(main PRIVATE SDL3::SDL3)
+build	Install SDL3	2026-12-09T11:27:02.1729992Z 
+build	Install SDL3	2026-12-09T11:27:02.1730167Z zlib-ng provides CMake targets:
+build	Install SDL3	2026-12-09T11:27:02.1730452Z 
+build	Install SDL3	2026-12-09T11:27:02.1730684Z   # this is heuristically generated, and may not be correct
+build	Install SDL3	2026-12-09T11:27:02.1731251Z   find_package(zlib-ng CONFIG REQUIRED)
+build	Install SDL3	2026-12-09T11:27:02.1731782Z   target_link_libraries(main PRIVATE zlib-ng::zlib)
+build	Install SDL3	2026-12-09T11:27:02.1732161Z 
+build	Install SDL3	2026-12-09T11:27:02.1732315Z zlib-ng provides pkg-config modules:
+build	Install SDL3	2026-12-09T11:27:02.1732613Z 
+build	Install SDL3	2026-12-09T11:27:02.1732763Z   # zlib-ng compression library
+build	Install SDL3	2026-12-09T11:27:02.1733135Z   zlib-ng
+build	Install SDL3	2026-12-09T11:27:02.1733291Z 
+build	Install SDL3	2026-12-09T11:27:02.1733708Z Completed submission of sdl3:x64-windows-static@3.4.20#1 to 1 binary cache(s) in 4.4 s
+build	Install SDL3	2026-12-09T11:27:02.1734512Z Waiting for 1 remaining binary cache submissions...
+build	Install SDL3	2026-12-09T11:27:02.3627354Z Completed submission of zlib-ng:x64-windows-static@2.3.3 to 1 binary cache(s) in 197 ms (1/1)
+build	Install SDL3	2026-12-09T11:27:02.3629018Z All requested installations completed successfully in: 2.1 min
+build	Fetch pinned native dependencies	﻿2026-12-09T11:27:02.8949552Z ##[group]Run ./scripts/fetch-totalcross-skia.sh "$PWD/.cache/skia-158dc9d7-r5" windows-x64
+build	Fetch pinned native dependencies	2026-12-09T11:27:02.8950315Z [36;1m./scripts/fetch-totalcross-skia.sh "$PWD/.cache/skia-158dc9d7-r5" windows-x64[0m
+build	Fetch pinned native dependencies	2026-12-09T11:27:02.8950928Z [36;1mtest -f "$PWD/.cache/skia-158dc9d7-r5/headers/modules/skia/include/core/SkCanvas.h"[0m
+build	Fetch pinned native dependencies	2026-12-09T11:27:02.8951482Z [36;1mtest -f "$PWD/.cache/skia-158dc9d7-r5/libskia-windows-x64.lib"[0m
+build	Fetch pinned native dependencies	2026-12-09T11:27:02.8967182Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+build	Fetch pinned native dependencies	2026-12-09T11:27:02.8967603Z ##[endgroup]
+build	Fetch pinned native dependencies	2026-12-09T11:27:03.3215476Z Cloning into 'D:/a/didactic-doodle/didactic-doodle/deps/totalcross-depot-tools'...
+build	Fetch pinned native dependencies	2026-12-09T11:27:04.0855521Z From https://github.com/TotalCross/totalcross-depot-tools
+build	Fetch pinned native dependencies	2026-12-09T11:27:04.0856055Z  * branch            9281e6b1c252959b708707296b8ce3babf8a3f5c -> FETCH_HEAD
+build	Fetch pinned native dependencies	2026-12-09T11:27:04.3142523Z HEAD is now at 9281e6b fix(skia): enforce iOS deployment targets
+build	Fetch pinned native dependencies	2026-12-09T11:27:06.7107354Z [github-release] downloading TotalCross/totalcross-depot-tools@skia-158dc9d7-r8/libskia-windows-x64.lib
+build	Fetch pinned native dependencies	2026-12-09T11:27:08.5013646Z [github-release] downloading TotalCross/totalcross-depot-tools@skia-158dc9d7-r8/SkiaBuildConfig-windows-x64.cmake
+build	Fetch pinned native dependencies	2026-12-09T11:27:09.7336557Z Installed windows-x64 artifact at:
+build	Fetch pinned native dependencies	2026-12-09T11:27:09.7337882Z   /d/a/didactic-doodle/didactic-doodle/deps/totalcross-depot-tools/skia/local/out/Release/windows/x64/libskia.lib
+build	Fetch pinned native dependencies	2026-12-09T11:27:09.7339408Z   /d/a/didactic-doodle/didactic-doodle/deps/totalcross-depot-tools/skia/local/out/Release/windows/x64/SkiaBuildConfig.cmake
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.3361730Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.3362546Z                                  Dload  Upload  Total   Spent   Left   Speed
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.3362881Z 
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4741640Z   0      0   0      0   0      0      0      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4742301Z   0      0   0      0   0      0      0      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4742770Z   0      0   0      0   0      0      0      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4872319Z 
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4965224Z   0      0   0      0   0      0      0      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4965975Z 100 798.9k 100 798.9k   0      0  3.47M      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4966698Z 100 798.9k 100 798.9k   0      0  3.47M      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:10.4967188Z 100 798.9k 100 798.9k   0      0  3.47M      0                              0
+build	Fetch pinned native dependencies	2026-12-09T11:27:11.6979754Z Skia ready at /d/a/didactic-doodle/didactic-doodle/.cache/skia-158dc9d7-r5
+build	Configure and build	﻿2026-12-09T11:27:11.7576345Z ##[group]Run cmake -S . -B build -DBOARD_BACKEND=SDL3 -DMAGIC_BACKEND=CPU -DDOODLE_RENDERER=SKIA -DDOODLE_SKIA_ROOT="$env:GITHUB_WORKSPACE/.cache/skia-158dc9d7-r5" -DMDB_BUILD_EXAMPLES=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"; cmake --build build --config Release
+build	Configure and build	2026-12-09T11:27:11.7579188Z [36;1mcmake -S . -B build -DBOARD_BACKEND=SDL3 -DMAGIC_BACKEND=CPU -DDOODLE_RENDERER=SKIA -DDOODLE_SKIA_ROOT="$env:GITHUB_WORKSPACE/.cache/skia-158dc9d7-r5" -DMDB_BUILD_EXAMPLES=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"; cmake --build build --config Release[0m
+build	Configure and build	2026-12-09T11:27:11.7655266Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+build	Configure and build	2026-12-09T11:27:11.7655626Z ##[endgroup]
+build	Configure and build	2026-12-09T11:27:19.1539079Z -- Building for: Visual Studio 18 2026
+build	Configure and build	2026-12-09T11:27:19.1539942Z -- The C compiler identification is MSVC 19.52.37029.0
+build	Configure and build	2026-12-09T11:27:19.9939610Z -- The CXX compiler identification is MSVC 19.52.37029.0
+build	Configure and build	2026-12-09T11:27:20.0851646Z -- Detecting C compiler ABI info
+build	Configure and build	2026-12-09T11:27:21.0715286Z -- Detecting C compiler ABI info - done
+build	Configure and build	2026-12-09T11:27:21.1075082Z -- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+build	Configure and build	2026-12-09T11:27:21.1081268Z -- Detecting C compile features
+build	Configure and build	2026-12-09T11:27:21.1088357Z -- Detecting C compile features - done
+build	Configure and build	2026-12-09T11:27:21.1192003Z -- Detecting CXX compiler ABI info
+build	Configure and build	2026-12-09T11:27:21.9094164Z -- Detecting CXX compiler ABI info - done
+build	Configure and build	2026-12-09T11:27:21.9450407Z -- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+build	Configure and build	2026-12-09T11:27:21.9456007Z -- Detecting CXX compile features
+build	Configure and build	2026-12-09T11:27:21.9465962Z -- Detecting CXX compile features - done
+build	Configure and build	2026-12-09T11:27:22.0195064Z -- Found ZLIB: optimized;C:/vcpkg/installed/x64-windows-static/lib/libzs.lib;debug;C:/vcpkg/installed/x64-windows-static/debug/lib/libzsd.lib (found version "1.4")
+build	Configure and build	2026-12-09T11:27:22.1812123Z -- Found PNG: optimized;C:/vcpkg/installed/x64-windows-static/lib/libpng16.lib;debug;C:/vcpkg/installed/x64-windows-static/debug/lib/libpng16d.lib (found version "1.6.59")
+build	Configure and build	2026-12-09T11:27:24.6025794Z -- Found Python3: C:/hostedtoolcache/windows/Python/3.15.2/x64/python3.exe (found version "3.15.2") found components: Interpreter
+build	Configure and build	2026-12-09T11:27:24.6051513Z -- Magic Doodle Board: board=SDL3; magic=CPU; doodle=SKIA
+build	Configure and build	2026-12-09T11:27:24.6054125Z -- Configuring done (12.5s)
+build	Configure and build	2026-12-09T11:27:24.8248690Z -- Generating done (0.2s)
+build	Configure and build	2026-12-09T11:27:24.8258905Z -- Build files have been written to: D:/a/didactic-doodle/didactic-doodle/build
+build	Configure and build	2026-12-09T11:27:24.9591780Z MSBuild version 18.12.3-1.26559.12+8df097b6f for .NET Framework
+build	Configure and build	2026-12-09T11:27:24.9911793Z 
+build	Configure and build	2026-12-09T11:27:25.2801780Z   1>Checking Build System
+build	Configure and build	2026-12-09T11:27:25.4428277Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/board/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:25.5737406Z   board_core.c
+build	Configure and build	2026-12-09T11:27:25.6557541Z   board_host.c
+build	Configure and build	2026-12-09T11:27:25.6838190Z   board_headless_backend.c
+build	Configure and build	2026-12-09T11:27:25.7133853Z   board_sdl3_backend.c
+build	Configure and build	2026-12-09T11:27:25.8474194Z   Generating Code...
+build	Configure and build	2026-12-09T11:27:26.0715165Z   board_core.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\board\Release\board_core.lib
+build	Configure and build	2026-12-09T11:27:26.1400196Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/board/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:26.2081535Z   board_events_test.c
+build	Configure and build	2026-12-09T11:27:27.0369722Z   board_events_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\board\Release\board_events_test.exe
+build	Configure and build	2026-12-09T11:27:27.1574090Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/board/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:27.2250523Z   board_headless_test.c
+build	Configure and build	2026-12-09T11:27:27.5558005Z   board_headless_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\board\Release\board_headless_test.exe
+build	Configure and build	2026-12-09T11:27:27.6941654Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/magic/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:27.7601114Z   magic_context.c
+build	Configure and build	2026-12-09T11:27:27.8034768Z   magic_cpu_context.c
+build	Configure and build	2026-12-09T11:27:27.8275877Z   Generating Code...
+build	Configure and build	2026-12-09T11:27:27.9451430Z   magic_core.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\magic\Release\magic_core.lib
+build	Configure and build	2026-12-09T11:27:27.9848415Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:28.0556506Z   doodle_renderer.c
+build	Configure and build	2026-12-09T11:27:28.0917663Z   doodle_canvas.c
+build	Configure and build	2026-12-09T11:27:28.1251098Z   doodle_image.c
+build	Configure and build	2026-12-09T11:27:28.1581032Z   doodle_text.c
+build	Configure and build	2026-12-09T11:27:28.1950602Z   doodle_recorder.c
+build	Configure and build	2026-12-09T11:27:28.2297575Z   doodle_blend2d_stub.c
+build	Configure and build	2026-12-09T11:27:28.2434523Z   doodle_nanovg_stub.c
+build	Configure and build	2026-12-09T11:27:28.2569162Z   doodle_vello_stub.c
+build	Configure and build	2026-12-09T11:27:28.2699740Z   Generating Code...
+build	Configure and build	2026-12-09T11:27:28.5049864Z   doodle_core.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\doodle\Release\doodle_core.lib
+build	Configure and build	2026-12-09T11:27:28.5657678Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:28.6377614Z   doodle_provider_stubs_test.c
+build	Configure and build	2026-12-09T11:27:28.8182280Z   doodle_provider_stubs_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\doodle\Release\doodle_provider_stubs_test.exe
+build	Configure and build	2026-12-09T11:27:28.9381900Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:29.0115374Z   doodle_provider_test.c
+build	Configure and build	2026-12-09T11:27:29.2429612Z   doodle_provider_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\doodle\Release\doodle_provider_test.exe
+build	Configure and build	2026-12-09T11:27:29.3671637Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:29.4374967Z   doodle_recorder_test.c
+build	Configure and build	2026-12-09T11:27:29.6556894Z   doodle_recorder_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\doodle\Release\doodle_recorder_test.exe
+build	Configure and build	2026-12-09T11:27:29.7727856Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:29.8399365Z   doodle_skia_renderer.cpp
+build	Configure and build	2026-12-09T11:27:31.7384860Z   doodle_renderer_skia.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\doodle\Release\doodle_renderer_skia.lib
+build	Configure and build	2026-12-09T11:27:31.8005144Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/magic/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:31.8667717Z   magic_cpu_test.c
+build	Configure and build	2026-12-09T11:27:32.1980908Z   magic_cpu_test.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\magic\Release\magic_cpu_test.exe
+build	Configure and build	2026-12-09T11:27:32.3313189Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:32.4055025Z   magic_doodle_board_demo.cpp
+build	Configure and build	2026-12-09T11:27:32.7274234Z   magic_doodle_board_scene.c
+build	Configure and build	2026-12-09T11:27:34.4198270Z   magic_doodle_board_demo.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\examples\desktop\Release\magic_doodle_board_demo.exe
+build	Configure and build	2026-12-09T11:27:34.5433613Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:34.6168904Z   canvas_state.cpp
+build	Configure and build	2026-12-09T11:27:35.3235172Z   mdb_canvas_state.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_canvas_state.exe
+build	Configure and build	2026-12-09T11:27:35.4463859Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:35.5177789Z   frame_failure.c
+build	Configure and build	2026-12-09T11:27:35.8570911Z   mdb_frame_failure.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_frame_failure.exe
+build	Configure and build	2026-12-09T11:27:35.9735225Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:36.0463682Z   headless_skia.cpp
+build	Configure and build	2026-12-09T11:27:36.7627861Z   mdb_headless_skia.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_headless_skia.exe
+build	Configure and build	2026-12-09T11:27:36.8770988Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:36.9506692Z   new_headers.c
+build	Configure and build	2026-12-09T11:27:37.1340877Z   mdb_public_headers_c.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_public_headers_c.exe
+build	Configure and build	2026-12-09T11:27:37.2602211Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:37.3327881Z   new_headers.cpp
+build	Configure and build	2026-12-09T11:27:37.5669310Z   mdb_public_headers_cpp.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_public_headers_cpp.exe
+build	Configure and build	2026-12-09T11:27:37.6899105Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Configure and build	2026-12-09T11:27:37.7636072Z   skia_resources.cpp
+build	Configure and build	2026-12-09T11:27:38.4286070Z   mdb_skia_resources.vcxproj -> D:\a\didactic-doodle\didactic-doodle\build\Release\mdb_skia_resources.exe
+build	Configure and build	2026-12-09T11:27:38.5420155Z   Building Custom Rule D:/a/didactic-doodle/didactic-doodle/CMakeLists.txt
+build	Run Windows tests and desktop smoke	﻿2026-12-09T11:27:38.7513941Z ##[group]Run ctest --test-dir build -C Release --output-on-failure
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:38.7514522Z [36;1mctest --test-dir build -C Release --output-on-failure[0m
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:38.7585234Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:38.7585593Z ##[endgroup]
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6035777Z Test project D:/a/didactic-doodle/didactic-doodle/build
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6465725Z       Start  1: mdb_public_headers_c
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6613108Z  1/15 Test  #1: mdb_public_headers_c .............   Passed    0.01 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6718952Z       Start  2: mdb_public_headers_cpp
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6814714Z  2/15 Test  #2: mdb_public_headers_cpp ...........   Passed    0.01 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.6819315Z       Start  3: mdb_boundaries
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.8095181Z  3/15 Test  #3: mdb_boundaries ...................   Passed    0.13 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:27:39.8099899Z       Start  4: mdb_configuration
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.2311746Z  4/15 Test  #4: mdb_configuration ................   Passed   33.42 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.2317297Z       Start  5: mdb_frame_failure
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.2497101Z  5/15 Test  #5: mdb_frame_failure ................   Passed    0.02 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.2503977Z       Start  6: mdb_headless_skia
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.3783265Z  6/15 Test  #6: mdb_headless_skia ................   Passed    0.13 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.3788765Z       Start  7: mdb_skia_resources
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.4531803Z  7/15 Test  #7: mdb_skia_resources ...............   Passed    0.07 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.4536416Z       Start  8: mdb_canvas_state
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.5329206Z  8/15 Test  #8: mdb_canvas_state .................   Passed    0.08 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.5335671Z       Start  9: mdb_desktop_cpu
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9181516Z  9/15 Test  #9: mdb_desktop_cpu ..................   Passed    0.38 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9188297Z       Start 10: board_headless
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9383753Z 10/15 Test #10: board_headless ...................   Passed    0.02 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9388041Z       Start 11: board_events
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9559878Z 11/15 Test #11: board_events .....................   Passed    0.02 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9563942Z       Start 12: magic_cpu
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9736148Z 12/15 Test #12: magic_cpu ........................   Passed    0.02 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9741311Z       Start 13: doodle_provider
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9837546Z 13/15 Test #13: doodle_provider ..................   Passed    0.01 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9841991Z       Start 14: doodle_provider_stubs
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9933856Z 14/15 Test #14: doodle_provider_stubs ............   Passed    0.01 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:13.9938187Z       Start 15: doodle_recorder
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:14.0030756Z 15/15 Test #15: doodle_recorder ..................   Passed    0.01 sec
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:14.0039186Z 
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:14.0039410Z 100% tests passed out of 15
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:14.0039713Z 
+build	Run Windows tests and desktop smoke	2026-12-09T11:28:14.0039847Z Total Test time (real) =  34.40 sec
+build	Package release artifact	﻿2026-12-09T11:28:14.1378482Z ##[group]Run $version = ((Get-Content CMakeLists.txt | Where-Object { $_ -match '^project\(MagicDoodleBoard VERSION ' } | Select-Object -First 1) -split '\s+')[2]
+build	Package release artifact	2026-12-09T11:28:14.1379710Z [36;1m$version = ((Get-Content CMakeLists.txt | Where-Object { $_ -match '^project\(MagicDoodleBoard VERSION ' } | Select-Object -First 1) -split '\s+')[2][0m
+build	Package release artifact	2026-12-09T11:28:14.1380494Z [36;1mif (-not $version) { throw 'Could not determine the project version.' }[0m
+build	Package release artifact	2026-12-09T11:28:14.1381012Z [36;1mcmake --install build --config Release --prefix "$env:GITHUB_WORKSPACE/stage"[0m
+build	Package release artifact	2026-12-09T11:28:14.1381539Z [36;1mNew-Item -ItemType Directory -Force release-assets | Out-Null[0m
+build	Package release artifact	2026-12-09T11:28:14.1382206Z [36;1mCompress-Archive -Path stage/* -DestinationPath "release-assets/magic-doodle-board-v$version-windows-x86_64.zip"[0m
+build	Package release artifact	2026-12-09T11:28:14.1450490Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+build	Package release artifact	2026-12-09T11:28:14.1451283Z ##[endgroup]
+build	Package release artifact	2026-12-09T11:28:14.5660385Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/board_core.lib
+build	Package release artifact	2026-12-09T11:28:14.5668901Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include
+build	Package release artifact	2026-12-09T11:28:14.5673278Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board
+build	Package release artifact	2026-12-09T11:28:14.5678451Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_android.h
+build	Package release artifact	2026-12-09T11:28:14.5683581Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_app.h
+build	Package release artifact	2026-12-09T11:28:14.5688530Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_backend.h
+build	Package release artifact	2026-12-09T11:28:14.5693316Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_event.h
+build	Package release artifact	2026-12-09T11:28:14.5698314Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_host.h
+build	Package release artifact	2026-12-09T11:28:14.5703013Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_ios.h
+build	Package release artifact	2026-12-09T11:28:14.5708099Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_native_view.h
+build	Package release artifact	2026-12-09T11:28:14.5715106Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_scheduler.h
+build	Package release artifact	2026-12-09T11:28:14.5720826Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_surface.h
+build	Package release artifact	2026-12-09T11:28:14.5726335Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_types.h
+build	Package release artifact	2026-12-09T11:28:14.5730968Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/board/board_version.h
+build	Package release artifact	2026-12-09T11:28:14.5740087Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Board/BoardTargets.cmake
+build	Package release artifact	2026-12-09T11:28:14.5747082Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Board/BoardTargets-release.cmake
+build	Package release artifact	2026-12-09T11:28:14.5752862Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Board/BoardConfig.cmake
+build	Package release artifact	2026-12-09T11:28:14.5757802Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Board/BoardConfigVersion.cmake
+build	Package release artifact	2026-12-09T11:28:14.5766309Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/magic_core.lib
+build	Package release artifact	2026-12-09T11:28:14.5772328Z -- Up-to-date: D:\a\didactic-doodle\didactic-doodle/stage/include
+build	Package release artifact	2026-12-09T11:28:14.5774203Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic
+build	Package release artifact	2026-12-09T11:28:14.5778864Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic/magic_context.h
+build	Package release artifact	2026-12-09T11:28:14.5784901Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic/magic_frame.h
+build	Package release artifact	2026-12-09T11:28:14.5789406Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic/magic_interop.h
+build	Package release artifact	2026-12-09T11:28:14.5794138Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic/magic_types.h
+build	Package release artifact	2026-12-09T11:28:14.5798894Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/magic/magic_version.h
+build	Package release artifact	2026-12-09T11:28:14.5807964Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Magic/MagicTargets.cmake
+build	Package release artifact	2026-12-09T11:28:14.5814483Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Magic/MagicTargets-release.cmake
+build	Package release artifact	2026-12-09T11:28:14.5820133Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Magic/MagicConfig.cmake
+build	Package release artifact	2026-12-09T11:28:14.5825704Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Magic/MagicConfigVersion.cmake
+build	Package release artifact	2026-12-09T11:28:14.5833641Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/doodle_core.lib
+build	Package release artifact	2026-12-09T11:28:14.5840342Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/doodle_renderer_skia.lib
+build	Package release artifact	2026-12-09T11:28:14.5847787Z -- Up-to-date: D:\a\didactic-doodle\didactic-doodle/stage/include
+build	Package release artifact	2026-12-09T11:28:14.5849588Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle
+build	Package release artifact	2026-12-09T11:28:14.5854487Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_canvas.h
+build	Package release artifact	2026-12-09T11:28:14.5859370Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_image.h
+build	Package release artifact	2026-12-09T11:28:14.5864593Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_recorder.h
+build	Package release artifact	2026-12-09T11:28:14.5869465Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_renderer.h
+build	Package release artifact	2026-12-09T11:28:14.5874436Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_renderer_provider.h
+build	Package release artifact	2026-12-09T11:28:14.5879470Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_text.h
+build	Package release artifact	2026-12-09T11:28:14.5886894Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_types.h
+build	Package release artifact	2026-12-09T11:28:14.5891750Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/include/doodle/doodle_version.h
+build	Package release artifact	2026-12-09T11:28:14.5900677Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Doodle/DoodleTargets.cmake
+build	Package release artifact	2026-12-09T11:28:14.5907452Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Doodle/DoodleTargets-release.cmake
+build	Package release artifact	2026-12-09T11:28:14.5913064Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Doodle/DoodleConfig.cmake
+build	Package release artifact	2026-12-09T11:28:14.5918446Z -- Installing: D:\a\didactic-doodle\didactic-doodle/stage/lib/cmake/Doodle/DoodleConfigVersion.cmake
+build	Upload release artifact	﻿2026-12-09T11:28:15.2619687Z ##[group]Run actions/upload-artifact@v4
+build	Upload release artifact	2026-12-09T11:28:15.2620055Z with:
+build	Upload release artifact	2026-12-09T11:28:15.2620243Z   name: release-windows
+build	Upload release artifact	2026-12-09T11:28:15.2620460Z   path: release-assets/*
+build	Upload release artifact	2026-12-09T11:28:15.2620688Z   if-no-files-found: error
+build	Upload release artifact	2026-12-09T11:28:15.2620908Z   compression-level: 6
+build	Upload release artifact	2026-12-09T11:28:15.2621101Z   overwrite: false
+build	Upload release artifact	2026-12-09T11:28:15.2621286Z   include-hidden-files: false
+build	Upload release artifact	2026-12-09T11:28:15.2621498Z ##[endgroup]
+build	Upload release artifact	2026-12-09T11:28:15.4524077Z (node:9884) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+build	Upload release artifact	2026-12-09T11:28:15.4525361Z (Use `node --trace-deprecation ...` to show where the warning was created)
+build	Upload release artifact	2026-12-09T11:28:15.4596479Z With the provided path, there will be 1 file uploaded
+build	Upload release artifact	2026-12-09T11:28:15.4601588Z Artifact name is valid!
+build	Upload release artifact	2026-12-09T11:28:15.4603752Z Root directory input is valid!
+build	Upload release artifact	2026-12-09T11:28:15.7425451Z Beginning upload of artifact content to blob storage
+build	Upload release artifact	2026-12-09T11:28:15.7689171Z (node:9884) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+build	Upload release artifact	2026-12-09T11:28:15.9348515Z Uploaded bytes 114087
+build	Upload release artifact	2026-12-09T11:28:15.9702588Z Finished uploading artifact content to blob storage!
+build	Upload release artifact	2026-12-09T11:28:15.9704178Z SHA256 digest of uploaded artifact zip is 54c96598fc9aa5d50aa609ae174d020dcc61dd8cc325566a2f3b5c35b5785ae5
+build	Upload release artifact	2026-12-09T11:28:15.9706685Z Finalizing artifact upload
+build	Upload release artifact	2026-12-09T11:28:16.3630419Z Artifact release-windows.zip successfully finalized. Artifact ID 16279270357
+build	Upload release artifact	2026-12-09T11:28:16.3632004Z Artifact release-windows has been successfully uploaded! Final size is 114087 bytes. Artifact ID is 16279270357
+build	Upload release artifact	2026-12-09T11:28:16.3643199Z Artifact download URL: https://github.com/flsobral/didactic-doodle/actions/runs/48291059132/artifacts/16279270357
+build	Post Run actions/checkout@v4	﻿2026-12-09T11:28:16.4030598Z Post job cleanup.
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.5863109Z [command]"C:\Program Files\Git\bin\git.exe" version
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.6254772Z git version 2.56.1.windows.1
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.6340389Z Temporarily overriding HOME='D:\a\_temp\7ec3c1e1-8eec-427e-a9af-c05fce1c3ea1' before making global git config changes
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.6341728Z Adding repository directory to the temporary git global config as a safe directory
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.6352220Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\didactic-doodle\didactic-doodle
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.6831646Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+build	Post Run actions/checkout@v4	2026-12-09T11:28:16.7233531Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.2624773Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.2954495Z http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.3008401Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.3399476Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.9157761Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Post Run actions/checkout@v4	2026-12-09T11:28:17.9525974Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+build	Complete job	﻿2026-12-09T11:28:18.5309771Z Cleaning up orphan processes
+build	Complete job	2026-12-09T11:28:18.5971333Z Terminate orphan process: pid (1276) (vctip)
+build	Complete job	2026-12-09T11:28:18.6062169Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
