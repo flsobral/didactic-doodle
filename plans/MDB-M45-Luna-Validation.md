@@ -162,8 +162,12 @@ only for the old profile and later JVM/TCVM proof.
 - Use Lima Ubuntu arm64 for the Linux HEADLESS / CPU / Skia deterministic
   render test. Keep the existing M2 checkout untouched and use a clean source
   transfer for the Linux build.
-- Leave Windows runtime qualification pending until a Windows runner is
-  available or remote CI is separately authorized.
+- The original checkpoint left Windows runtime qualification pending until a
+  Windows runner was available or remote CI was separately authorized. The
+  user has now authorized remote CI. The failed Windows run showed MSVC 19.52
+  needs `/experimental:c11atomics` for C11 `<stdatomic.h>`; apply it to the C
+  targets that use atomics and run a three-frame SDL3/CPU desktop smoke in
+  CTest before packaging.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.
