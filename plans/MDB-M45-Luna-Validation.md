@@ -170,7 +170,9 @@ only for the old profile and later JVM/TCVM proof.
   C compound literals rejected by MSVC in the Skia C++ renderer. Apply the
   flag to C compilation within Board and Doodle, use C++ aggregate
   initialization in the renderer, and run a three-frame SDL3/CPU desktop smoke
-  in CTest before packaging.
+  in CTest before packaging. The Windows Skia smoke produced the same
+  deterministic pixel hash as Linux (`b4a6c6d43e590ffe`), so the hash assertion
+  now selects that reference on both platforms.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.
