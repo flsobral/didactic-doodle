@@ -82,12 +82,27 @@ only for the old profile and later JVM/TCVM proof.
   race, wrong-thread frame recovery, stale generation, and mixed ABI rejection
   in both directions. Details and observed outputs are recorded in the
   evidence manifest.
-- [ ] Finish the remaining ownership/failure cases in §2, §3, and §7 of the
-  architectural handoff, including metrics-query and JNI setup/output-copy
-  failures, image/resource destruction counts, malformed UTF-8 C input, and
-  injected Doodle draw/end failures observed through Magic present/discard.
-- [ ] Qualify Android, iOS, Linux, Windows, and Web execution. M5 remains
-  paused.
+- [x] Finished the remaining local ownership/failure cases from the handoff:
+  injected finish-metrics and JNI array write-back failures, consumed-frame
+  recovery, Doodle image retention/destruction counts, malformed C UTF-8,
+  provider draw/end failures observed through Magic discard, and rejection of
+  foreign or closed Java images.
+- [x] Ran the available platform smokes: macOS SDL2/CPU/Skia installed consumer
+  plus a three-frame demo; Android API 36 arm64 CPU/Skia; iOS 27.2 arm64
+  simulator CPU/Skia; Web/Wasm32 Skia with Safari smoke and WebGL2 browser
+  rendering; Linux Ubuntu 22.04 arm64 HEADLESS/CPU/Skia with a deterministic
+  pixel hash and CTest 13/13. Commands, artifacts, and hashes are in
+  `artifacts/mdb-m4.5-refinement/platform-smokes/` and its manifest.
+- [ ] Windows runtime remains pending because this host has no Windows runner
+  or VM. Remote CI was not run without separate authorization. The M4.5 paired
+  C/Java showcase remains qualified on macOS only; M5 remains paused.
+- [ ] The remaining section 7 acceptance matrix is still open: overlapping
+  registry teardown/allocation stress, callback exception combined with
+  cleanup failure, save/restore and retained-surface isolation, C/Java text
+  metric parity and polygon boundary cases, full Quotes dismissal/reversal and
+  resize interactions, Dashboard red-band/falling-value and history behavior,
+  and Gallery freeze/resume plus clip-off geometry. These cases are not
+  represented by the current platform smoke runs.
 
 ## Surprises & Discoveries
 
@@ -103,12 +118,21 @@ only for the old profile and later JVM/TCVM proof.
 - Recording the combined desktop display kept both app windows visible at once.
   Cropping each real app surface removed the browser and desktop gap while
   preserving synchronized C11 and Java 17 motion.
+- Transferring sources from macOS to Linux initially included AppleDouble
+  `._*.h` sidecars, which made the boundary checker fail while decoding those
+  non-source files. Repacking without the sidecars passed the full Linux CTest
+  matrix, including the deterministic Skia hash.
 
 ## Decision Log
 
-- Keep the requested checkpoint local and macOS-arm64-only. The validated
-  desktop profile is SDL2 / CPU / Skia with Java 17; do not infer platform or
-  failure-path support from the nominal scenes.
+- Keep the paired M4.5 showcase comparison on macOS arm64. Record Android,
+  iOS, Web, and Linux checks as separate framework smoke results; do not infer
+  the showcase or release matrix from those generic platform demos.
+- Use Lima Ubuntu arm64 for the Linux HEADLESS / CPU / Skia deterministic
+  render test. Keep the existing M2 checkout untouched and use a clean source
+  transfer for the Linux build.
+- Leave Windows runtime qualification pending until a Windows runner is
+  available or remote CI is separately authorized.
 - Use live side-by-side app-window recordings for the paired comparison clips,
   then crop and compose only the app surfaces. Do not reuse the ABI-1 expansion
   clips as ABI-2 evidence.
@@ -120,10 +144,12 @@ only for the old profile and later JVM/TCVM proof.
 The bounded core and bridge changes, paired demo refinements, capture hooks,
 licenses, source asset generator, 24 real-window screenshots, and three paired
 live videos are committed. Local evidence includes the ABI-2 JVM build, 8/8
-portable projection classes, CTest 12/12, three passing BridgeSmoke runs,
-mixed ABI rejection in both directions, begin-failure injection, the
-three-frame reference-scene smoke, both fixture verifiers, the installed C
-consumer build, and the real-window BridgeSurfaceSmoke. The evidence manifest
-records artifact hashes and video provenance. Remaining ownership/failure
-cases and Android, iOS, Linux, Windows, and Web runs are still pending. M5
-remains paused; this checkpoint makes no cross-platform release claim.
+portable projection classes, CTest 13/13, BridgeSmoke coverage for terminal
+metrics and JNI write-back failures, mixed ABI rejection in both directions,
+begin/draw/end failure cleanup, image ownership, malformed C UTF-8, fixture
+verifiers, installed C consumers, and the real-window BridgeSurfaceSmoke.
+Platform smoke evidence now covers macOS, Android, iOS, Web, and Linux; Linux
+Skia produced the expected deterministic hash. Windows runtime and the
+remaining section 7 acceptance cases remain pending. The paired M4.5 showcase
+is qualified on macOS only. M5 remains paused, and this checkpoint makes no
+cross-platform release claim.

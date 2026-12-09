@@ -1,0 +1,33 @@
+configure: cmake -S /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement -B /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/web/web-web-skia -DBOARD_BACKEND=WEB -DMAGIC_BACKEND=WEB -DDOODLE_RENDERER=SKIA -DDOODLE_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/skia-wasm32-r4 -DMDB_BUILD_TESTS=OFF -DMDB_BUILD_EXAMPLES=ON -DCMAKE_TOOLCHAIN_FILE=/Users/flsobral/repos/didactic-doodle/.cache/emsdk-main/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake -DCMAKE_CROSSCOMPILING_EMULATOR="/Users/flsobral/repos/didactic-doodle/.cache/emsdk-main/node/22.16.0_64bit/bin/node"
+-- Magic Doodle Board: board=WEB; magic=WEB; doodle=SKIA
+-- Configuring done (17.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/web/web-web-skia
+[  4%] Building C object board/CMakeFiles/board_core.dir/src/board_core.c.o
+[  8%] Building C object board/CMakeFiles/board_core.dir/backends/headless/board_headless_backend.c.o
+[ 17%] Building C object board/CMakeFiles/board_core.dir/backends/web/board_web_backend.c.o
+[ 17%] Building C object board/CMakeFiles/board_core.dir/src/board_host.c.o
+[ 21%] Linking C static library libboard_core.a
+[ 21%] Built target board_core
+[ 34%] Building C object magic/CMakeFiles/magic_core.dir/src/magic_context.c.o
+[ 34%] Building C object magic/CMakeFiles/magic_core.dir/backends/cpu/magic_cpu_context.c.o
+[ 34%] Building C object magic/CMakeFiles/magic_core.dir/backends/web/magic_web_context.c.o
+[ 39%] Linking C static library libmagic_core.a
+[ 39%] Built target magic_core
+[ 43%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_canvas.c.o
+[ 47%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_image.c.o
+[ 52%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_renderer.c.o
+[ 56%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/vello/doodle_vello_stub.c.o
+[ 60%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/nanovg/doodle_nanovg_stub.c.o
+[ 65%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/blend2d/doodle_blend2d_stub.c.o
+[ 69%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_recorder.c.o
+[ 73%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_text.c.o
+[ 78%] Linking C static library libdoodle_core.a
+[ 78%] Built target doodle_core
+[ 82%] Building CXX object doodle/CMakeFiles/doodle_renderer_skia.dir/renderers/skia/doodle_skia_renderer.cpp.o
+[ 86%] Linking CXX static library libdoodle_renderer_skia.a
+[ 86%] Built target doodle_renderer_skia
+[ 91%] Building C object CMakeFiles/magic_doodle_board_web_demo.dir/examples/common/magic_doodle_board_scene.c.o
+[ 95%] Building C object CMakeFiles/magic_doodle_board_web_demo.dir/examples/web/magic_doodle_board_web_demo.c.o
+[100%] Linking CXX executable examples/web/magic_doodle_board_web_demo.html
+[100%] Built target magic_doodle_board_web_demo

@@ -1,0 +1,194 @@
+Monitoring boot status for iPhone 17 Pro (918C6B2B-FA3C-4C11-AE6F-9936102CA31E).
+[2026-12-09 07:06:04 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-12-09 07:06:05 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-12-09 07:06:06 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-12-09 07:06:07 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-12-09 07:06:08 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-12-09 07:06:09 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:12 seconds
+
+[2026-12-09 07:06:10 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:13 seconds
+
+[2026-12-09 07:06:11 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-12-09 07:06:12 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-12-09 07:06:13 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:16 seconds
+
+[2026-12-09 07:06:14 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-12-09 07:06:15 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-12-09 07:06:16 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:19 seconds
+
+[2026-12-09 07:06:17 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-12-09 07:06:18 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:21 seconds
+
+[2026-12-09 07:06:19 +0000] Status=2, isTerminal=NO, Elapsed=00:27.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:22 seconds
+
+[2026-12-09 07:06:20 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:23 seconds
+
+[2026-12-09 07:06:21 +0000] Status=2, isTerminal=NO, Elapsed=00:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:24 seconds
+
+[2026-12-09 07:06:24 +0000] Status=2, isTerminal=NO, Elapsed=00:31.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:25 seconds
+
+[2026-12-09 07:06:24 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:26 seconds
+
+[2026-12-09 07:06:25 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.dataaccess.migrator (DAAccount.migrator)
+		Migration Elapsed:00:27 seconds
+
+[2026-12-09 07:06:26 +0000] Status=4, isTerminal=NO, Elapsed=00:33.
+	Waiting on System App
+
+[2026-12-09 07:06:26 +0000] Status=4, isTerminal=NO, Elapsed=00:34.
+	Waiting on System App
+
+[2026-12-09 07:06:27 +0000] Status=4, isTerminal=NO, Elapsed=00:35.
+	Waiting on System App
+
+[2026-12-09 07:06:29 +0000] Status=4, isTerminal=NO, Elapsed=00:36.
+	Waiting on System App
+
+[2026-12-09 07:06:29 +0000] Status=4, isTerminal=NO, Elapsed=00:37.
+	Waiting on System App
+
+[2026-12-09 07:06:30 +0000] Status=4, isTerminal=NO, Elapsed=00:38.
+	Waiting on System App
+
+[2026-12-09 07:06:32 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:39.
+	Finished
+
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/c++ - skipped
+-- Magic Doodle Board: board=IOS_NATIVE; magic=CPU; doodle=SKIA
+-- Configuring done (2.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/ios/native-cpu-skia
+[  4%] Building C object board/CMakeFiles/board_core.dir/src/board_core.c.o
+[  9%] Building C object board/CMakeFiles/board_core.dir/backends/headless/board_headless_backend.c.o
+[ 13%] Building OBJCXX object board/CMakeFiles/board_core.dir/backends/ios/board_ios_backend.mm.o
+[ 18%] Building C object board/CMakeFiles/board_core.dir/src/board_host.c.o
+/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/board/backends/ios/board_ios_backend.mm:123:44: warning: 'mainScreen' is deprecated: first deprecated in iOS 26.0 - Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [-Wdeprecated-declarations]
+  123 |         self.contentScaleFactor = UIScreen.mainScreen.scale;
+      |                                            ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:57:49: note: property 'mainScreen' is declared deprecated here
+   57 | @property(class, nonatomic, readonly) UIScreen *mainScreen API_DEPRECATED("Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.", ios(2.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+      |                                                 ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:57:49: note: 'mainScreen' has been explicitly marked deprecated here
+/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/board/backends/ios/board_ios_backend.mm:352:67: warning: 'mainScreen' is deprecated: first deprecated in iOS 26.0 - Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [-Wdeprecated-declarations]
+  352 |     backend->scale = config->scale > 0 ? config->scale : UIScreen.mainScreen.scale;
+      |                                                                   ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:57:49: note: property 'mainScreen' is declared deprecated here
+   57 | @property(class, nonatomic, readonly) UIScreen *mainScreen API_DEPRECATED("Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.", ios(2.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+      |                                                 ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:57:49: note: 'mainScreen' has been explicitly marked deprecated here
+2 warnings generated.
+[ 22%] Linking OBJCXX static library libboard_core.a
+[ 22%] Built target board_core
+[ 31%] Building C object magic/CMakeFiles/magic_core.dir/src/magic_context.c.o
+[ 31%] Building C object magic/CMakeFiles/magic_core.dir/backends/cpu/magic_cpu_context.c.o
+[ 36%] Linking C static library libmagic_core.a
+[ 36%] Built target magic_core
+[ 45%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_renderer.c.o
+[ 45%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_text.c.o
+[ 50%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_image.c.o
+[ 54%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_canvas.c.o
+[ 59%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/blend2d/doodle_blend2d_stub.c.o
+[ 63%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_recorder.c.o
+[ 68%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/vello/doodle_vello_stub.c.o
+[ 72%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/nanovg/doodle_nanovg_stub.c.o
+[ 77%] Linking C static library libdoodle_core.a
+[ 77%] Built target doodle_core
+[ 81%] Building CXX object doodle/CMakeFiles/doodle_renderer_skia.dir/renderers/skia/doodle_skia_renderer.cpp.o
+[ 86%] Linking CXX static library libdoodle_renderer_skia.a
+[ 86%] Built target doodle_renderer_skia
+[ 95%] Building OBJCXX object CMakeFiles/magic_doodle_board_ios_demo.dir/examples/ios/magic_doodle_board_ios_demo.mm.o
+[ 95%] Building C object CMakeFiles/magic_doodle_board_ios_demo.dir/examples/common/magic_doodle_board_scene.c.o
+[100%] Linking CXX executable magic_doodle_board_ios_demo.app/magic_doodle_board_ios_demo
+ld: warning: ignoring duplicate libraries: 'magic/libmagic_core.a'
+[100%] Built target magic_doodle_board_ios_demo
+com.amalgam.magicdoodleboard.demo: 62317
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: E21B19D7-DE9C-4A8F-86F8-AA334DE5B915 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/artifacts/final/ios-cpu-simulator.png

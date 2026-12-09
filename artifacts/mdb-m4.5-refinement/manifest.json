@@ -21,11 +21,11 @@
   "development_artifacts": {
     "jar": {
       "path": "build/mdb-jvm/mdb-desktop.jar",
-      "sha256": "3de9e2e13e59b0fcfb82b0905c4f5874a370855e996388bd1c3c067a1d98e19e"
+      "sha256": "e0ff1bbc123f1f990a13fa862f2984a6bec4f3c0029384d2dbdc8bac32a76d22"
     },
     "native_library": {
       "path": "build/mdb-jni-macos-arm64/libmdb_jni.dylib",
-      "sha256": "f813cb0667bf80498ba4aec64105a6a986ae18613818607b74b285dc8ee12f24"
+      "sha256": "75700d4b6ba108368a95518bdb8f17f9111ffe834dd0fe1c9925d7acdf6e21b4"
     },
     "c_install_prefix": "build/mdb-m4.5-refinement/install",
     "c_demo": "build/mdb-m4.5-refinement/demos-c/mdb_demo_c",
@@ -70,7 +70,7 @@
       },
       {
         "command": "scripts/test-mdb-jvm.sh",
-        "result": "portable projection 8/8; CTest 12/12; MDB bridge smoke passed; reference scene frames=3"
+        "result": "portable projection 8/8; CTest 13/13; MDB bridge smoke passed; bridge=2, C-ABI=2/2/2, caps=0x3fe; reference scene frames=3"
       },
       {
         "command": "./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture",
@@ -111,11 +111,41 @@
       {
         "command": "ABI-2 packaged JAR reference-scene smoke",
         "result": "passed; bridge=2, C-ABI=2/2/2, caps=0x3fe, reference scene frames=3"
+      },
+      {
+        "command": "BridgeSmoke image ownership cases",
+        "result": "passed; foreign-session and explicitly closed Java image handles return -5"
+      },
+      {
+        "command": "doodle_provider_test malformed UTF-8 cases",
+        "result": "passed; isolated continuation, overlong, invalid continuation, truncated sequence, surrogate encoding, >U+10FFFF, and invalid lead byte are rejected"
+      },
+      {
+        "command": "macOS SDL2 / CPU / Skia installed-package smoke",
+        "result": "passed; CTest 13/13, installed consumer ran, demo completed 3 frames"
+      },
+      {
+        "command": "Android API 36 arm64 CPU / Skia smoke",
+        "result": "passed; build, install, launch, visible app, and screenshot captured"
+      },
+      {
+        "command": "iOS 27.2 simulator CPU / Skia smoke",
+        "result": "passed; build, install, launch, and screenshot captured on iPhone 17 Pro simulator"
+      },
+      {
+        "command": "Web Wasm32 / WebGL2 / Skia smoke",
+        "result": "passed; Wasm build and 8-second Safari HTTP smoke; browser inspection showed rendered canvas"
+      },
+      {
+        "command": "Linux Ubuntu 22.04 arm64 HEADLESS / CPU / Skia",
+        "result": "passed; CTest 13/13; deterministic headless-skia hash b4a6c6d43e590ffe; executable is ELF AArch64"
       }
     ],
     "pending": [
-      "Remaining ownership/failure coverage: metrics-query failure, JNI output-copy/setup failure, image/resource destruction counts, malformed UTF-8 C input, and integrating injected Doodle draw/end failures with Magic presentation/discard counts",
-      "Android, iOS, Linux, Windows, and Web runtime qualification"
+      "Windows runtime qualification; no local Windows runner or VM was available, and remote CI was not run.",
+      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; save/restore and retained-surface isolation; C/Java text metric parity and polygon boundary cases; complete Quotes dismissal, reversal, focus, click-through, and resize interactions; Dashboard red-band/falling-value, responsive hit geometry, pause/history, and Mode continuity; Gallery freeze/resume phase and clip-off geometry.",
+      "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
+      "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
     ]
   },
   "captures": [
@@ -717,16 +747,179 @@
   },
   "source_commits": [
     {
-      "commit": "6ef172c2c96847dfb38e10bc65447911ec47b4cf",
-      "subject": "fix(mdb-java): validate inputs and exercise close races"
+      "commit": "000f0776a6752a0f1f81891f6d1bcb6553f7ffdd",
+      "subject": "test(mdb): cover image ownership and invalid UTF-8"
+    },
+    {
+      "commit": "7e34680cfd2ee7c0595a70265cff4854adf87b76",
+      "subject": "test(render): verify cleanup and discard on failures"
+    },
+    {
+      "commit": "f7d4faf78f402bdae19f5b23298904b9785210ca",
+      "subject": "fix(mdb-java): consume frames after writeback errors"
+    },
+    {
+      "commit": "712ac690de6b859f4b8a26fdcffd6585e0330acd",
+      "subject": "docs(mdb): record M4.5 live comparison evidence"
+    },
+    {
+      "commit": "7264a42b603f55efe5ddc4128da5dd81bd7c7ba5",
+      "subject": "test(demos): automate live comparison sequences"
     },
     {
       "commit": "754cc38c6a0870b4122dd752197c4c413dc9704c",
       "subject": "fix(render): clear frame outputs on begin failure"
     },
     {
-      "commit": "7264a42b603f55efe5ddc4128da5dd81bd7c7ba5",
-      "subject": "test(demos): automate live comparison sequences"
+      "commit": "6ef172c2c96847dfb38e10bc65447911ec47b4cf",
+      "subject": "fix(mdb-java): validate inputs and exercise close races"
+    },
+    {
+      "commit": "b5adaf7fd93d14a8780e3611eed303e928ffc605",
+      "subject": "docs(mdb): record M4.5 refinement evidence"
+    },
+    {
+      "commit": "f557ce9d4fe018642db5d1b81741dad5ea45d924",
+      "subject": "feat(demos): align M4.5 scenes with visual spec"
+    },
+    {
+      "commit": "86aa4674c1999b58126467182389c3a7af78459d",
+      "subject": "feat(mdb): expose weighted text and polygon drawing"
+    },
+    {
+      "commit": "4f843f0717f4f056e628e52450e1fd69a34e6ff7",
+      "subject": "feat(doodle): add weighted text and polygon extensions"
+    },
+    {
+      "commit": "4e767f14bdfdd22a607f1d19ad1b18a7f19e8865",
+      "subject": "fix(doodle): preserve canvas errors through frame cleanup"
+    },
+    {
+      "commit": "5fd1c8a688e52c78d079afcb80655513483b1929",
+      "subject": "docs(mdb): define the local Luna validation checkpoint"
+    },
+    {
+      "commit": "905acbee8fb9c76f339a0c07dfef15ce8c85652a",
+      "subject": "fix(demos): retain sampled Dashboard history across mode changes"
+    },
+    {
+      "commit": "0fa90d9b2f3db1e10701c7f33c1d546a64f7ac90",
+      "subject": "build(mdb): identify the refinement development JAR"
+    },
+    {
+      "commit": "c404b1e0e898b6f812e6c92f1bedb3e79a2c3d88",
+      "subject": "fix(demos): align Gallery morph and Dashboard dash states"
+    },
+    {
+      "commit": "4d5a8b23cb30f9f47230725c47a68c61a732a772",
+      "subject": "feat(demos): refine Quotes composition and sheet interactions"
+    },
+    {
+      "commit": "8c5a4edc316aca3863e292b243f994108959f416",
+      "subject": "fix(bridge): negotiate ABI and report frame consumption"
+    },
+    {
+      "commit": "1d9a37d24beb0da2ac74e15bccd1f1dd18a70981",
+      "subject": "fix(demos): consume each acquired frame once"
+    },
+    {
+      "commit": "db1304bb258169f36ea3e9f0eb5e218efe935f57",
+      "subject": "docs(mdb): record M4.5 architecture and visual handoff"
+    }
+  ],
+  "review_source_head": "000f0776a6752a0f1f81891f6d1bcb6553f7ffdd",
+  "platform_smokes": [
+    {
+      "platform": "macOS 27.2.1 arm64",
+      "combination": "SDL2 / CPU / Skia",
+      "command": "MDB_SDL2_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/mdb-luna-m2/sdl2 MDB_SDL2_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/mdb-luna-m2/skia-158dc9d7-r8-macos-arm64 bash scripts/test-sdl2-cpu-skia.sh",
+      "result": "Passed: CTest 13/13; installed Board/Magic/Doodle consumer built and ran; demo completed 3 frames. Runtime identity: Board SDL2 2.32.8 | Magic CPU 0.1.0 | Doodle Skia 158dc9d7-r8-macos-arm64.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/macos-sdl2-cpu-skia.log",
+          "sha256": "a88495390e04e3af98f1c7fe036127b338f4b799741e70d2f358ff4badd22981"
+        }
+      ]
+    },
+    {
+      "platform": "Android API 36 arm64",
+      "combination": "native Android / CPU / Skia",
+      "command": "MDB_ANDROID_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/skia-android-r4 MDB_ANDROID_PNG_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/libpng-android/libpng/android/arm64-v8a MDB_ANDROID_ZLIB_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/zlib-ng-android/zlib-ng/android/arm64-v8a MDB_ANDROID_BOOT_TIMEOUT_SECONDS=180 MDB_ANDROID_APP_TIMEOUT_SECONDS=90 MDB_MOBILE_DELAY_SECONDS=4 bash scripts/test-android-cpu-skia.sh",
+      "result": "Passed: Gradle build, APK install and launch, UI remained visible, screenshot captured and visually reviewed. Emulator shut down after the run.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/android-cpu-skia-api36.log",
+          "sha256": "cf2bf5ce8f755e1f59bfa8b565bf33ffe0c38dabbd2220456b65b736ac7281f0"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/android-cpu-skia-api36.png",
+          "sha256": "d690ddf81b8c67223e7e5c60442f1b68889a36c915ef4bac587410b3c9914596"
+        }
+      ],
+      "apk_sha256": "197be9006096666678fba4b8e121cdcd00a42f595cba8ce7eb29a8fadd91a53b"
+    },
+    {
+      "platform": "iOS 27.2 simulator",
+      "combination": "native iOS / CPU / Skia",
+      "command": "MDB_IOS_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/skia-ios-sim-r4 MDB_IOS_PNG_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/libpng-ios-sim/libpng/ios-simulator/arm64 MDB_IOS_ZLIB_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/zlib-ng-ios-sim/zlib-ng/ios-simulator/arm64 MDB_MOBILE_DELAY_SECONDS=3 bash scripts/test-ios-cpu-skia.sh",
+      "result": "Passed: app built, installed, launched, screenshot captured and visually reviewed on iPhone 17 Pro simulator. Build emitted UIScreen.mainScreen deprecation warnings; simulator was shut down after the run.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/ios-cpu-skia-iphone17-pro.log",
+          "sha256": "b576e006f3f3b674d367d187263b60cdea34c28726a9c523a3a6117abf62b470"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/ios-cpu-skia-iphone17-pro.png",
+          "sha256": "ba832f7af69eeaec3b61df5b1a3c4e9c0f4f959a64b0a40d66ff0f3bfd0a278a"
+        }
+      ],
+      "app_binary_sha256": "f3a3bba8f39a0fefac4316d21f7ae413916a6834d7514b3b8969332062581307"
+    },
+    {
+      "platform": "Web / Wasm32",
+      "combination": "Web / WebGL2 / Skia",
+      "command": "MDB_WEB_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/skia-wasm32-r4 EMCMAKE=/Users/flsobral/repos/didactic-doodle/.cache/emsdk-main/upstream/emscripten/emcmake MDB_WEB_BROWSER=safari MDB_WEB_TIMEOUT_SECONDS=8 bash scripts/test-web-skia.sh",
+      "result": "Passed: Wasm target built; Safari HTTP browser smoke ran for 8 seconds. Separate in-app browser inspection showed WebGL 2 canvas rendering with no console warnings or errors.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/web-skia-safari.log",
+          "sha256": "29230a8fd760498d0a9d8594121afc33b56d10ae1abc1aa862893272a8e881d9"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/web-skia-artifacts.txt",
+          "sha256": "003f4e84a429ff04ad18ee8f271f71b5771e404882f6663a7bb1b73db58f30ad"
+        }
+      ],
+      "built_artifacts": {
+        "html_sha256": "820bd4ee20c4d65640ab42b37117fa76b7ad3ed3b512f7bdba26745a85e35bb0",
+        "javascript_sha256": "5fa8f09a582b329fd6c9b4ff9d122ef6b68fa24e4048ec9458e2940b12e44556",
+        "wasm_sha256": "a7db6b155cb9817934363e2dd38ae58a2305c4b2cda1fd54d321c944323253d9",
+        "data_sha256": "466989fd178ca6ed13641893b7003e5d6ec36e42c2a816dee71f87b775ea097f"
+      }
+    },
+    {
+      "platform": "Linux Ubuntu 22.04 arm64",
+      "combination": "HEADLESS / CPU / Skia",
+      "command": "Lima VM MDB-M2-Linux-ARM64: configure BOARD_BACKEND=HEADLESS, MAGIC_BACKEND=CPU, DOODLE_RENDERER=SKIA with examples disabled and tests enabled; build and run CTest.",
+      "result": "Passed: full CTest 13/13; mdb_headless_skia reported deterministic pixel hash b4a6c6d43e590ffe; output executable was ELF AArch64. Does not qualify Linux SDL desktop.",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-configure.log",
+          "sha256": "195bafc94d88f479a75bc2844bff2e1073e20c928b48c99caa7db4aa0736a019"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-build.log",
+          "sha256": "a303a7f46c956d9cc618b05652587675f62e6d4b16c4852a4465fb8a305ba29f"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-ctest.log",
+          "sha256": "f43207e5eaa90be6e9c6cfd949f6efa96165243a93c47896a83cacc515d18fb9"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-runtime.log",
+          "sha256": "179e29683c3a898c5c897b20d3fe849e9357edd72b08beebb24198fb190d8164"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,19 @@
+Start testing: Dec 09 04:24 -03
+----------------------------------------------------------
+6/13 Testing: mdb_headless_skia
+6/13 Test: mdb_headless_skia
+Command: "/tmp/mdb-m45-linux-skia-build/mdb_headless_skia"
+Directory: /tmp/mdb-m45-linux-skia-build
+"mdb_headless_skia" start time: Dec 09 04:24 -03
+Output:
+----------------------------------------------------------
+headless-skia hash: b4a6c6d43e590ffe
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"mdb_headless_skia" end time: Dec 09 04:24 -03
+"mdb_headless_skia" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 09 04:24 -03

@@ -1,0 +1,189 @@
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ZLIB: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libz.tbd (found version "1.2.12")
+-- Found PNG: /opt/homebrew/lib/libpng.dylib (found version "1.6.58")
+-- Found Python3: /opt/homebrew/Frameworks/Python.framework/Versions/3.15/bin/python3.15 (found version "3.15.2") found components: Interpreter
+-- Magic Doodle Board: board=SDL2; magic=CPU; doodle=SKIA
+-- Configuring done (2.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia
+[  6%] Building C object board/CMakeFiles/board_core.dir/backends/headless/board_headless_backend.c.o
+[  9%] Building C object board/CMakeFiles/board_core.dir/src/board_core.c.o
+[  9%] Building C object board/CMakeFiles/board_core.dir/backends/sdl2/board_sdl2_backend.c.o
+[  9%] Building C object board/CMakeFiles/board_core.dir/src/board_host.c.o
+[ 11%] Linking C static library libboard_core.a
+[ 11%] Built target board_core
+[ 20%] Building C object magic/CMakeFiles/magic_core.dir/backends/cpu/magic_cpu_context.c.o
+[ 20%] Building C object magic/CMakeFiles/magic_core.dir/src/magic_context.c.o
+[ 20%] Building C object board/CMakeFiles/board_headless_test.dir/tests/board_headless_test.c.o
+[ 20%] Building C object board/CMakeFiles/board_events_test.dir/tests/board_events_test.c.o
+[ 22%] Linking C executable board_headless_test
+[ 27%] Linking C static library libmagic_core.a
+[ 27%] Linking C executable board_events_test
+[ 27%] Built target magic_core
+[ 29%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/blend2d/doodle_blend2d_stub.c.o
+[ 34%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_canvas.c.o
+[ 34%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_image.c.o
+[ 36%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_recorder.c.o
+[ 38%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_text.c.o
+[ 40%] Building C object magic/CMakeFiles/magic_cpu_test.dir/tests/magic_cpu_test.c.o
+[ 45%] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_renderer.c.o
+[ 45%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/nanovg/doodle_nanovg_stub.c.o
+[ 47%] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/vello/doodle_vello_stub.c.o
+[ 50%] Linking C executable magic_cpu_test
+[ 52%] Linking C static library libdoodle_core.a
+[ 52%] Built target board_headless_test
+[ 52%] Built target board_events_test
+[ 52%] Built target doodle_core
+[ 59%] Building CXX object doodle/CMakeFiles/doodle_renderer_skia.dir/renderers/skia/doodle_skia_renderer.cpp.o
+[ 59%] Building C object CMakeFiles/mdb_public_headers_c.dir/tests/public_headers/new_headers.c.o
+[ 59%] Building C object CMakeFiles/mdb_frame_failure.dir/tests/integration/frame_failure.c.o
+[ 61%] Building CXX object CMakeFiles/mdb_public_headers_cpp.dir/tests/public_headers/new_headers.cpp.o
+[ 63%] Building C object doodle/CMakeFiles/doodle_provider_stubs_test.dir/tests/doodle_provider_stubs_test.c.o
+[ 65%] Building C object doodle/CMakeFiles/doodle_provider_test.dir/tests/doodle_provider_test.c.o
+[ 68%] Building C object doodle/CMakeFiles/doodle_recorder_test.dir/tests/doodle_recorder_test.c.o
+[ 68%] Built target magic_cpu_test
+[ 70%] Linking C executable mdb_public_headers_c
+[ 72%] Linking C executable mdb_frame_failure
+[ 77%] Linking CXX executable mdb_public_headers_cpp
+[ 77%] Linking C executable doodle_provider_stubs_test
+[ 79%] Linking C executable doodle_provider_test
+[ 81%] Linking C executable doodle_recorder_test
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+[ 81%] Built target doodle_provider_stubs_test
+[ 81%] Built target mdb_public_headers_cpp
+[ 81%] Built target mdb_public_headers_c
+[ 81%] Built target doodle_provider_test
+[ 81%] Built target mdb_frame_failure
+[ 81%] Built target doodle_recorder_test
+[ 84%] Linking CXX static library libdoodle_renderer_skia.a
+[ 84%] Built target doodle_renderer_skia
+[ 93%] Building CXX object CMakeFiles/mdb_headless_skia.dir/tests/integration/headless_skia.cpp.o
+[ 93%] Building CXX object CMakeFiles/mdb_skia_resources.dir/tests/integration/skia_resources.cpp.o
+[ 93%] Building CXX object CMakeFiles/magic_doodle_board_sdl2_demo.dir/examples/desktop/magic_doodle_board_demo.cpp.o
+[ 93%] Building C object CMakeFiles/magic_doodle_board_sdl2_demo.dir/examples/common/magic_doodle_board_scene.c.o
+[ 95%] Linking CXX executable mdb_skia_resources
+[ 97%] Linking CXX executable mdb_headless_skia
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+[ 97%] Built target mdb_skia_resources
+[ 97%] Built target mdb_headless_skia
+[100%] Linking CXX executable examples/sdl2/magic_doodle_board_sdl2_demo
+ld: warning: ignoring duplicate libraries: 'magic/libmagic_core.a'
+[100%] Built target magic_doodle_board_sdl2_demo
+Test project /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia
+      Start  1: mdb_public_headers_c
+ 1/13 Test  #1: mdb_public_headers_c .............   Passed    0.64 sec
+      Start  2: mdb_public_headers_cpp
+ 2/13 Test  #2: mdb_public_headers_cpp ...........   Passed    0.31 sec
+      Start  3: mdb_boundaries
+ 3/13 Test  #3: mdb_boundaries ...................   Passed    0.10 sec
+      Start  4: mdb_configuration
+ 4/13 Test  #4: mdb_configuration ................   Passed    7.29 sec
+      Start  5: mdb_frame_failure
+ 5/13 Test  #5: mdb_frame_failure ................   Passed    0.25 sec
+      Start  6: mdb_headless_skia
+ 6/13 Test  #6: mdb_headless_skia ................   Passed    0.35 sec
+      Start  7: mdb_skia_resources
+ 7/13 Test  #7: mdb_skia_resources ...............   Passed    0.38 sec
+      Start  8: board_headless
+ 8/13 Test  #8: board_headless ...................   Passed    0.21 sec
+      Start  9: board_events
+ 9/13 Test  #9: board_events .....................   Passed    0.19 sec
+      Start 10: magic_cpu
+10/13 Test #10: magic_cpu ........................   Passed    0.22 sec
+      Start 11: doodle_provider
+11/13 Test #11: doodle_provider ..................   Passed    0.18 sec
+      Start 12: doodle_provider_stubs
+12/13 Test #12: doodle_provider_stubs ............   Passed    0.21 sec
+      Start 13: doodle_recorder
+13/13 Test #13: doodle_recorder ..................   Passed    0.18 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =  10.54 sec
+-- Install configuration: ""
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libboard_core.a
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_native_view.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_scheduler.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_ios.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_android.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_app.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_types.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_event.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_backend.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_host.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_version.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_surface.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardTargets.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardTargets-noconfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardConfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardConfigVersion.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libmagic_core.a
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_context.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_types.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_frame.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_interop.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_version.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicTargets.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicTargets-noconfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicConfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicConfigVersion.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_core.a
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_renderer_skia.a
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_recorder.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_types.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_canvas.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_renderer_provider.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_renderer.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_version.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_text.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_image.h
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleTargets.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleTargets-noconfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleConfig.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleConfigVersion.cmake
+-- The C compiler identification is AppleClang 21.0.0.21000401
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ZLIB: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/libz.tbd (found version "1.2.12")
+-- Found PNG: /opt/homebrew/lib/libpng.dylib (found version "1.6.58")
+-- Configuring done (1.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/clean-consumer
+[ 50%] Building C object CMakeFiles/mdb_consumer.dir/main.c.o
+[100%] Linking CXX executable mdb_consumer
+ld: warning: ignoring duplicate libraries: '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libboard_core.a', '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_core.a', '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libmagic_core.a'
+[100%] Built target mdb_consumer
+Board: SDL2 2.32.8 | Magic: CPU 0.1.0 | Doodle: Skia 158dc9d7-r8-macos-arm64
+magic_doodle_board_demo: running for 3 frames

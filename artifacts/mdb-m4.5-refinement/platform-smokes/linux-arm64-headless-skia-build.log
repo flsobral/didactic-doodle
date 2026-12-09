@@ -1,0 +1,40 @@
+[1/40] Building C object CMakeFiles/mdb_public_headers_c.dir/tests/public_headers/new_headers.c.o
+[2/40] Building CXX object CMakeFiles/mdb_public_headers_cpp.dir/tests/public_headers/new_headers.cpp.o
+[3/40] Building C object CMakeFiles/mdb_frame_failure.dir/tests/integration/frame_failure.c.o
+[4/40] Building CXX object CMakeFiles/mdb_skia_resources.dir/tests/integration/skia_resources.cpp.o
+[5/40] Building CXX object CMakeFiles/mdb_headless_skia.dir/tests/integration/headless_skia.cpp.o
+[6/40] Building C object board/CMakeFiles/board_headless_test.dir/tests/board_headless_test.c.o
+[7/40] Building C object board/CMakeFiles/board_core.dir/backends/headless/board_headless_backend.c.o
+[8/40] Building C object board/CMakeFiles/board_core.dir/src/board_host.c.o
+[9/40] Building C object board/CMakeFiles/board_core.dir/src/board_core.c.o
+[10/40] Building C object magic/CMakeFiles/magic_core.dir/src/magic_context.c.o
+[11/40] Building C object magic/CMakeFiles/magic_core.dir/backends/cpu/magic_cpu_context.c.o
+[12/40] Building C object board/CMakeFiles/board_events_test.dir/tests/board_events_test.c.o
+[13/40] Building C object magic/CMakeFiles/magic_cpu_test.dir/tests/magic_cpu_test.c.o
+[14/40] Linking C static library board/libboard_core.a
+[15/40] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_renderer.c.o
+[16/40] Linking C executable board/board_headless_test
+[17/40] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_image.c.o
+[18/40] Linking C static library magic/libmagic_core.a
+[19/40] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_text.c.o
+[20/40] Linking C executable board/board_events_test
+[21/40] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_canvas.c.o
+[22/40] Building C object doodle/CMakeFiles/doodle_core.dir/src/doodle_recorder.c.o
+[23/40] Linking C executable magic/magic_cpu_test
+[24/40] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/blend2d/doodle_blend2d_stub.c.o
+[25/40] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/nanovg/doodle_nanovg_stub.c.o
+[26/40] Building C object doodle/CMakeFiles/doodle_core.dir/renderers/vello/doodle_vello_stub.c.o
+[27/40] Building C object doodle/CMakeFiles/doodle_provider_stubs_test.dir/tests/doodle_provider_stubs_test.c.o
+[28/40] Linking C static library doodle/libdoodle_core.a
+[29/40] Building C object doodle/CMakeFiles/doodle_recorder_test.dir/tests/doodle_recorder_test.c.o
+[30/40] Linking C executable mdb_frame_failure
+[31/40] Linking C executable mdb_public_headers_c
+[32/40] Building C object doodle/CMakeFiles/doodle_provider_test.dir/tests/doodle_provider_test.c.o
+[33/40] Linking CXX executable mdb_public_headers_cpp
+[34/40] Linking C executable doodle/doodle_provider_stubs_test
+[35/40] Linking C executable doodle/doodle_recorder_test
+[36/40] Linking C executable doodle/doodle_provider_test
+[37/40] Building CXX object doodle/CMakeFiles/doodle_renderer_skia.dir/renderers/skia/doodle_skia_renderer.cpp.o
+[38/40] Linking CXX static library doodle/libdoodle_renderer_skia.a
+[39/40] Linking CXX executable mdb_skia_resources
+[40/40] Linking CXX executable mdb_headless_skia
