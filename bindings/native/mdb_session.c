@@ -435,6 +435,25 @@ int mdb_native_drain_events(uint64_t token, uint32_t max_events,
     return 0;
 }
 
+#if defined(MDB_JNI_TEST_HOOKS)
+int mdb_native_test_post_resize(uint64_t token, uint32_t width,
+                                uint32_t height, float scale) {
+    MdbNativeSession *session;
+    BoardEvent event = {sizeof(BoardEvent), BOARD_ABI_VERSION,
+                        BOARD_EVENT_RESIZE, 0};
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    event.data.resize.width = width;
+    event.data.resize.height = height;
+    event.data.resize.scale = scale;
+    result = mdb_board_status(board_backend_post_event(session->board, &event));
+    if (result) return result;
+    return mdb_board_status(board_backend_dispatch_events(session->board,
+                                                            mdb_app_event,
+                                                            session));
+}
+#endif
+
 int mdb_native_request_frame(uint64_t token) {
     uint32_t index, generation;
     MdbNativeSession *session;

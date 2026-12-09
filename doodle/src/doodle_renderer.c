@@ -63,6 +63,7 @@ DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *f
     if (!native_canvas) return DOODLE_ERROR_RENDERER;
     renderer->canvas.renderer = renderer;
     renderer->canvas.native_canvas = native_canvas;
+    renderer->canvas.first_error = DOODLE_OK;
     renderer->canvas.active = 1;
     renderer->active = 1;
     renderer->frame_resources = NULL;
@@ -87,6 +88,7 @@ DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *c
     DoodleResult result;
     if (!renderer || !canvas || !renderer->active || canvas != &renderer->canvas || !canvas->active) return DOODLE_ERROR_INVALID_ARGUMENT;
     result = renderer->provider->end_frame(renderer->state, (DoodleCanvas *)canvas->native_canvas);
+    if (canvas->first_error != DOODLE_OK) result = canvas->first_error;
     canvas->active = 0;
     canvas->native_canvas = NULL;
     renderer->active = 0;

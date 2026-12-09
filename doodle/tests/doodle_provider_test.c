@@ -5,6 +5,37 @@
 #include <doodle/doodle_recorder.h>
 #include <doodle/doodle_text.h>
 #include <stddef.h>
+static DoodleResult fail_save(void *state, void *canvas) { (void)state; (void)canvas; return DOODLE_ERROR_RENDERER; }
+static DoodleResult fail_restore(void *state, void *canvas) { (void)state; (void)canvas; return DOODLE_ERROR_UNAVAILABLE; }
+static DoodleResult fail_line(void *state, void *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint) { (void)state; (void)canvas; (void)a; (void)b; (void)paint; return DOODLE_ERROR_OUT_OF_MEMORY; }
+static DoodleResult fail_text(void *state, void *canvas, void *layout, float x, float y) { (void)state; (void)canvas; (void)layout; (void)x; (void)y; return DOODLE_ERROR_CAPACITY; }
+
+static int canvas_latch_case(unsigned operation, DoodleResult expected) {
+ MagicContext *magic = (MagicContext *)1; MagicFrame *frame = (MagicFrame *)1;
+ DoodleRenderer *renderer = NULL; DoodleCanvas *canvas = NULL; DoodleTextLayout *layout = NULL;
+ DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+ DoodleRendererProvider provider = *doodle_recorder_provider();
+ DoodleRendererCanvasOps ops = *provider.canvas_ops;
+ DoodleTextStyle style = {{1, 1, 1, 1}, 12, NULL};
+ if (operation == 0) ops.save = fail_save;
+ if (operation == 1) ops.restore = fail_restore;
+ if (operation == 2) ops.draw_line = fail_line;
+ if (operation == 3) ops.draw_text_layout = fail_text;
+ provider.canvas_ops = &ops;
+ if (doodle_renderer_create(&provider, magic, &config, &renderer) != DOODLE_OK) return 0;
+ if (operation == 3 && doodle_text_layout_create(renderer, "failure", style, &layout) != DOODLE_OK) { doodle_renderer_destroy(renderer); return 0; }
+ if (doodle_renderer_begin_frame(renderer, frame, &canvas) != DOODLE_OK) { doodle_text_layout_release(layout); doodle_renderer_destroy(renderer); return 0; }
+ if (operation == 0) doodle_canvas_save(canvas);
+ if (operation == 1) doodle_canvas_restore(canvas);
+ if (operation == 2) doodle_canvas_draw_line(canvas, (DoodlePoint){0, 0}, (DoodlePoint){1, 1}, (DoodlePaint){{1,1,1,1},1,DOODLE_PAINT_STROKE});
+ if (operation == 3 && doodle_canvas_draw_text_layout(canvas, layout, 0, 12) != expected) { doodle_text_layout_release(layout); doodle_renderer_destroy(renderer); return 0; }
+ if (doodle_renderer_end_frame(renderer, canvas) != expected) { doodle_text_layout_release(layout); doodle_renderer_destroy(renderer); return 0; }
+ if (doodle_renderer_begin_frame(renderer, frame, &canvas) != DOODLE_OK || doodle_renderer_end_frame(renderer, canvas) != DOODLE_OK) { doodle_text_layout_release(layout); doodle_renderer_destroy(renderer); return 0; }
+ doodle_text_layout_release(layout);
+ doodle_renderer_destroy(renderer);
+ return 1;
+}
+
 typedef struct State { unsigned begins, ends, saves, restores, clears, rectangles; } State;
 static State state;
 static DoodleResult create(MagicContext *magic, const DoodleRendererConfig *config, void **out) { (void)magic; (void)config; *out = &state; return DOODLE_OK; }
@@ -45,5 +76,9 @@ int main(void) {
       doodle_text_layout_create(renderer, "text", (DoodleTextStyle){{1, 1, 1, 1}, 12, NULL}, &layout) != DOODLE_ERROR_UNAVAILABLE) return 5;
   doodle_renderer_destroy(renderer);
  }
+ if (!canvas_latch_case(0, DOODLE_ERROR_RENDERER) ||
+     !canvas_latch_case(1, DOODLE_ERROR_UNAVAILABLE) ||
+     !canvas_latch_case(2, DOODLE_ERROR_OUT_OF_MEMORY) ||
+     !canvas_latch_case(3, DOODLE_ERROR_CAPACITY)) return 6;
  return 0;
 }

@@ -1,0 +1,9 @@
+/* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
+/* SPDX-License-Identifier: LGPL-2.1-only */
+package com.totalcross.mdb;
+
+final class NativeTestHooks {
+    private NativeTestHooks() { }
+
+    static native int postResize(long session, int width, int height, float scale);
+}

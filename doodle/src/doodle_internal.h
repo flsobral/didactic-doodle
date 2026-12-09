@@ -7,7 +7,7 @@
 #include <stdatomic.h>
 
 typedef struct DoodleFrameResource DoodleFrameResource;
-struct DoodleCanvas { DoodleRenderer *renderer; void *native_canvas; unsigned active : 1; };
+struct DoodleCanvas { DoodleRenderer *renderer; void *native_canvas; DoodleResult first_error; unsigned active : 1; };
 struct DoodleRenderer {
     const DoodleRendererProvider *provider;
     const DoodleRendererCanvasOps *canvas_ops;

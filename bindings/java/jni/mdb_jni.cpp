@@ -37,6 +37,14 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_b
     return (jint)mdb_native_bridge_abi();
 }
 
+#if defined(MDB_JNI_TEST_HOOKS)
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_postResize(
+    JNIEnv *, jclass, jlong session, jint width, jint height, jfloat scale) {
+    return mdb_native_test_post_resize((uint64_t)session, (uint32_t)width,
+                                       (uint32_t)height, scale);
+}
+#endif
+
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_open(
     JNIEnv *env, jclass, jint bridge_abi, jlong required_caps, jlongArray result) {
     uint64_t token = 0;

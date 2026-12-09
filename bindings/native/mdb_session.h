@@ -57,6 +57,10 @@ int mdb_native_measure_text(uint64_t session, const char *utf8, float size,
 int mdb_native_close(uint64_t session);
 int mdb_native_run(uint64_t session, uint32_t max_frames,
                    MdbNativeFrameCallback callback, void *user_data);
+#if defined(MDB_JNI_TEST_HOOKS)
+int mdb_native_test_post_resize(uint64_t session, uint32_t width,
+                                uint32_t height, float scale);
+#endif
 
 #ifdef __cplusplus
 }

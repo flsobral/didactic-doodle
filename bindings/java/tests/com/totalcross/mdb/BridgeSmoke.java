@@ -4,6 +4,8 @@ package com.totalcross.mdb;
 
 import com.totalcross.mdb.jvm.MdbRuntime;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.net.URL;
 import java.net.URLClassLoader;
 
@@ -11,11 +13,15 @@ public final class BridgeSmoke {
     private BridgeSmoke() { }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) throw new IllegalArgumentException("expected the desktop JAR path");
+        if (args.length != 2) throw new IllegalArgumentException("expected the desktop JAR and PNG fixture paths");
+        byte[] png = Files.readAllBytes(Path.of(args[1]));
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
         testErrorsAndIdempotentClose();
         testWrongThreadDoesNotConsumeFrame();
+        testStaleGenerationConsumesFrame();
         testDrawExceptionCleanup();
+        testCloseFromCallback();
+        testParentBeforeChildClose(png);
         testSharedParentLoader(new File(args[0]).toURI().toURL());
         System.out.println("MDB bridge smoke passed");
     }
@@ -24,6 +30,10 @@ public final class BridgeSmoke {
         long[] unchanged = {0x1234L};
         check(Internal.Native.open(MdbSession.BRIDGE_ABI_VERSION + 1, 0,
                                    new long[6]) == -2, "ABI mismatch");
+        long[] unopened = {0x1234L, 0x1234L, 0x1234L, 0x1234L, 0x1234L, 0x1234L};
+        check(Internal.Native.open(MdbSession.BRIDGE_ABI_VERSION, 1L << 40,
+                                   unopened) == -3, "unavailable capability");
+        check(unopened[0] == 0x1234L, "rejected open changed output");
         check(Internal.Native.requestFrame(1L) == -5, "bad session handle");
         check(Internal.Native.acquireFrame(1L, new long[2]) == -1, "short frame output");
         try (MdbSession session = MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW |
@@ -39,8 +49,14 @@ public final class BridgeSmoke {
             check(unchanged[0] == 0x1234L, "error changed output array");
         }
         MdbSession closed = MdbRuntime.open(0);
+        long staleSession = closed.token();
         closed.close();
         closed.close();
+        check(Internal.Native.requestFrame(staleSession) == -5, "stale session handle");
+        try {
+            MdbRuntime.open(0, 0, 240, "invalid");
+            throw new AssertionError("zero-width window accepted");
+        } catch (IllegalArgumentException expected) { }
     }
 
     private static void testWrongThreadDoesNotConsumeFrame() throws InterruptedException {
@@ -62,6 +78,34 @@ public final class BridgeSmoke {
             frame.close();
             try (MdbFrame next = session.acquireFrame()) {
                 check(next.sequence() > frame.sequence(), "owner can acquire after cleanup");
+            }
+        }
+    }
+
+    private static void testStaleGenerationConsumesFrame() {
+        try (MdbSession session = MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW |
+                MdbSession.CAP_CPU | MdbSession.CAP_SKIA | MdbSession.CAP_FRAME_DISCARD)) {
+            MdbFrame frame = session.acquireFrame();
+            long originalGeneration = frame.surfaceGeneration();
+            check(NativeTestHooks.postResize(session.token(), 511, 377, 1.25f) == 0,
+                  "test resize event dispatch");
+            try {
+                frame.present();
+                throw new AssertionError("stale-generation frame presented");
+            } catch (MdbException stale) {
+                check(stale.status() == -6, "stale-generation status");
+            }
+            frame.close();
+            SurfaceMetrics metrics = session.surfaceMetrics();
+            check(metrics.generation() > originalGeneration &&
+                  metrics.drawableWidth() == 511 && metrics.drawableHeight() == 377,
+                  "resize updates surface metrics");
+            check(session.drainEvents(8).stream().anyMatch(event ->
+                  event.type == MdbEvent.RESIZE && event.width == 511 && event.height == 377),
+                  "resize delivered to session");
+            try (MdbFrame next = session.acquireFrame()) {
+                check(next.sequence() > frame.sequence(), "stale frame consumed before next acquire");
+                next.close();
             }
         }
     }
@@ -90,6 +134,46 @@ public final class BridgeSmoke {
         } finally {
             session.close();
         }
+    }
+
+    private static void testCloseFromCallback() {
+        MdbSession session = MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW);
+        long staleSession = session.token();
+        session.runFrames(5, session::close);
+        check(session.isClosed(), "callback close must clear the Java token");
+        session.close();
+        check(Internal.Native.requestFrame(staleSession) == -5, "callback close must destroy the native session");
+    }
+
+    private static void testParentBeforeChildClose(byte[] png) {
+        MdbSession session = MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW |
+            MdbSession.CAP_CPU | MdbSession.CAP_SKIA | MdbSession.CAP_PNG_IMAGE |
+            MdbSession.CAP_FRAME_DISCARD);
+        long sessionToken = session.token();
+        MdbImage retained = session.createPngImage(png, 0, png.length);
+        try (MdbFrame frame = session.acquireFrame()) {
+            frame.drawImage(retained, 0, 0, 32, 32);
+            retained.close();
+            frame.present();
+        }
+
+        MdbImage child = session.createPngImage(png, 0, png.length);
+        long childToken = child.token();
+        long[] frameValues = new long[3];
+        check(Internal.Native.acquireFrame(sessionToken, frameValues) == 0,
+              "direct child frame acquire");
+        MdbFrame frame = new MdbFrame(session, frameValues);
+        session.close();
+        frame.close();
+        frame.close();
+        child.close();
+        child.close();
+        check(Internal.Native.requestFrame(sessionToken) == -5, "parent close invalidates session");
+        check(Internal.Native.releaseImage(sessionToken, childToken) == -5,
+              "parent close invalidates image generation");
+        int[] consumed = {-1};
+        check(Internal.Native.finish(sessionToken, frameValues[0], true, consumed) == -5 &&
+              consumed[0] == 0, "parent close invalidates active child frame without consuming it twice");
     }
 
     private static void testSharedParentLoader(URL jar) throws Exception {
