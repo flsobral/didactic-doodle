@@ -35,9 +35,10 @@ typedef struct MdbDemo {
     BoardBackend *backend; BoardApp *app; MagicContext *magic;
     DoodleRenderer *renderer; DoodleImage *image;
     int scene; int callback_error; int clip_enabled; int paused; int test_mode; int capture_freeze;
+    int capture_sequence; int capture_sequence_step;
     int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
     float pointer_x, pointer_y; int pointer_valid;
-    double seconds; uint64_t last_timestamp_ns;
+    double seconds; uint64_t last_timestamp_ns, capture_sequence_started_ns;
     double mode_start;
     float mode_pressure;
     float history[HISTORY_SAMPLES];
@@ -502,6 +503,14 @@ static int target_at(MdbDemo *d,float x,float y,uint64_t now) {
         for(int i=0;i<4;i++)if(inside(x,y,12,quote_row_y(i),408,94))return TARGET_QUOTE_0+i;}
     return TARGET_NONE;
 }
+static void activate_target(MdbDemo *d,int target,uint64_t now) {
+    if(target==TARGET_GALLERY_CLIP)d->clip_enabled=!d->clip_enabled;
+    else if(target==TARGET_GALLERY_PAUSE||target==TARGET_DASH_PAUSE){advance_clock(d,now);d->paused=!d->paused;}
+    else if(target==TARGET_DASH_MODE)toggle_mode(d,now);
+    else if(target==TARGET_DASH_RESET)reset_dashboard(d,now);
+    else if(target>=TARGET_QUOTE_0&&target<TARGET_QUOTE_0+4){d->selected_product=target-TARGET_QUOTE_0;d->focused_product=d->selected_product;sheet_request(d,1,now);}
+    else if(target==TARGET_SHEET_CLOSE||target==TARGET_BACKDROP){d->focused_product=d->selected_product;sheet_request(d,0,now);}
+}
 static void on_event(void *data,const BoardEvent *e) {
     MdbDemo *d=(MdbDemo*)data;if(!d||!e)return;
     if(e->type==BOARD_EVENT_RESIZE||e->type==BOARD_EVENT_SCALE_CHANGED){if(magic_context_resize(d->magic,e->data.resize.width,e->data.resize.height,e->data.resize.scale)!=MAGIC_OK){d->callback_error=1;board_app_request_quit(d->app);}return;}
@@ -520,12 +529,7 @@ static void on_event(void *data,const BoardEvent *e) {
         d->pressed_pointer = e->data.pointer.pointer_id;
     }
     if(e->type==BOARD_EVENT_POINTER_UP && e->data.pointer.pointer_id == d->pressed_pointer){int t=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);if(e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT&&t==d->pressed_target){
-        if(t==TARGET_GALLERY_CLIP)d->clip_enabled=!d->clip_enabled;
-        else if(t==TARGET_GALLERY_PAUSE||t==TARGET_DASH_PAUSE){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
-        else if(t==TARGET_DASH_MODE){toggle_mode(d,e->timestamp_ns);}
-        else if(t==TARGET_DASH_RESET){reset_dashboard(d,e->timestamp_ns);}
-        else if(t>=TARGET_QUOTE_0&&t<TARGET_QUOTE_0+4){d->selected_product=t-TARGET_QUOTE_0;d->focused_product=d->selected_product;sheet_request(d,1,e->timestamp_ns);}
-        else if(t==TARGET_SHEET_CLOSE||t==TARGET_BACKDROP){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
+        activate_target(d,t,e->timestamp_ns);
     }d->pressed_target=TARGET_NONE;}
     if(e->type==BOARD_EVENT_KEY_DOWN&&!e->data.key.repeat){int k=e->data.key.key;
         if(k==27){if(d->scene==SCENE_QUOTES&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}else board_app_request_quit(d->app);}
@@ -539,8 +543,22 @@ static void on_event(void *data,const BoardEvent *e) {
         else if(d->scene==SCENE_QUOTES&&k==13&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
     }
 }
+static void advance_capture_sequence(MdbDemo *d,uint64_t now) {
+    if(!d||!d->capture_sequence)return;
+    if(!d->capture_sequence_started_ns){d->capture_sequence_started_ns=now;return;}
+    const double elapsed=(double)(now-d->capture_sequence_started_ns)/1000000000.0;
+    if(d->capture_sequence==1){
+        if(d->capture_sequence_step==0&&elapsed>=5.5){activate_target(d,TARGET_DASH_PAUSE,now);d->capture_sequence_step=1;}
+        else if(d->capture_sequence_step==1&&elapsed>=6.6){activate_target(d,TARGET_DASH_PAUSE,now);d->capture_sequence_step=2;}
+        else if(d->capture_sequence_step==2&&elapsed>=8.8){activate_target(d,TARGET_DASH_PAUSE,now);d->capture_sequence_step=3;}
+        else if(d->capture_sequence_step==3&&elapsed>=9.1){activate_target(d,TARGET_DASH_RESET,now);d->capture_sequence_step=4;}
+    }else if(d->capture_sequence==2){
+        if(d->capture_sequence_step==0&&elapsed>=3.0){activate_target(d,TARGET_BACKDROP,now);d->capture_sequence_step=1;}
+        else if(d->capture_sequence_step==1&&elapsed>=4.2){activate_target(d,TARGET_QUOTE_0+1,now);d->capture_sequence_step=2;}
+    }
+}
 static void on_frame(void *data,uint64_t now,double delta) {
-    MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;advance_clock(d,now);
+    MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;advance_clock(d,now);advance_capture_sequence(d,now);
     MagicFrame *mf=NULL;DoodleCanvas *c=NULL;
     if(magic_context_begin_frame(d->magic,&mf)!=MAGIC_OK||!mf){d->callback_error=1;board_app_request_quit(d->app);return;}
     if(doodle_renderer_begin_frame(d->renderer,mf,&c)!=DOODLE_OK||!c){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
@@ -570,12 +588,18 @@ static const char *scene_name(int scene){return scene==SCENE_GALLERY?"Drawing Ga
 static void apply_capture_state(MdbDemo *d) {
     const char *state=getenv("MDB_CAPTURE_STATE");
     if(!state)return;
-    d->capture_freeze=1;
+    const char *live=getenv("MDB_CAPTURE_LIVE");
+    d->capture_freeze=!(live&&strcmp(live,"1")==0);
+    const char *sequence=getenv("MDB_CAPTURE_SEQUENCE");
+    if(sequence&&strcmp(sequence,"dashboard")==0&&d->scene==SCENE_DASHBOARD)d->capture_sequence=1;
+    else if(sequence&&strcmp(sequence,"quotes")==0&&d->scene==SCENE_QUOTES)d->capture_sequence=2;
+    else if(sequence){fprintf(stderr,"unsupported MDB_CAPTURE_SEQUENCE=%s for scene %d\n",sequence,d->scene);d->callback_error=1;}
     if(strcmp(state,"quotes-list")==0){d->focused_product=0;d->selected_product=-1;}
     else if(strcmp(state,"quotes-coffee-mid")==0){d->focused_product=0;d->selected_product=0;d->sheet_progress=0.75f;}
     else if(strcmp(state,"quotes-coffee-open")==0){d->focused_product=0;d->selected_product=0;d->sheet_progress=1.0f;}
     else if(strcmp(state,"quotes-cocoa-open")==0){d->focused_product=1;d->selected_product=1;d->sheet_progress=1.0f;}
     else if(strcmp(state,"dashboard-33")==0){d->seconds=33.0;}
+    else if(strcmp(state,"dashboard-0")==0){d->seconds=0.0;d->paused=0;d->test_mode=0;d->mode_start=0.0;d->mode_pressure=0.0f;}
     else if(strcmp(state,"dashboard-paused")==0){d->seconds=33.0;d->paused=1;}
     else if(strcmp(state,"dashboard-reset-paused")==0){d->seconds=0.0;d->paused=1;}
     else if(strcmp(state,"gallery-0")==0){d->seconds=0.0;}

@@ -29,6 +29,7 @@ public final class MdbDemos {
     private final int scene;
     private final Product[] products;
     private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating, captureFreeze;
+    private int captureSequence, captureSequenceStep;
     private int pressedTarget, pressedPointer, heldKey, focusedProduct, selectedProduct=-1;
     private float pointerX,pointerY,sheetProgress,sheetFrom,sheetTarget;
     private static final int HISTORY_SAMPLES = 61;
@@ -36,7 +37,7 @@ public final class MdbDemos {
     private double seconds, modeStart;
     private float modePressure;
     private long lastSample;
-    private long lastTimestamp,sheetStarted,sheetDuration;
+    private long lastTimestamp,sheetStarted,sheetDuration,captureSequenceStarted;
 
     private MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;}
 
@@ -75,7 +76,7 @@ public final class MdbDemos {
         if(n!=4)throw new IllegalArgumentException("quote fixture needs four products");return result;
     }
 
-    private void frame(){if(closed)return;long now=System.nanoTime();advanceClock(now);SurfaceMetrics m=session.surfaceMetrics();Viewport input=Viewport.fit(m.logicalWidth(),m.logicalHeight(),designWidth(),designHeight());
+    private void frame(){if(closed)return;long now=System.nanoTime();advanceClock(now);advanceCaptureSequence(now);SurfaceMetrics m=session.surfaceMetrics();Viewport input=Viewport.fit(m.logicalWidth(),m.logicalHeight(),designWidth(),designHeight());
         for(MdbEvent e:session.drainEvents(64)){handle(e,input,now);if(closed)return;}
         if (input.sx <= 0 || m.scale() <= 0) return;
         Viewport pixels=input.pixels(m.scale());
@@ -91,13 +92,20 @@ public final class MdbDemos {
     private void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused&&!captureFreeze)seconds+=(now-lastTimestamp)/1_000_000_000.0;lastTimestamp=now;if(scene==DASHBOARD)samplePressure();}
     private void applyCaptureState(String state) {
         if (state == null) return;
-        captureFreeze = true;
+        captureFreeze = !"1".equals(System.getenv("MDB_CAPTURE_LIVE"));
+        String sequence = System.getenv("MDB_CAPTURE_SEQUENCE");
+        if (sequence != null) {
+            if (sequence.equals("dashboard") && scene == DASHBOARD) captureSequence = 1;
+            else if (sequence.equals("quotes") && scene == QUOTES) captureSequence = 2;
+            else throw new IllegalArgumentException("unsupported MDB_CAPTURE_SEQUENCE="+sequence+" for scene "+scene);
+        }
         switch (state) {
             case "quotes-list" -> { focusedProduct=0; selectedProduct=-1; }
             case "quotes-coffee-mid" -> { focusedProduct=0; selectedProduct=0; sheetProgress=.75f; }
             case "quotes-coffee-open" -> { focusedProduct=0; selectedProduct=0; sheetProgress=1; }
             case "quotes-cocoa-open" -> { focusedProduct=1; selectedProduct=1; sheetProgress=1; }
             case "dashboard-33" -> seconds=33;
+            case "dashboard-0" -> { seconds=0; paused=false; testMode=false; modeStart=0; modePressure=0; }
             case "dashboard-paused" -> { seconds=33; paused=true; }
             case "dashboard-reset-paused" -> paused=true;
             case "gallery-0" -> seconds=0;
@@ -133,6 +141,20 @@ public final class MdbDemos {
         if(scene==QUOTES&&(key==13||key==32)&&!sheetVisible()){selectedProduct=focusedProduct;requestSheet(true,now);return;}
         if(scene==QUOTES&&key==13&&sheetVisible()){focusedProduct=selectedProduct;requestSheet(false,now);}}
     private void activate(int target,long now){switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->toggleMode(now);case D_RESET->{resetDashboard(now);}case Q_CLOSE,Q_BACKDROP->{focusedProduct=selectedProduct;requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;requestSheet(true,now);}}}}
+    private void advanceCaptureSequence(long now) {
+        if (captureSequence == 0) return;
+        if (captureSequenceStarted == 0) { captureSequenceStarted = now; return; }
+        double elapsed=(now-captureSequenceStarted)/1_000_000_000.0;
+        if (captureSequence == 1) {
+            if (captureSequenceStep == 0 && elapsed >= 5.5) { activate(D_PAUSE,now); captureSequenceStep=1; }
+            else if (captureSequenceStep == 1 && elapsed >= 6.6) { activate(D_PAUSE,now); captureSequenceStep=2; }
+            else if (captureSequenceStep == 2 && elapsed >= 8.8) { activate(D_PAUSE,now); captureSequenceStep=3; }
+            else if (captureSequenceStep == 3 && elapsed >= 9.1) { activate(D_RESET,now); captureSequenceStep=4; }
+        } else if (captureSequence == 2) {
+            if (captureSequenceStep == 0 && elapsed >= 3.0) { activate(Q_BACKDROP,now); captureSequenceStep=1; }
+            else if (captureSequenceStep == 1 && elapsed >= 4.2) { activate(Q_BASE+1,now); captureSequenceStep=2; }
+        }
+    }
     private int targetAt(float x,float y,long now){if(scene==GALLERY){if(inside(x,y,686,12,128,48))return G_CLIP;if(inside(x,y,826,12,108,48))return G_PAUSE;}
         if(scene==DASHBOARD){if(inside(x,y,12,398,252,68))return D_PAUSE;if(inside(x,y,274,398,252,68))return D_MODE;if(inside(x,y,536,398,252,68))return D_RESET;}
         if (scene == QUOTES && inside(x,y,0,0,432,768)) {

@@ -97,18 +97,28 @@ SHA-256 `63e14ca370309f2794fddef287941f1cdeac79a8f25e77dcb4460abc713bc1d9`.
 
 The reproducible screenshot states are selected at the demo boundary with
 `MDB_CAPTURE_STATE`. Supported values are `quotes-list`,
-`quotes-coffee-mid`, `quotes-coffee-open`, `quotes-cocoa-open`,
+`quotes-coffee-mid`, `quotes-coffee-open`, `quotes-cocoa-open`, `dashboard-0`,
 `dashboard-33`, `dashboard-paused`, `dashboard-reset-paused`, `gallery-0`,
-`gallery-1`, `gallery-2`, `gallery-4`, and `gallery-clip-off`. Each state
-freezes the demo clock after applying the chosen UI state. It does not replace
-the normal interactive launch path.
+`gallery-1`, `gallery-2`, `gallery-4`, and `gallery-clip-off`. By default each
+state freezes the demo clock after applying the chosen UI state. Set
+`MDB_CAPTURE_LIVE=1` to keep its clock moving. The variables do not replace the
+normal interactive launch path.
 
-Current paired refinement PNGs and their per-file hashes are under
+The paired videos use `MDB_CAPTURE_SEQUENCE=dashboard` with
+`MDB_CAPTURE_STATE=dashboard-0` to pause, resume, pause again, and reset through
+the same Dashboard action handler. `MDB_CAPTURE_SEQUENCE=quotes` with
+`MDB_CAPTURE_STATE=quotes-coffee-open` dismisses Coffee through the backdrop
+target, then opens Cocoa through its row target. Both sequences use live
+rendering and deterministic elapsed times; they are capture-only demo hooks.
+Gallery motion needs only `MDB_CAPTURE_STATE=gallery-0` and
+`MDB_CAPTURE_LIVE=1`.
+
+Current paired refinement PNGs and three paired live H.264 videos, with
+per-file hashes and capture provenance, are under
 `artifacts/mdb-m4.5-refinement/`. They were captured from real C and Java
 windows at 2× backing scale. The refinement run was qualified on macOS arm64
 with SDL2 / CPU / Skia and Java 17; Android, iOS, Linux, Windows, and Web remain
-unverified. No refinement MP4s are included in this checkpoint; the historical
-ABI-1 expansion videos below are retained unchanged.
+unverified. The historical ABI-1 expansion videos below are retained unchanged.
 
 Build the current Java/JNI profile with `scripts/build-mdb-jvm-macos-arm64.sh`
 and `scripts/test-mdb-jvm.sh`. For a C consumer, install the development core
