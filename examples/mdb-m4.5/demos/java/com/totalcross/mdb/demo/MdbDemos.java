@@ -28,7 +28,7 @@ public final class MdbDemos {
     private final MdbImage image;
     private final int scene;
     private final Product[] products;
-    private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating;
+    private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating, captureFreeze;
     private int pressedTarget, pressedPointer, heldKey, focusedProduct, selectedProduct=-1;
     private float pointerX,pointerY,sheetProgress,sheetFrom,sheetTarget;
     private static final int HISTORY_SAMPLES = 61;
@@ -53,13 +53,15 @@ public final class MdbDemos {
         if(args.length<1||args.length>2){System.err.println("usage: MdbDemos gallery|dashboard|quotes [assets-directory]");System.exit(2);}
         int scene=switch(args[0]){case "gallery"->GALLERY;case "dashboard"->DASHBOARD;case "quotes"->QUOTES;default->throw new IllegalArgumentException("unknown scene: "+args[0]);};
         Path assets=Path.of(args.length==2?args[1]:"examples/mdb-m4.5/demos/assets");
-        byte[] png=Files.readAllBytes(assets.resolve("alpha-gradient.png")); Product[] products=readFixture(assets.resolve("quotes-fixture.txt"));
+        byte[] png=Files.readAllBytes(assets.resolve("pixel-landscape.png")); Product[] products=readFixture(assets.resolve("quotes-fixture.txt"));
         int width=scene==GALLERY?960:(scene==DASHBOARD?800:432),height=scene==GALLERY?600:(scene==DASHBOARD?480:768);
         String title="MDB "+(scene==GALLERY?"Drawing Gallery":scene==DASHBOARD?"Embedded Dashboard":"Quotes")+" · Java";
         long caps=MdbSession.CAP_OWNED_WINDOW|MdbSession.CAP_CPU|MdbSession.CAP_SKIA|MdbSession.CAP_PNG_IMAGE|
-            MdbSession.CAP_TEXT|MdbSession.CAP_POINTER_INPUT|MdbSession.CAP_FRAME_DISCARD;
+            MdbSession.CAP_TEXT|MdbSession.CAP_POINTER_INPUT|MdbSession.CAP_FRAME_DISCARD|
+            MdbSession.CAP_WEIGHTED_TEXT|MdbSession.CAP_FILL_POLYGON;
         try(MdbSession session=MdbRuntime.open(caps,width,height,title);MdbImage image=session.createPngImage(png,0,png.length)){
             MdbDemos demo=new MdbDemos(session,image,scene,products);
+            demo.applyCaptureState(System.getenv("MDB_CAPTURE_STATE"));
             System.out.printf("MDB Java %s %dx%d; Esc exits%n",args[0],width,height);
             session.runFrames(Integer.MAX_VALUE,demo::frame);
         }
@@ -86,7 +88,26 @@ public final class MdbDemos {
     }
     private float designWidth(){return scene==GALLERY?960:(scene==DASHBOARD?800:432);}
     private float designHeight(){return scene==GALLERY?600:(scene==DASHBOARD?480:768);}
-    private void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused)seconds+=(now-lastTimestamp)/1_000_000_000.0;lastTimestamp=now;if(scene==DASHBOARD)samplePressure();}
+    private void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused&&!captureFreeze)seconds+=(now-lastTimestamp)/1_000_000_000.0;lastTimestamp=now;if(scene==DASHBOARD)samplePressure();}
+    private void applyCaptureState(String state) {
+        if (state == null) return;
+        captureFreeze = true;
+        switch (state) {
+            case "quotes-list" -> { focusedProduct=0; selectedProduct=-1; }
+            case "quotes-coffee-mid" -> { focusedProduct=0; selectedProduct=0; sheetProgress=.75f; }
+            case "quotes-coffee-open" -> { focusedProduct=0; selectedProduct=0; sheetProgress=1; }
+            case "quotes-cocoa-open" -> { focusedProduct=1; selectedProduct=1; sheetProgress=1; }
+            case "dashboard-33" -> seconds=33;
+            case "dashboard-paused" -> { seconds=33; paused=true; }
+            case "dashboard-reset-paused" -> paused=true;
+            case "gallery-0" -> seconds=0;
+            case "gallery-1" -> seconds=1;
+            case "gallery-2", "gallery-clip-off" -> seconds=2;
+            case "gallery-4" -> seconds=0;
+            default -> throw new IllegalArgumentException("unknown MDB_CAPTURE_STATE="+state);
+        }
+        if (state.equals("gallery-clip-off")) clipEnabled=false;
+    }
     private void handle(MdbEvent e,Viewport viewport,long now){
         if(e.type==MdbEvent.QUIT){close();return;}
         if(e.type==MdbEvent.POINTER_MOVE||e.type==MdbEvent.POINTER_DOWN||e.type==MdbEvent.POINTER_UP){if (viewport.sx <= 0) {pressedTarget=NONE;return;} pointerX=(e.x-viewport.tx)/viewport.sx;pointerY=(e.y-viewport.ty)/viewport.sy;pointerValid=true;}
@@ -112,8 +133,8 @@ public final class MdbDemos {
         if(scene==QUOTES&&(key==13||key==32)&&!sheetVisible()){selectedProduct=focusedProduct;requestSheet(true,now);return;}
         if(scene==QUOTES&&key==13&&sheetVisible()){focusedProduct=selectedProduct;requestSheet(false,now);}}
     private void activate(int target,long now){switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->toggleMode(now);case D_RESET->{resetDashboard(now);}case Q_CLOSE,Q_BACKDROP->{focusedProduct=selectedProduct;requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;requestSheet(true,now);}}}}
-    private int targetAt(float x,float y,long now){if(scene==GALLERY){if(inside(x,y,682,28,122,52))return G_CLIP;if(inside(x,y,818,28,116,52))return G_PAUSE;}
-        if(scene==DASHBOARD){if(inside(x,y,18,412,244,56))return D_PAUSE;if(inside(x,y,278,412,244,56))return D_MODE;if(inside(x,y,538,412,244,56))return D_RESET;}
+    private int targetAt(float x,float y,long now){if(scene==GALLERY){if(inside(x,y,686,12,128,48))return G_CLIP;if(inside(x,y,826,12,108,48))return G_PAUSE;}
+        if(scene==DASHBOARD){if(inside(x,y,12,398,252,68))return D_PAUSE;if(inside(x,y,274,398,252,68))return D_MODE;if(inside(x,y,536,398,252,68))return D_RESET;}
         if (scene == QUOTES && inside(x,y,0,0,432,768)) {
             updateSheet(now);
             if (sheetVisible()) {
@@ -165,15 +186,39 @@ public final class MdbDemos {
     private boolean sheetVisible(){return sheetProgress>.001f||sheetAnimating;}
     private void requestSheet(boolean open,long now){updateSheet(now);if(open&&selectedProduct<0)selectedProduct=focusedProduct;sheetFrom=sheetProgress;sheetTarget=open?1:0;sheetStarted=now;sheetDuration=(long)((open?280_000_000:220_000_000)*Math.abs(sheetTarget-sheetFrom));sheetAnimating=sheetDuration>0;if(!sheetAnimating)sheetProgress=sheetTarget;}
 
-    private void drawGallery(MdbFrame f){float phase=(float)(seconds%4),radius=galleryRadius();rect(f,0,0,960,600,PAPER);label(f,"Magic Doodle Board",28,42,27,NAVY);label(f,"Java  ·  SDL2 / CPU",520,42,12,NAVY);label(f,"Drawing Gallery",31,111,17,NAVY);
-        round(f,682,28,122,52,18,clipEnabled?NAVY:MUTED);label(f,clipEnabled?"Clip: On":"Clip: Off",700,60,15,WHITE);round(f,818,28,116,52,18,paused?GOLD:CORAL);label(f,paused?"Resume":"Pause",840,60,15,NAVY);
-        round(f,36,138,888,352,24,NAVY);if(clipEnabled){f.save();f.clipRect(36,138,888,352);}
-        label(f,"Magic",72,235,66,WHITE);label(f,"Doodle",72,303,66,GOLD);label(f,"Board",72,371,66,WHITE);round(f,75,391,243,15,7,CORAL);round(f,75,419,190,10,5,MINT);
-        f.save();f.translate(520,310);for(int i=0;i<12;i++){double a=Math.toRadians(i*30+phase*90);line(f,(float)Math.cos(a)*96,(float)Math.sin(a)*96,(float)Math.cos(a)*290,(float)Math.sin(a)*290,2,0xB3E3EBF4);}f.restore();
-        f.save();f.translate(520,310);f.rotate(phase*90);round(f,-104,-104,208,208,radius*208,0xCCD5BF76);round(f,-88,-88,176,176,radius*176,GOLD);f.restore();circle(f,520,310,10,MINT);round(f,365,174,54,54,27,CORAL);round(f,640,384,43,43,21,MINT);
-        f.drawImage(image,757,174,124,124);label(f,"Square  /  rounded square  /  circle",680,324,14,PALE);label(f,"4 second morph · one turn per cycle",680,348,12,PALE);if(clipEnabled)f.restore();
-        label(f,"Magic Doodle Board",28,42,27,NAVY);label(f,"Java  ·  SDL2 / CPU",520,42,12,NAVY);label(f,"Drawing Gallery",31,111,17,NAVY);round(f,682,28,122,52,18,clipEnabled?NAVY:MUTED);label(f,clipEnabled?"Clip: On":"Clip: Off",700,60,15,WHITE);round(f,818,28,116,52,18,paused?GOLD:CORAL);label(f,paused?"Resume":"Pause",840,60,15,NAVY);
-        round(f,36,510,284,64,16,CARD);round(f,338,510,284,64,16,CARD);round(f,640,510,284,64,16,CARD);label(f,"Shapes",56,535,15,NAVY);round(f,58,544,35,20,5,CORAL);circle(f,120,554,12,GOLD);round(f,151,542,30,24,3,MINT);label(f,"Clipping",358,535,15,NAVY);circle(f,390,556,14,MINT);line(f,424,544,452,568,4,NAVY);line(f,452,544,424,568,4,NAVY);label(f,"Nearest PNG",660,535,15,NAVY);f.drawImage(image,824,515,54,54);}
+    private void drawGallery(MdbFrame f) {
+        float phase = (float)(seconds % 4), radius = galleryRadius();
+        rect(f,0,0,960,600,PAPER);
+        bold(f,"Drawing Gallery",26,30,22,NAVY);
+        round(f,686,12,128,48,16,clipEnabled?NAVY:MUTED);
+        label(f,clipEnabled?"Clip: On":"Clip: Off",704,42,15,WHITE);
+        round(f,826,12,108,48,16,paused?GOLD:CORAL);
+        label(f,paused?"Resume":"Pause",846,42,15,NAVY);
+        round(f,24,82,912,360,15,NAVY);
+        if(clipEnabled){f.save();f.clipRect(24,82,912,360);}
+        bold(f,"Magic",56,158,62,WHITE);bold(f,"Doodle",56,220,62,GOLD);bold(f,"Board",56,282,62,WHITE);
+        round(f,58,316,214,14,7,CORAL);round(f,58,344,166,10,5,MINT);
+        f.fillPolygon(new float[]{278,355,324,276,370,355},0,3,CORAL);
+        circle(f,393,346,18,MINT);
+        f.save();f.translate(560,228);f.rotate(-24);round(f,-61,-61,122,122,0,0xDDF1806A);f.restore();
+        outlineRoundRect(f,398,166,148,148,20,8,WHITE,NAVY);
+        f.save();f.translate(512,251);f.rotate(phase*90);round(f,-78,-78,156,156,radius*156,GOLD);f.restore();
+        f.drawImage(image,727,105,142,142);circle(f,641,371,18,MINT);
+        f.save();f.clipRect(720,280,216,162);
+        for(int band=0;band<3;band++)for(int i=0;i<12;i++){
+            double a=Math.toRadians(180+i*90.0/11);float r1=168-band*34,r2=r1-27;
+            line(f,890+(float)Math.cos(a)*r1,436+(float)Math.sin(a)*r1,
+                890+(float)Math.cos(a)*r2,436+(float)Math.sin(a)*r2,25,
+                band==0?MINT:band==1?GOLD:CORAL);
+        }
+        f.restore();if(clipEnabled)f.restore();
+        round(f,24,460,300,122,13,CARD);round(f,336,460,282,122,13,CARD);round(f,630,460,306,122,13,CARD);
+        bold(f,"Shapes",42,487,18,NAVY);round(f,43,505,56,56,10,CORAL);circle(f,133,533,28,GOLD);
+        f.fillPolygon(new float[]{177,560,205,506,233,560},0,3,MINT);
+        bold(f,"Clipping",354,487,18,NAVY);f.save();f.clipRect(359,503,232,63);
+        for(int i=-4;i<12;i++)line(f,360+i*22,566,404+i*22,503,7,MINT);f.restore();
+        bold(f,"Image",648,487,18,NAVY);f.drawImage(image,741,488,84,84);
+    }
 
     private static int pressureTenths(float value) {
         return (int)Math.floor(Math.min(12, Math.max(0, value))*10 + 0.5f);
@@ -195,30 +240,57 @@ public final class MdbDemos {
         for (int k=0; k<=6; k++) {
             double angle = Math.toRadians(135+k*45);
             label(f, Integer.toString(k*2), cx+(float)Math.cos(angle)*116-7,
-                cy+(float)Math.sin(angle)*116+6, 15, WHITE);
+                cy+(float)Math.sin(angle)*116+6, 19, WHITE);
         }
-        center(f, (tenths/10)+"."+(tenths%10), cx, 251, 76, MINT);
-        center(f, "bar", cx, 284, 28, WHITE);
+        centerBold(f, (tenths/10)+"."+(tenths%10), cx, 251, 76, MINT);
+        centerBold(f, "bar", cx, 284, 28, WHITE);
     }
 
-    private void drawDashboard(MdbFrame f){float value=pressure(seconds);rect(f,0,0,800,480,DARK);center(f,"Embedded Dashboard",400,38,36,WHITE);rect(f,0,50,800,3,CORAL);round(f,454,70,322,72,18,0xFF1B3555);label(f,"Temperature",474,98,15,WHITE);label(f,String.format(java.util.Locale.US,"%.0f °C",slow(seconds,new float[]{22,24,26,29,27,25,23})),645,114,24,GOLD);
-        round(f,454,153,322,72,18,0xFF1B3555);label(f,"Load",474,181,15,WHITE);label(f,String.format(java.util.Locale.US,"%.0f %%",slow(seconds,new float[]{18,34,48,62,55,30,22})),645,197,24,MINT);
-        round(f,454,236,322,169,18,0xFF1B3555);label(f,"Last 30 s",472,261,14,WHITE);f.save();f.clipRect(474,271,282,116);for(int i=0;i<=6;i++)line(f,476,280+i*16,754,280+i*16,1,0x334F7294);long first=Math.max(0,lastSample-(HISTORY_SAMPLES-1));
-        for(long tick=first+1;tick<=lastSample;tick++){
-            float x1=476+(tick-1-first)*278.0f/60;
-            float x2=476+(tick-first)*278.0f/60;
-            float y1=383-history[(int)((tick-1)%HISTORY_SAMPLES)]*8.2f;
-            float y2=383-history[(int)(tick%HISTORY_SAMPLES)]*8.2f;
-            line(f,x1,y1,x2,y2,2,MINT);
+    private void drawDashboard(MdbFrame f) {
+        float value=pressure(seconds);rect(f,0,0,800,480,DARK);
+        centerBold(f,"Embedded Dashboard",400,38,36,WHITE);rect(f,0,50,800,3,CORAL);
+        round(f,404,68,384,73,12,0xFF1B3555);bold(f,"Temperature",423,114,24,WHITE);
+        line(f,623,82,623,127,2,0xFF8BC4E8);
+        boldRight(f,String.format(java.util.Locale.US,"%.0f °C",slow(seconds,new float[]{22,24,26,29,27,25,23})),770,121,38,GOLD);
+        round(f,404,151,384,73,12,0xFF1B3555);bold(f,"Load",423,197,24,WHITE);
+        line(f,623,165,623,210,2,0xFF8BC4E8);
+        boldRight(f,String.format(java.util.Locale.US,"%.0f %%",slow(seconds,new float[]{18,34,48,62,55,30,22})),770,204,38,MINT);
+        round(f,404,235,384,137,12,0xFF1B3555);bold(f,"Last 30 s",422,263,21,WHITE);
+        f.save();f.clipRect(422,277,348,78);for(int i=0;i<=4;i++)line(f,422,277+i*19.5f,770,277+i*19.5f,1,0x334F7294);
+        long first=Math.max(0,lastSample-(HISTORY_SAMPLES-1));
+        float[] xy=new float[HISTORY_SAMPLES*2+4];int n=0;xy[n++]=422;xy[n++]=355;
+        for(long tick=first;tick<=lastSample;tick++){
+            xy[n++]=422+(tick-first)*348.0f/60;
+            xy[n++]=355-history[(int)(tick%HISTORY_SAMPLES)]*6.5f;
         }
-        f.restore();line(f,474,386,758,386,2,PALE);line(f,474,278,474,386,2,PALE);drawGauge(f,value);
-        round(f,18,412,244,56,14,CORAL);round(f,278,412,244,56,14,GOLD);round(f,538,412,244,56,14,MINT);center(f,paused?"Resume":"Pause",140,449,19,WHITE);center(f,testMode?"Mode: Test":"Mode: Normal",400,449,17,NAVY);center(f,"Reset",660,449,19,NAVY);}
+        xy[n++]=422+(lastSample-first)*348.0f/60;xy[n++]=355;
+        if(n>=6)f.fillPolygon(xy,0,n/2,0x9935D6B3);
+        for(long tick=first+1;tick<=lastSample;tick++){
+            float x1=422+(tick-1-first)*348.0f/60,x2=422+(tick-first)*348.0f/60;
+            float y1=355-history[(int)((tick-1)%HISTORY_SAMPLES)]*6.5f;
+            float y2=355-history[(int)(tick%HISTORY_SAMPLES)]*6.5f;
+            line(f,x1,y1,x2,y2,2.5f,MINT);
+        }
+        f.restore();line(f,422,355,770,355,2,PALE);line(f,422,277,422,355,2,PALE);
+        drawGauge(f,value);
+        round(f,12,398,252,68,12,CORAL);round(f,274,398,252,68,12,GOLD);round(f,536,398,252,68,12,MINT);
+        centerBold(f,paused?"Resume":"Pause",138,442,31,WHITE);
+        centerBold(f,"Mode",400,432,29,NAVY);center(f,testMode?"Test":"Normal",400,454,14,NAVY);
+        centerBold(f,"Reset",662,442,31,NAVY);
+    }
 
     private static float change(Product p,int start){return (p.points[29]-p.points[start])*100/p.points[start];}
     private static float low(Product p){float v=p.points[0];for(float x:p.points)v=Math.min(v,x);return v;}
     private static float high(Product p){float v=p.points[0];for(float x:p.points)v=Math.max(v,x);return v;}
     private static String money(float v){long whole=(long)Math.floor(v),cents=Math.round((v-whole)*100);return String.format(java.util.Locale.US,"R$%,d.%02d",whole,cents);}
     private static void spark(MdbFrame f,Product p,float x,float y,float w,float h,int start,int color){float lo=p.points[start],hi=lo;for(int i=start;i<30;i++){lo=Math.min(lo,p.points[i]);hi=Math.max(hi,p.points[i]);}if(hi-lo<.01f)hi=lo+1;for(int i=start+1;i<30;i++){float x1=x+(i-start-1)*w/(29-start),x2=x+(i-start)*w/(29-start),y1=y+h-(p.points[i-1]-lo)*h/(hi-lo),y2=y+h-(p.points[i]-lo)*h/(hi-lo);line(f,x1,y1,x2,y2,2.2f,color);}}
+    private static void sparkArea(MdbFrame f,Product p,float x,float y,float w,float h,int start,int areaColor){
+        float lo=p.points[start],hi=lo;for(int i=start;i<30;i++){lo=Math.min(lo,p.points[i]);hi=Math.max(hi,p.points[i]);}if(hi-lo<.01f)hi=lo+1;
+        float[] xy=new float[(30-start+2)*2];int n=0;xy[n++]=x;xy[n++]=y+h;
+        for(int i=start;i<30;i++){xy[n++]=x+(i-start)*w/(29-start);xy[n++]=y+h-(p.points[i]-lo)*h/(hi-lo);}
+        xy[n++]=x+w;xy[n++]=y+h;f.fillPolygon(xy,0,n/2,areaColor);
+        for(int i=start+1;i<30;i++){float x1=x+(i-start-1)*w/(29-start),x2=x+(i-start)*w/(29-start),y1=y+h-(p.points[i-1]-lo)*h/(hi-lo),y2=y+h-(p.points[i]-lo)*h/(hi-lo);line(f,x1,y1,x2,y2,2.7f,NAVY);}
+    }
     private static final int[] PRODUCT_TILE = {GOLD, CORAL, GOLD, MINT};
     private static final int[] PRODUCT_INK = {0xFF6B3F23, 0xFF793821, 0xFF217153, 0xFF217153};
 
@@ -253,13 +325,13 @@ public final class MdbDemos {
     private static float quoteRowY(int item) { return 194 + 107*item; }
     private static float sheetTop(float progress) { return 768 - 652.8f*progress; }
 
-    private static void quoteChange(MdbFrame f, float value, float right, float y,
-                                    float height, float size) {
+    private void quoteChange(MdbFrame f, float value, float right, float y,
+                             float height, float size) {
         String text = String.format(java.util.Locale.US, "%+.2f%%", value);
-        float advance = f.measureText(text, size);
+        float advance = session.measureText(text, "Roboto", size, 700);
         round(f, right-advance-20, y, advance+20, height, height/2,
             value >= 0 ? 0xFFDDF4E8 : 0xFFFCE2D9);
-        label(f, text, right-advance-10, y+(height+size)/2-2, size,
+        bold(f, text, right-advance-10, y+(height+size)/2-2, size,
             value >= 0 ? GREEN : RED);
     }
 
@@ -268,8 +340,8 @@ public final class MdbDemos {
         round(f, 24, 39, 56, 25, 9, GOLD);
         circle(f, 41, 29, 10, GREEN);
         circle(f, 63, 26, 12, GREEN);
-        label(f, "Quotes", 24, 128, 46, NAVY);
-        label(f, "Last 7 days", 24, 163, 24, NAVY);
+        bold(f, "Quotes", 24, 128, 46, NAVY);
+        bold(f, "Last 7 days", 24, 163, 24, NAVY);
         for (int i=0; i<4; i++) {
             Product item = products[i];
             float y = quoteRowY(i);
@@ -278,9 +350,9 @@ public final class MdbDemos {
             if (focusedProduct == i) round(f, 12, y, 408, 94, 13, NAVY);
             round(f, 14, y+2, 404, 90, 11, CARD);
             productIcon(f, i, 24, y+19);
-            label(f, item.name, 91, y+55, 22, NAVY);
+            bold(f, item.name, 91, y+55, 22, NAVY);
             spark(f, item, 187, y+34, 75, 32, 23, delta >= 0 ? GREEN : RED);
-            label(f, price, 408-f.measureText(price,20), y+38, 20, NAVY);
+            bold(f, price, 408-session.measureText(price,"Roboto",20,700), y+38, 20, NAVY);
             quoteChange(f, delta, 408, y+49, 27, 16);
         }
         label(f, "Simulated data", 20, 744, 14, NAVY);
@@ -308,23 +380,23 @@ public final class MdbDemos {
         line(f, 389, 35, 403, 49, 2, NAVY);
         line(f, 403, 35, 389, 49, 2, NAVY);
         productIcon(f, selectedProduct, 24, 58);
-        label(f, item.name, 96, 103, 36, NAVY);
-        label(f, money(item.points[29]), 24, 178, 40, NAVY);
+        bold(f, item.name, 96, 103, 36, NAVY);
+        bold(f, money(item.points[29]), 24, 178, 40, NAVY);
         quoteChange(f, delta, 408, 145, 33, 19);
-        label(f, "Last 30 days", 24, 226, 23, NAVY);
-        spark(f, item, 22, 248, 388, 196, 0, NAVY);
+        bold(f, "Last 30 days", 24, 226, 23, NAVY);
+        sparkArea(f, item, 22, 248, 388, 196, 0, delta >= 0 ? 0xA683D5BF : 0xA6F1806A);
         round(f, 16, 468, 400, 80, 12, 0xFFEDE6D9);
         line(f, 150, 481, 150, 535, 1, MUTED);
         line(f, 286, 481, 286, 535, 1, MUTED);
         label(f, "Low", 28, 491, 14, NAVY);
         label(f, "High", 162, 491, 14, NAVY);
         label(f, "Change", 298, 491, 14, NAVY);
-        label(f, money(low(item)), 28, 524, 19, NAVY);
-        label(f, money(high(item)), 162, 524, 19, NAVY);
-        label(f, String.format(java.util.Locale.US, "%+.2f%%", delta),
+        bold(f, money(low(item)), 28, 524, 19, NAVY);
+        bold(f, money(high(item)), 162, 524, 19, NAVY);
+        bold(f, String.format(java.util.Locale.US, "%+.2f%%", delta),
             298, 524, 19, delta >= 0 ? GREEN : RED);
-        label(f, "Simulated data", 20, 625, 14, NAVY);
         f.restore();
+        label(f, "Simulated data", 20, 747, 14, NAVY);
     }
 
     private void drawQuotes(MdbFrame f,long now){drawQuotesList(f);if(sheetVisible())drawQuoteSheet(f,now);}
@@ -333,8 +405,17 @@ public final class MdbDemos {
     private static void round(MdbFrame f,float x,float y,float w,float h,float r,int c){f.drawRoundRect(x,y,w,h,r,c);}
     private static void circle(MdbFrame f,float x,float y,float r,int c){f.drawRoundRect(x-r,y-r,r*2,r*2,r,c);}
     private static void line(MdbFrame f,float x1,float y1,float x2,float y2,float width,int c){f.drawLine(x1,y1,x2,y2,width,c);}
+    private static void outlineRoundRect(MdbFrame f,float x,float y,float w,float h,
+                                         float r,float width,int c,int background){
+        float half=width*0.5f;
+        round(f,x-half,y-half,w+width,h+width,r+half,c);
+        round(f,x+half,y+half,w-width,h-width,Math.max(0,r-half),background);
+    }
     private static void label(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawLabel(s,x,baseline,size,c);}
     private static void center(MdbFrame f,String s,float x,float baseline,float size,int c){label(f,s,x-f.measureText(s,size)/2,baseline,size,c);}
+    private static void bold(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawText(s,x,baseline,"Roboto",size,700,c);}
+    private void centerBold(MdbFrame f,String s,float x,float baseline,float size,int c){bold(f,s,x-session.measureText(s,"Roboto",size,700)/2,baseline,size,c);}
+    private void boldRight(MdbFrame f,String s,float right,float baseline,float size,int c){bold(f,s,right-session.measureText(s,"Roboto",size,700),baseline,size,c);}
 
     private record Viewport(float sx,float sy,float tx,float ty){
         static Viewport fit(float w,float h,float dw,float dh){float s=Math.min(w/dw,h/dh);return new Viewport(s,s,(w-dw*s)/2,(h-dh*s)/2);}

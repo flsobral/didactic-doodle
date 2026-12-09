@@ -34,7 +34,7 @@ typedef struct MdbProduct { char name[24]; float points[30]; } MdbProduct;
 typedef struct MdbDemo {
     BoardBackend *backend; BoardApp *app; MagicContext *magic;
     DoodleRenderer *renderer; DoodleImage *image;
-    int scene; int callback_error; int clip_enabled; int paused; int test_mode;
+    int scene; int callback_error; int clip_enabled; int paused; int test_mode; int capture_freeze;
     int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
     float pointer_x, pointer_y; int pointer_valid;
     double seconds; uint64_t last_timestamp_ns;
@@ -81,6 +81,33 @@ static void centered(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,float 
         doodle_text_layout_release(layout);
     } else d->callback_error=1;
 }
+static void weighted_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
+                           float baseline,float size,uint32_t col,uint32_t weight) {
+    DoodleTextLayout *layout=NULL;
+    DoodleResult result=doodle_text_layout_create_weighted(d->renderer,text,
+        (DoodleTextStyle){color(col),size,"Roboto"},weight,&layout);
+    if(result!=DOODLE_OK){d->callback_error=1;return;}
+    result=doodle_canvas_draw_text_layout(c,layout,x,baseline);
+    if(result!=DOODLE_OK)d->callback_error=1;
+    doodle_text_layout_release(layout);
+}
+static void bold_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
+                       float baseline,float size,uint32_t col) {
+    weighted_label(d,c,text,x,baseline,size,col,700U);
+}
+static float weighted_advance(MdbDemo *d,const char *text,float size,uint32_t weight) {
+    DoodleTextLayout *layout=NULL;
+    DoodleTextMetrics metrics={sizeof(metrics),DOODLE_ABI_VERSION};
+    DoodleResult result=doodle_text_layout_create_weighted(d->renderer,text,
+        (DoodleTextStyle){color(NAVY),size,"Roboto"},weight,&layout);
+    if(result==DOODLE_OK){result=doodle_text_layout_query_metrics(layout,DOODLE_ABI_VERSION,&metrics);doodle_text_layout_release(layout);}
+    if(result!=DOODLE_OK)d->callback_error=1;
+    return metrics.advance;
+}
+static void centered_bold(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,
+                          float baseline,float size,uint32_t col) {
+    bold_label(d,c,text,cx-weighted_advance(d,text,size,700U)*0.5f,baseline,size,col);
+}
 static int inside(float x,float y,float left,float top,float w,float h) {
     return x>=left && y>=top && x<=left+w && y<=top+h;
 }
@@ -108,20 +135,27 @@ static int load_quotes(MdbDemo *d,const char *path) {
     }
     fclose(f); return n==4;
 }
-static void register_roboto(const char *path) {
+static int register_roboto(const char *regular_path, const char *bold_path) {
 #ifdef __APPLE__
-    CFURLRef url=CFURLCreateFromFileSystemRepresentation(kCFAllocatorDefault,(const UInt8*)path,
-                                                         (CFIndex)strlen(path),false);
-    if(url) { CFErrorRef error=NULL; (void)CTFontManagerRegisterFontsForURL(url,kCTFontManagerScopeProcess,&error);
-        if(error) CFRelease(error); CFRelease(url); }
+    const char *paths[2]={regular_path,bold_path};
+    for(int i=0;i<2;i++) {
+        CFURLRef url=CFURLCreateFromFileSystemRepresentation(kCFAllocatorDefault,
+            (const UInt8*)paths[i],(CFIndex)strlen(paths[i]),false);
+        if(!url)return 0;
+        CFErrorRef error=NULL;
+        Boolean registered=CTFontManagerRegisterFontsForURL(url,kCTFontManagerScopeProcess,&error);
+        if(error)CFRelease(error);CFRelease(url);
+        if(!registered)return 0;
+    }
+    return 1;
 #else
-    (void)path;
+    (void)regular_path;(void)bold_path;return 1;
 #endif
 }
 static void sample_pressure(MdbDemo *d);
 
 static void advance_clock(MdbDemo *d,uint64_t now) {
-    if(d->last_timestamp_ns && now>=d->last_timestamp_ns && !d->paused)
+    if(d->last_timestamp_ns && now>=d->last_timestamp_ns && !d->paused && !d->capture_freeze)
         d->seconds+=(double)(now-d->last_timestamp_ns)/1000000000.0;
     d->last_timestamp_ns=now;
     if (d->scene == SCENE_DASHBOARD) sample_pressure(d);
@@ -206,38 +240,46 @@ static void draw_gallery(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
     const float phase=(float)fmod(d->seconds,4.0); const float radius=gallery_radius(d->seconds);
     (void)now;
     rect(c,0,0,960,600,PAPER);
-    label(c,"Magic Doodle Board",28,42,27,NAVY);label(c,"C  ·  SDL2 / CPU",520,42,12,NAVY); label(c,"Drawing Gallery",31,111,17,NAVY);
-    round_rect(c,682,28,122,52,18,d->clip_enabled?NAVY:MUTED);
-    label(c,d->clip_enabled?"Clip: On":"Clip: Off",700,60,15,WHITE);
-    round_rect(c,818,28,116,52,18,d->paused?GOLD:CORAL);
-    label(c,d->paused?"Resume":"Pause",840,60,15,NAVY);
-    round_rect(c,36,138,888,352,24,NAVY);
-    if(d->clip_enabled){doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){36,138,888,352});}
-    label(c,"Magic",72,235,66,WHITE); label(c,"Doodle",72,303,66,GOLD); label(c,"Board",72,371,66,WHITE);
-    round_rect(c,75,391,243,15,7,CORAL); round_rect(c,75,419,190,10,5,MINT);
-    /* Rays deliberately cross the artboard edge so the Clip control has visible work to do. */
-    for(int i=0;i<12;i++){float a=(float)i*30.0f+phase*90.0f;float r=a*0.01745329252f;
-        line(c,520+cosf(r)*96,310+sinf(r)*96,520+cosf(r)*290,310+sinf(r)*290,2.0f,0xB3E3EBF4);}
-    doodle_canvas_save(c); doodle_canvas_translate(c,520,310); doodle_canvas_rotate(c,phase*90.0f);
-    round_rect(c,-104,-104,208,208,radius*208.0f,0xCCD5BF76);
-    round_rect(c,-88,-88,176,176,radius*176.0f,GOLD);
+    bold_label(d,c,"Drawing Gallery",26,30,22,NAVY);
+    round_rect(c,686,12,128,48,16,d->clip_enabled?NAVY:MUTED);
+    label(c,d->clip_enabled?"Clip: On":"Clip: Off",704,42,15,WHITE);
+    round_rect(c,826,12,108,48,16,d->paused?GOLD:CORAL);
+    label(c,d->paused?"Resume":"Pause",846,42,15,NAVY);
+    round_rect(c,24,82,912,360,15,NAVY);
+    if(d->clip_enabled){doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){24,82,912,360});}
+    bold_label(d,c,"Magic",56,158,62,WHITE);
+    bold_label(d,c,"Doodle",56,220,62,GOLD);
+    bold_label(d,c,"Board",56,282,62,WHITE);
+    round_rect(c,58,316,214,14,7,CORAL);round_rect(c,58,344,166,10,5,MINT);
+    DoodlePoint triangle[3]={{278,355},{324,276},{370,355}};
+    if(doodle_canvas_fill_polygon(c,triangle,3,color(CORAL))!=DOODLE_OK)d->callback_error=1;
+    circle(c,393,346,18,MINT);
+    doodle_canvas_save(c);doodle_canvas_translate(c,560,228);doodle_canvas_rotate(c,-24);
+    round_rect(c,-61,-61,122,122,0,0xDDF1806A);doodle_canvas_restore(c);
+    doodle_canvas_draw_round_rect(c,(DoodleRect){398,166,148,148},20,
+        (DoodlePaint){color(WHITE),8.0f,DOODLE_PAINT_STROKE});
+    doodle_canvas_save(c);doodle_canvas_translate(c,512,251);doodle_canvas_rotate(c,phase*90.0f);
+    round_rect(c,-78,-78,156,156,radius*156.0f,GOLD);doodle_canvas_restore(c);
+    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){720,280,216,162});
+    for(int band=0;band<3;band++)for(int i=0;i<12;i++){
+        float a=(180.0f+(float)i*90.0f/11.0f)*0.01745329252f;
+        float r1=168.0f-(float)band*34.0f,r2=r1-27.0f;
+        line(c,890+cosf(a)*r1,436+sinf(a)*r1,890+cosf(a)*r2,436+sinf(a)*r2,25,
+            band==0?MINT:(band==1?GOLD:CORAL));
+    }
     doodle_canvas_restore(c);
-    circle(c,520,310,10,MINT); round_rect(c,365,174,54,54,27,CORAL); round_rect(c,640,384,43,43,21,MINT);
-    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){757,174,124,124},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
-        d->callback_error=1;
-    label(c,"Square  /  rounded square  /  circle",680,324,14,PALE);
-    label(c,"4 second morph  ·  one turn per cycle",680,348,12,PALE);
-    if(d->clip_enabled) doodle_canvas_restore(c);
-    /* Controls stay above uncropped artwork when the clip is turned off. */
-    label(c,"Magic Doodle Board",28,42,27,NAVY);label(c,"C  ·  SDL2 / CPU",520,42,12,NAVY);label(c,"Drawing Gallery",31,111,17,NAVY);
-    round_rect(c,682,28,122,52,18,d->clip_enabled?NAVY:MUTED);label(c,d->clip_enabled?"Clip: On":"Clip: Off",700,60,15,WHITE);
-    round_rect(c,818,28,116,52,18,d->paused?GOLD:CORAL);label(c,d->paused?"Resume":"Pause",840,60,15,NAVY);
-    round_rect(c,36,510,284,64,16,CARD); round_rect(c,338,510,284,64,16,CARD); round_rect(c,640,510,284,64,16,CARD);
-    label(c,"Shapes",56,535,15,NAVY); round_rect(c,58,544,35,20,5,CORAL); circle(c,120,554,12,GOLD); round_rect(c,151,542,30,24,3,MINT);
-    label(c,"Clipping",358,535,15,NAVY); circle(c,390,556,14,MINT); line(c,424,544,452,568,4,NAVY); line(c,452,544,424,568,4,NAVY);
-    label(c,"Nearest PNG",660,535,15,NAVY);
-    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){824,515,54,54},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
-        d->callback_error=1;
+    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){727,105,142,142},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)d->callback_error=1;
+    circle(c,641,371,18,MINT);
+    if(d->clip_enabled)doodle_canvas_restore(c);
+    round_rect(c,24,460,300,122,13,CARD);round_rect(c,336,460,282,122,13,CARD);round_rect(c,630,460,306,122,13,CARD);
+    bold_label(d,c,"Shapes",42,487,18,NAVY);round_rect(c,43,505,56,56,10,CORAL);circle(c,133,533,28,GOLD);
+    DoodlePoint tiny[3]={{177,560},{205,506},{233,560}};(void)doodle_canvas_fill_polygon(c,tiny,3,color(MINT));
+    bold_label(d,c,"Clipping",354,487,18,NAVY);
+    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){359,503,232,63});
+    for(int i=-4;i<12;i++)line(c,360+i*22,566,404+i*22,503,7,MINT);
+    doodle_canvas_restore(c);
+    bold_label(d,c,"Image",648,487,18,NAVY);
+    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){741,488,84,84},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)d->callback_error=1;
 }
 static int pressure_tenths(float value) {
     return (int)floorf(fminf(12.0f, fmaxf(0.0f, value))*10.0f + 0.5f);
@@ -258,44 +300,77 @@ static void draw_gauge(MdbDemo *d,DoodleCanvas *c,float value) {
         doodle_canvas_restore(c);
     }
     for(int k=0;k<=6;k++){float a=(135.0f+(float)k*45.0f)*0.01745329252f;char text[8];
-        (void)snprintf(text,sizeof(text),"%d",k*2);label(c,text,cx+cosf(a)*116-7,cy+sinf(a)*116+6,15,WHITE);}
+        (void)snprintf(text,sizeof(text),"%d",k*2);weighted_label(d,c,text,cx+cosf(a)*116-7,cy+sinf(a)*116+6,19,WHITE,700U);}
     char v[24];(void)snprintf(v,sizeof(v),"%d.%d",tenths/10,tenths%10);
-    centered(d,c,v,cx,251,76,MINT); centered(d,c,"bar",cx,284,28,WHITE);
+    centered_bold(d,c,v,cx,251,76,MINT); centered_bold(d,c,"bar",cx,284,28,WHITE);
 }
 static void draw_dashboard(MdbDemo *d,DoodleCanvas *c) {
     static const float temps[7]={22,24,26,29,27,25,23}; static const float loads[7]={18,34,48,62,55,30,22};
     const float value=pressure_at(d,d->seconds); char reading[32];
-    rect(c,0,0,800,480,NAVY_DARK); centered(d,c,"Embedded Dashboard",400,38,36,WHITE);
+    rect(c,0,0,800,480,NAVY_DARK); centered_bold(d,c,"Embedded Dashboard",400,38,36,WHITE);
     rect(c,0,50,800,3,CORAL);
-    round_rect(c,454,70,322,72,18,0xFF1B3555); label(c,"Temperature",474,98,15,WHITE);
-    (void)snprintf(reading,sizeof(reading),"%.0f °C",slow_value(d->seconds,temps,7));label(c,reading,645,114,24,GOLD);
-    round_rect(c,454,153,322,72,18,0xFF1B3555); label(c,"Load",474,181,15,WHITE);
-    (void)snprintf(reading,sizeof(reading),"%.0f %%",slow_value(d->seconds,loads,7));label(c,reading,645,197,24,MINT);
-    round_rect(c,454,236,322,169,18,0xFF1B3555); label(c,"Last 30 s",472,261,14,WHITE);
-    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){474,271,282,116});
-    for(int i=0;i<=6;i++){float y=280+(float)i*16;line(c,476,y,754,y,1,0x334F7294);}
+    round_rect(c,404,68,384,73,12,0xFF1B3555);bold_label(d,c,"Temperature",423,114,24,WHITE);
+    line(c,623,82,623,127,2,0xFF8BC4E8);
+    (void)snprintf(reading,sizeof(reading),"%.0f °C",slow_value(d->seconds,temps,7));
+    bold_label(d,c,reading,770-weighted_advance(d,reading,38,700U),121,38,GOLD);
+    round_rect(c,404,151,384,73,12,0xFF1B3555);bold_label(d,c,"Load",423,197,24,WHITE);
+    line(c,623,165,623,210,2,0xFF8BC4E8);
+    (void)snprintf(reading,sizeof(reading),"%.0f %%",slow_value(d->seconds,loads,7));
+    bold_label(d,c,reading,770-weighted_advance(d,reading,38,700U),204,38,MINT);
+    round_rect(c,404,235,384,137,12,0xFF1B3555);bold_label(d,c,"Last 30 s",422,263,21,WHITE);
+    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){422,277,348,78});
+    for(int i=0;i<=4;i++){float y=277+(float)i*19.5f;line(c,422,y,770,y,1,0x334F7294);}
     const uint64_t last = d->last_sample;
     const uint64_t first = last >= HISTORY_SAMPLES-1 ? last-(HISTORY_SAMPLES-1) : 0;
+    DoodlePoint area[HISTORY_SAMPLES+2];int n=0;
+    area[n++]=(DoodlePoint){422,355};
+    for(uint64_t tick=first;tick<=last;tick++) {
+        area[n++]=(DoodlePoint){422+(float)(tick-first)*348.0f/60.0f,
+            355-d->history[tick%HISTORY_SAMPLES]*6.5f};
+    }
+    area[n++]=(DoodlePoint){422+(float)(last-first)*348.0f/60.0f,355};
+    if(n>=3 && doodle_canvas_fill_polygon(c,area,(uint32_t)n,color(0x9935D6B3))!=DOODLE_OK)d->callback_error=1;
     for (uint64_t tick=first+1; tick<=last; ++tick) {
-        const float x1 = 476+(float)(tick-1-first)*278.0f/60.0f;
-        const float x2 = 476+(float)(tick-first)*278.0f/60.0f;
-        const float y1 = 383-d->history[(tick-1)%HISTORY_SAMPLES]*8.2f;
-        const float y2 = 383-d->history[tick%HISTORY_SAMPLES]*8.2f;
-        line(c,x1,y1,x2,y2,2,MINT);
+        const float x1 = 422+(float)(tick-1-first)*348.0f/60.0f;
+        const float x2 = 422+(float)(tick-first)*348.0f/60.0f;
+        const float y1 = 355-d->history[(tick-1)%HISTORY_SAMPLES]*6.5f;
+        const float y2 = 355-d->history[tick%HISTORY_SAMPLES]*6.5f;
+        line(c,x1,y1,x2,y2,2.5f,MINT);
     }
     doodle_canvas_restore(c);
-    line(c,474,386,758,386,2,PALE);line(c,474,278,474,386,2,PALE);
+    line(c,422,355,770,355,2,PALE);line(c,422,277,422,355,2,PALE);
     draw_gauge(d,c,value);
-    round_rect(c,18,412,244,56,14,CORAL); round_rect(c,278,412,244,56,14,GOLD); round_rect(c,538,412,244,56,14,MINT);
-    centered(d,c,d->paused?"Resume":"Pause",140,449,19,WHITE);
-    centered(d,c,d->test_mode?"Mode: Test":"Mode: Normal",400,449,17,NAVY);
-    centered(d,c,"Reset",660,449,19,NAVY);
+    round_rect(c,12,398,252,68,12,CORAL); round_rect(c,274,398,252,68,12,GOLD); round_rect(c,536,398,252,68,12,MINT);
+    centered_bold(d,c,d->paused?"Resume":"Pause",138,442,31,WHITE);
+    centered_bold(d,c,"Mode",400,432,29,NAVY);
+    centered(d,c,d->test_mode?"Test":"Normal",400,454,14,NAVY);
+    centered_bold(d,c,"Reset",662,442,31,NAVY);
 }
 static void draw_sparkline(DoodleCanvas *c,const MdbProduct *p,float x,float y,float w,float h,int start,uint32_t col) {
     float lo=p->points[start],hi=lo; for(int i=start;i<30;i++){lo=fminf(lo,p->points[i]);hi=fmaxf(hi,p->points[i]);}
     if(hi-lo<0.01f) hi=lo+1.0f;
     for(int i=start+1;i<30;i++){float x1=x+(float)(i-start-1)*w/(float)(29-start),x2=x+(float)(i-start)*w/(float)(29-start);
         float y1=y+h-(p->points[i-1]-lo)*h/(hi-lo),y2=y+h-(p->points[i]-lo)*h/(hi-lo);line(c,x1,y1,x2,y2,2.2f,col);}
+}
+static void draw_sparkline_area(MdbDemo *d,DoodleCanvas *c,const MdbProduct *p,
+                                float x,float y,float w,float h,int start,uint32_t col) {
+    float lo=p->points[start],hi=lo;
+    for(int i=start;i<30;i++){lo=fminf(lo,p->points[i]);hi=fmaxf(hi,p->points[i]);}
+    if(hi-lo<0.01f)hi=lo+1.0f;
+    DoodlePoint points[32];int n=0;
+    points[n++]=(DoodlePoint){x,y+h};
+    for(int i=start;i<30;i++){
+        float px=x+(float)(i-start)*w/(float)(29-start);
+        float py=y+h-(p->points[i]-lo)*h/(hi-lo);
+        points[n++]=(DoodlePoint){px,py};
+    }
+    points[n++]=(DoodlePoint){x+w,y+h};
+    if(doodle_canvas_fill_polygon(c,points,(uint32_t)n,color(col))!=DOODLE_OK)d->callback_error=1;
+    for(int i=start+1;i<30;i++){
+        float x1=x+(float)(i-start-1)*w/(float)(29-start),x2=x+(float)(i-start)*w/(float)(29-start);
+        float y1=y+h-(p->points[i-1]-lo)*h/(hi-lo),y2=y+h-(p->points[i]-lo)*h/(hi-lo);
+        line(c,x1,y1,x2,y2,2.7f,NAVY);
+    }
 }
 static float product_low(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fminf(v,p->points[i]);return v;}
 static float product_high(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fmaxf(v,p->points[i]);return v;}
@@ -325,32 +400,19 @@ static void product_icon(DoodleCanvas *c, int item, float x, float y) {
 static float quote_row_y(int item) { return 194.0f + 107.0f * item; }
 static float sheet_top(float progress) { return 768.0f - 652.8f * progress; }
 
-static float quote_advance(MdbDemo *d, const char *text, float size) {
-    DoodleTextLayout *layout = NULL;
-    DoodleTextMetrics metrics = { sizeof(metrics), DOODLE_ABI_VERSION };
-    DoodleResult status = doodle_text_layout_create(d->renderer, text,
-        (DoodleTextStyle){ color(NAVY), size, "Roboto" }, &layout);
-    if (status == DOODLE_OK) {
-        status = doodle_text_layout_query_metrics(layout, DOODLE_ABI_VERSION, &metrics);
-        doodle_text_layout_release(layout);
-    }
-    if (status != DOODLE_OK) d->callback_error = 1;
-    return metrics.advance;
-}
-
 static void quote_price(MdbDemo *d, DoodleCanvas *c, const char *text,
                         float right, float baseline, float size) {
-    label(c, text, right - quote_advance(d, text, size), baseline, size, NAVY);
+    bold_label(d,c,text,right-weighted_advance(d,text,size,700U),baseline,size,NAVY);
 }
 
 static void quote_change(MdbDemo *d, DoodleCanvas *c, float value,
                          float right, float y, float height, float size) {
     char text[32];
     (void)snprintf(text, sizeof(text), "%+.2f%%", value);
-    float advance = quote_advance(d, text, size);
+    float advance = weighted_advance(d,text,size,700U);
     round_rect(c, right-advance-20, y, advance+20, height, height*0.5f,
         value >= 0 ? 0xFFDDF4E8 : 0xFFFCE2D9);
-    label(c, text, right-advance-10, y+(height+size)*0.5f-2, size,
+    bold_label(d,c,text,right-advance-10,y+(height+size)*0.5f-2,size,
         value >= 0 ? GREEN : RED);
 }
 
@@ -359,8 +421,8 @@ static void draw_quotes_list(MdbDemo *d, DoodleCanvas *c) {
     round_rect(c, 24, 39, 56, 25, 9, GOLD);
     circle(c, 41, 29, 10, GREEN);
     circle(c, 63, 26, 12, GREEN);
-    label(c, "Quotes", 24, 128, 46, NAVY);
-    label(c, "Last 7 days", 24, 163, 24, NAVY);
+    bold_label(d,c, "Quotes", 24, 128, 46, NAVY);
+    bold_label(d,c, "Last 7 days", 24, 163, 24, NAVY);
     for (int i = 0; i < 4; ++i) {
         const MdbProduct *p = &d->products[i];
         float y = quote_row_y(i);
@@ -371,7 +433,7 @@ static void draw_quotes_list(MdbDemo *d, DoodleCanvas *c) {
             round_rect(c, 12, y, 408, 94, 13, NAVY);
         round_rect(c, 14, y+2, 404, 90, 11, CARD);
         product_icon(c, i, 24, y+19);
-        label(c, p->name, 91, y+55, 22, NAVY);
+        bold_label(d,c, p->name, 91, y+55, 22, NAVY);
         draw_sparkline(c, p, 187, y+34, 75, 32, 23, change >= 0 ? GREEN : RED);
         quote_price(d, c, price, 408, y+38, 20);
         quote_change(d, c, change, 408, y+49, 27, 16);
@@ -408,27 +470,27 @@ static void draw_quote_sheet(MdbDemo *d, DoodleCanvas *c, uint64_t now) {
     line(c, 389, 35, 403, 49, 2, NAVY);
     line(c, 403, 35, 389, 49, 2, NAVY);
     product_icon(c, product, 24, 58);
-    label(c, item->name, 96, 103, 36, NAVY);
-    label(c, price, 24, 178, 40, NAVY);
+    bold_label(d,c, item->name, 96, 103, 36, NAVY);
+    bold_label(d,c, price, 24, 178, 40, NAVY);
     quote_change(d, c, change, 408, 145, 33, 19);
-    label(c, "Last 30 days", 24, 226, 23, NAVY);
-    draw_sparkline(c, item, 22, 248, 388, 196, 0, NAVY);
+    bold_label(d,c, "Last 30 days", 24, 226, 23, NAVY);
+    draw_sparkline_area(d,c,item,22,248,388,196,0,change>=0?0xA683D5BF:0xA6F1806A);
     round_rect(c, 16, 468, 400, 80, 12, 0xFFEDE6D9);
     line(c, 150, 481, 150, 535, 1, MUTED);
     line(c, 286, 481, 286, 535, 1, MUTED);
     label(c, "Low", 28, 491, 14, NAVY);
     label(c, "High", 162, 491, 14, NAVY);
     label(c, "Change", 298, 491, 14, NAVY);
-    label(c, low, 28, 524, 19, NAVY);
-    label(c, high, 162, 524, 19, NAVY);
-    label(c, change_text, 298, 524, 19, change >= 0 ? GREEN : RED);
-    label(c, "Simulated data", 20, 625, 14, NAVY);
+    bold_label(d,c, low, 28, 524, 19, NAVY);
+    bold_label(d,c, high, 162, 524, 19, NAVY);
+    bold_label(d,c, change_text, 298, 524, 19, change >= 0 ? GREEN : RED);
     doodle_canvas_restore(c);
+    label(c, "Simulated data", 20, 747, 14, NAVY);
 }
 static void draw_quotes(MdbDemo *d,DoodleCanvas *c,uint64_t now) { draw_quotes_list(d,c); if(sheet_is_visible(d))draw_quote_sheet(d,c,now); }
 static int target_at(MdbDemo *d,float x,float y,uint64_t now) {
-    if(d->scene==SCENE_GALLERY){if(inside(x,y,682,28,122,52))return TARGET_GALLERY_CLIP;if(inside(x,y,818,28,116,52))return TARGET_GALLERY_PAUSE;}
-    if(d->scene==SCENE_DASHBOARD){if(inside(x,y,18,412,244,56))return TARGET_DASH_PAUSE;if(inside(x,y,278,412,244,56))return TARGET_DASH_MODE;if(inside(x,y,538,412,244,56))return TARGET_DASH_RESET;}
+    if(d->scene==SCENE_GALLERY){if(inside(x,y,686,12,128,48))return TARGET_GALLERY_CLIP;if(inside(x,y,826,12,108,48))return TARGET_GALLERY_PAUSE;}
+    if(d->scene==SCENE_DASHBOARD){if(inside(x,y,12,398,252,68))return TARGET_DASH_PAUSE;if(inside(x,y,274,398,252,68))return TARGET_DASH_MODE;if(inside(x,y,536,398,252,68))return TARGET_DASH_RESET;}
     if(d->scene==SCENE_QUOTES){float p=d->sheet_progress;if(d->sheet_animating){sheet_progress(d,now);p=d->sheet_progress;}
         if (!inside(x,y,0,0,432,768)) return TARGET_NONE;
         if (sheet_is_visible(d)) {
@@ -505,6 +567,24 @@ static void on_frame(void *data,uint64_t now,double delta) {
     }
 }
 static const char *scene_name(int scene){return scene==SCENE_GALLERY?"Drawing Gallery":(scene==SCENE_DASHBOARD?"Embedded Dashboard":"Quotes");}
+static void apply_capture_state(MdbDemo *d) {
+    const char *state=getenv("MDB_CAPTURE_STATE");
+    if(!state)return;
+    d->capture_freeze=1;
+    if(strcmp(state,"quotes-list")==0){d->focused_product=0;d->selected_product=-1;}
+    else if(strcmp(state,"quotes-coffee-mid")==0){d->focused_product=0;d->selected_product=0;d->sheet_progress=0.75f;}
+    else if(strcmp(state,"quotes-coffee-open")==0){d->focused_product=0;d->selected_product=0;d->sheet_progress=1.0f;}
+    else if(strcmp(state,"quotes-cocoa-open")==0){d->focused_product=1;d->selected_product=1;d->sheet_progress=1.0f;}
+    else if(strcmp(state,"dashboard-33")==0){d->seconds=33.0;}
+    else if(strcmp(state,"dashboard-paused")==0){d->seconds=33.0;d->paused=1;}
+    else if(strcmp(state,"dashboard-reset-paused")==0){d->seconds=0.0;d->paused=1;}
+    else if(strcmp(state,"gallery-0")==0){d->seconds=0.0;}
+    else if(strcmp(state,"gallery-1")==0){d->seconds=1.0;}
+    else if(strcmp(state,"gallery-2")==0){d->seconds=2.0;}
+    else if(strcmp(state,"gallery-4")==0){d->seconds=0.0;}
+    else if(strcmp(state,"gallery-clip-off")==0){d->seconds=2.0;d->clip_enabled=0;}
+    else {fprintf(stderr,"unknown MDB_CAPTURE_STATE=%s\n",state);d->callback_error=1;}
+}
 int main(int argc,char **argv) {
     if(argc==2&&strcmp(argv[1],"--verify-fixture")==0){
         MdbDemo sample={0}; const char *file="examples/mdb-m4.5/demos/assets/quotes-fixture.txt";
@@ -519,16 +599,18 @@ int main(int argc,char **argv) {
     }
     if(argc<2||argc>3){fprintf(stderr,"usage: %s gallery|dashboard|quotes [assets-directory]\n       %s --verify-fixture\n",argv[0],argv[0]);return 2;}
     MdbDemo d={0};const char *assets=argc==3?argv[2]:"examples/mdb-m4.5/demos/assets";
-    char png_path[1024],font_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
+    char png_path[1024],font_path[1024],bold_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
     if(strcmp(argv[1],"gallery")==0)d.scene=SCENE_GALLERY;else if(strcmp(argv[1],"dashboard")==0)d.scene=SCENE_DASHBOARD;else if(strcmp(argv[1],"quotes")==0)d.scene=SCENE_QUOTES;else{fprintf(stderr,"unknown demo: %s\n",argv[1]);return 2;}
     d.clip_enabled=1;d.selected_product=-1;d.focused_product=0;
-    (void)snprintf(png_path,sizeof(png_path),"%s/alpha-gradient.png",assets);(void)snprintf(font_path,sizeof(font_path),"%s/Roboto-Regular.ttf",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
+    apply_capture_state(&d);
+    (void)snprintf(png_path,sizeof(png_path),"%s/pixel-landscape.png",assets);(void)snprintf(font_path,sizeof(font_path),"%s/Roboto-Regular.ttf",assets);(void)snprintf(bold_path,sizeof(bold_path),"%s/Roboto-Bold.ttf",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
     if(!read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
     if(!load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}
-    register_roboto(font_path);
+    if(!register_roboto(font_path,bold_path)){fprintf(stderr,"Roboto font registration failed\n");goto done;}
     BoardBackendConfig bc={sizeof(bc),BOARD_ABI_VERSION,BOARD_BACKEND_SDL2,"MDB demo C",(uint32_t)(d.scene==SCENE_GALLERY?960:(d.scene==SCENE_DASHBOARD?800:432)),(uint32_t)(d.scene==SCENE_GALLERY?600:(d.scene==SCENE_DASHBOARD?480:768)),1.0f,1U,BOARD_HOST_MODE_FULLSCREEN_OWNED};
     MagicConfig mc={sizeof(mc),MAGIC_ABI_VERSION,MAGIC_BACKEND_CPU,1U};DoodleRendererConfig dc={sizeof(dc),DOODLE_ABI_VERSION,0};
     if(board_backend_create(&bc,&d.backend)!=BOARD_OK||magic_context_create(board_backend_surface(d.backend),&mc,&d.magic)!=MAGIC_OK||doodle_renderer_create(doodle_skia_provider(),d.magic,&dc,&d.renderer)!=DOODLE_OK||doodle_image_create_png(d.renderer,png,png_size,&d.image)!=DOODLE_OK){fprintf(stderr,"MDB setup failed\n");goto done;}
+    if((doodle_renderer_capabilities(d.renderer)&(DOODLE_RENDERER_CAP_WEIGHTED_TEXT|DOODLE_RENDERER_CAP_FILL_POLYGON))!=(DOODLE_RENDERER_CAP_WEIGHTED_TEXT|DOODLE_RENDERER_CAP_FILL_POLYGON)){fprintf(stderr,"Skia provider lacks M4.5 refinement capabilities\n");goto done;}
     free(png);png=NULL;
     BoardAppCallbacks callbacks={0};callbacks.struct_size=sizeof(callbacks);callbacks.abi_version=BOARD_ABI_VERSION;callbacks.on_event=on_event;callbacks.on_frame=on_frame;
     BoardAppConfig ac={0};ac.struct_size=sizeof(ac);ac.abi_version=BOARD_ABI_VERSION;ac.backend=d.backend;ac.callbacks=callbacks;ac.user_data=&d;
