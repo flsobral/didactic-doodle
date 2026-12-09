@@ -29,6 +29,7 @@ public final class BridgeSmoke {
         testStaleGenerationConsumesFrame();
         testDrawExceptionCleanup();
         testCloseFromCallback();
+        testForeignAndClosedImage(png);
         testParentBeforeChildClose(png);
         testSharedParentLoader(new File(args[0]).toURI().toURL());
         System.out.println("MDB bridge smoke passed");
@@ -349,6 +350,35 @@ public final class BridgeSmoke {
         int[] consumed = {-1};
         check(Internal.Native.finish(sessionToken, frameValues[0], true, consumed) == -5 &&
               consumed[0] == 0, "parent close invalidates active child frame without consuming it twice");
+    }
+
+    private static void testForeignAndClosedImage(byte[] png) {
+        long caps = MdbSession.CAP_OWNED_WINDOW | MdbSession.CAP_CPU |
+            MdbSession.CAP_SKIA | MdbSession.CAP_PNG_IMAGE |
+            MdbSession.CAP_FRAME_DISCARD;
+        try (MdbSession owner = MdbRuntime.open(caps);
+             MdbSession foreign = MdbRuntime.open(caps)) {
+            MdbImage image = owner.createPngImage(png, 0, png.length);
+            try (MdbFrame frame = foreign.acquireFrame()) {
+                try {
+                    frame.drawImage(image, 0, 0, 16, 16);
+                    throw new AssertionError("image from a different session was accepted");
+                } catch (MdbException stale) {
+                    check(stale.status() == -5, "foreign image status");
+                }
+            }
+
+            image.close();
+            image.close();
+            try (MdbFrame frame = owner.acquireFrame()) {
+                try {
+                    frame.drawImage(image, 0, 0, 16, 16);
+                    throw new AssertionError("closed image was accepted");
+                } catch (MdbException stale) {
+                    check(stale.status() == -5, "closed image status");
+                }
+            }
+        }
     }
 
     private static void testSharedParentLoader(URL jar) throws Exception {

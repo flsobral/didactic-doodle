@@ -183,5 +183,32 @@ int main(void) {
   doodle_text_layout_release(layout); doodle_renderer_destroy(renderer);
   if (doodle_renderer_capabilities(NULL) != 0) return 10;
  }
+ {
+  static const char *invalid_utf8[] = {
+   "\x80",                 /* isolated continuation */
+   "\xc0\xaf",             /* overlong two-byte sequence */
+   "\xe2\x28\xa1",         /* invalid continuation */
+   "\xe2\x82",             /* truncated three-byte sequence */
+   "\xed\xa0\x80",         /* UTF-16 surrogate */
+   "\xf4\x90\x80\x80",     /* above U+10FFFF */
+   "\xf5\x80\x80\x80"     /* invalid leading byte */
+  };
+  DoodleRendererProvider provider = *doodle_recorder_provider();
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleTextStyle style = {{1,1,1,1}, 12, "Roboto"};
+  DoodleRenderer *renderer = NULL;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config,
+                             &renderer) != DOODLE_OK) return 18;
+  for (size_t i = 0; i < sizeof(invalid_utf8) / sizeof(invalid_utf8[0]); ++i) {
+   DoodleTextLayout *layout = NULL;
+   if (doodle_text_layout_create(renderer, invalid_utf8[i], style, &layout) !=
+       DOODLE_ERROR_INVALID_ARGUMENT || layout != NULL) {
+    doodle_text_layout_release(layout);
+    doodle_renderer_destroy(renderer);
+    return 19;
+   }
+  }
+  doodle_renderer_destroy(renderer);
+ }
  return 0;
 }
