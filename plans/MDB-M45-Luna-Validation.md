@@ -168,7 +168,8 @@ only for the old profile and later JVM/TCVM proof.
   includes Google's removed `tools` package, so the workflow requests only
   `platform-tools`. SDL's generated Wayland sources must stay under the SDL
   source root for its `source_group` check, so Linux CI keeps Wayland enabled
-  with the SDL build tree nested under its source directory.
+  with the SDL build tree nested under its source directory. The Linux runner
+  has no graphical display, so its SDL desktop smoke runs in Xvfb.
 
 ## Decision Log
 
@@ -189,6 +190,8 @@ only for the old profile and later JVM/TCVM proof.
   build tree beneath the pinned SDL source directory; disabling Wayland would
   hide the upstream source-group path issue instead of qualifying the desktop
   dependency configuration.
+- Run Linux CTest under Xvfb so the SDL desktop smoke can create a window on a
+  hosted runner without a physical display.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
   Keep the live-input item open while this host's automation cannot attach to
   the standalone SDL demo.
