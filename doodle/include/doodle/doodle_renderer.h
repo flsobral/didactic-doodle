@@ -3,9 +3,12 @@
 #ifndef DOODLE_RENDERER_H
 #define DOODLE_RENDERER_H
 #include "doodle_renderer_provider.h"
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+#define DOODLE_RENDERER_CAP_WEIGHTED_TEXT (UINT64_C(1) << 0)
+#define DOODLE_RENDERER_CAP_FILL_POLYGON (UINT64_C(1) << 1)
 DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, MagicContext *magic, const DoodleRendererConfig *config, DoodleRenderer **out_renderer);
 void doodle_renderer_destroy(DoodleRenderer *renderer);
 /* A successful begin lends the caller a canvas for this frame. End releases
@@ -15,6 +18,7 @@ DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *f
 DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *canvas);
 const char *doodle_renderer_name(const DoodleRenderer *renderer);
 const char *doodle_renderer_version(const DoodleRenderer *renderer);
+uint64_t doodle_renderer_capabilities(const DoodleRenderer *renderer);
 #ifdef __cplusplus
 }
 #endif

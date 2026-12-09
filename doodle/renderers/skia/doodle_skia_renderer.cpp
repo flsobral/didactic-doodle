@@ -10,8 +10,10 @@
 #include "include/core/SkData.h"
 #include "include/core/SkFont.h"
 #include "include/core/SkFontMetrics.h"
+#include "include/core/SkFontMgr.h"
 #include "include/core/SkImage.h"
 #include "include/core/SkPaint.h"
+#include "include/core/SkPath.h"
 #include "include/core/SkSamplingOptions.h"
 #include "include/core/SkSurface.h"
 #include "include/core/SkTypeface.h"
@@ -30,6 +32,8 @@
 #endif
 #include <memory>
 #include <new>
+#include <cctype>
+#include <cstring>
 #include <string>
 #include <utility>
 #include <unordered_map>
@@ -164,10 +168,58 @@ static DoodleResult skia_draw_text(void *, void *canvas, void *layout_value, flo
   c->native->drawSimpleText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
 }
 
+static DoodleResult skia_weighted_text_create(void *, const char *text,
+    DoodleTextStyle style, uint32_t weight, void **out_layout,
+    DoodleTextMetrics *out_metrics) {
+  if(!text||!style.family||!style.family[0]||!out_layout||!out_metrics||
+     (weight!=400U&&weight!=700U)) return DOODLE_ERROR_INVALID_ARGUMENT;
+  auto manager=SkFontMgr::RefDefault();
+  if(!manager) return DOODLE_ERROR_UNAVAILABLE;
+  SkFontStyle font_style(weight==700U?SkFontStyle::kBold_Weight:SkFontStyle::kNormal_Weight,
+                         SkFontStyle::kNormal_Width,SkFontStyle::kUpright_Slant);
+  sk_sp<SkTypeface> face(manager->matchFamilyStyle(style.family,font_style));
+  if(!face) return DOODLE_ERROR_UNAVAILABLE;
+  SkString actual_family;face->getFamilyName(&actual_family);
+  const size_t requested_size=std::strlen(style.family);
+  if(requested_size!=static_cast<size_t>(actual_family.size()))return DOODLE_ERROR_UNAVAILABLE;
+  for(size_t i=0;i<requested_size;i++)
+    if(std::tolower(static_cast<unsigned char>(style.family[i]))!=
+       std::tolower(static_cast<unsigned char>(actual_family[i])))return DOODLE_ERROR_UNAVAILABLE;
+  auto *layout=new(std::nothrow) DoodleSkiaText{};
+  if(!layout) return DOODLE_ERROR_OUT_OF_MEMORY;
+  try { layout->text=text; } catch (...) { delete layout; return DOODLE_ERROR_OUT_OF_MEMORY; }
+  layout->font.setTypeface(std::move(face));
+  layout->font.setSize(style.size); layout->paint.setColor4f(skia_color(style.color),nullptr); layout->paint.setAntiAlias(true);
+  SkRect bounds=SkRect::MakeEmpty(); SkFontMetrics metrics{};
+  float advance=layout->font.measureText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,&bounds);
+  layout->font.getMetrics(&metrics);
+  *out_metrics=(DoodleTextMetrics){sizeof(DoodleTextMetrics),DOODLE_ABI_VERSION,advance,-metrics.fAscent,metrics.fDescent,metrics.fLeading,{bounds.left(),bounds.top(),bounds.width(),bounds.height()}};
+  *out_layout=layout; return DOODLE_OK;
+}
+
+static DoodleResult skia_fill_polygon(void *, void *canvas,
+    const DoodlePoint *points, uint32_t count, DoodleColor color) {
+  auto *c=skia_canvas(canvas);
+  if(!c||!c->native||!points||count<3U||count>4096U) return DOODLE_ERROR_INVALID_ARGUMENT;
+  SkPath path;
+  path.setFillType(SkPathFillType::kEvenOdd);
+  path.moveTo(points[0].x,points[0].y);
+  for(uint32_t i=1;i<count;i++) path.lineTo(points[i].x,points[i].y);
+  path.close();
+  SkPaint paint; paint.setColor4f(skia_color(color),nullptr); paint.setStyle(SkPaint::kFill_Style); paint.setAntiAlias(true);
+  c->native->drawPath(path,paint);
+  return DOODLE_OK;
+}
+
+static const DoodleRendererExtensions extensions = {
+  sizeof(DoodleRendererExtensions), DOODLE_ABI_VERSION,
+  skia_weighted_text_create, skia_fill_polygon
+};
+
 static const DoodleRendererCanvasOps canvas_ops = {
   sizeof(DoodleRendererCanvasOps), DOODLE_ABI_VERSION, skia_save, skia_restore, skia_translate, skia_scale,
   skia_rotate, skia_clip, skia_clear, skia_rect, skia_round_rect, skia_line, skia_circle,
   skia_image_create, skia_image_destroy, skia_draw_image, skia_text_create, skia_text_destroy, skia_draw_text
 };
-static const DoodleRendererProvider provider = { sizeof(DoodleRendererProvider), DOODLE_ABI_VERSION, "Skia", skia_create, skia_destroy, skia_begin, skia_end, nullptr, nullptr, nullptr, nullptr, DOODLE_SKIA_VERSION, &canvas_ops };
+static const DoodleRendererProvider provider = { sizeof(DoodleRendererProvider), DOODLE_ABI_VERSION, "Skia", skia_create, skia_destroy, skia_begin, skia_end, nullptr, nullptr, nullptr, nullptr, DOODLE_SKIA_VERSION, &canvas_ops, &extensions };
 extern "C" const DoodleRendererProvider *doodle_skia_provider(void) { return &provider; }

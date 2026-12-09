@@ -18,6 +18,7 @@ DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, Magi
     DoodleRenderer *renderer;
     DoodleResult result;
     size_t provider_prefix_size = offsetof(DoodleRendererProvider, canvas_ops);
+    size_t extension_pointer_end = offsetof(DoodleRendererProvider, extensions) + sizeof(provider->extensions);
     if (!provider || !magic || !config || !out_renderer || provider->struct_size < provider_prefix_size ||
         provider->abi_version != DOODLE_ABI_VERSION || config->struct_size < sizeof(*config) || config->abi_version != DOODLE_ABI_VERSION ||
         !provider->create || !provider->begin_frame || !provider->end_frame) return DOODLE_ERROR_INVALID_ARGUMENT;
@@ -38,6 +39,22 @@ DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, Magi
         free(renderer);
         return DOODLE_ERROR_INVALID_ARGUMENT;
     }
+    if (provider->struct_size >= extension_pointer_end && provider->extensions) {
+        const DoodleRendererExtensions *extensions = provider->extensions;
+        const size_t header_size = offsetof(DoodleRendererExtensions, create_weighted_text_layout);
+        if (extensions->struct_size < header_size || extensions->abi_version != DOODLE_ABI_VERSION) {
+            free(renderer);
+            return DOODLE_ERROR_VERSION;
+        }
+        if (extensions->struct_size >= offsetof(DoodleRendererExtensions, create_weighted_text_layout) + sizeof(extensions->create_weighted_text_layout))
+            renderer->create_weighted_text_layout = extensions->create_weighted_text_layout;
+        if (extensions->struct_size >= offsetof(DoodleRendererExtensions, fill_polygon) + sizeof(extensions->fill_polygon))
+            renderer->fill_polygon = extensions->fill_polygon;
+    }
+    if (renderer->create_weighted_text_layout)
+        renderer->capabilities |= DOODLE_RENDERER_CAP_WEIGHTED_TEXT;
+    if (renderer->fill_polygon)
+        renderer->capabilities |= DOODLE_RENDERER_CAP_FILL_POLYGON;
     result = provider->create(magic, config, &renderer->state);
     if (result != DOODLE_OK) {
         if (renderer->state && provider->destroy) provider->destroy(renderer->state);
@@ -99,3 +116,4 @@ DoodleResult doodle_renderer_end_frame(DoodleRenderer *renderer, DoodleCanvas *c
 
 const char *doodle_renderer_name(const DoodleRenderer *renderer) { return renderer && renderer->provider && renderer->provider->name ? renderer->provider->name : "unknown"; }
 const char *doodle_renderer_version(const DoodleRenderer *renderer) { return renderer && renderer->provider && renderer->provider->version ? renderer->provider->version : "unknown"; }
+uint64_t doodle_renderer_capabilities(const DoodleRenderer *renderer) { return renderer ? renderer->capabilities : 0; }

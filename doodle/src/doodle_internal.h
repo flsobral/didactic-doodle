@@ -11,6 +11,12 @@ struct DoodleCanvas { DoodleRenderer *renderer; void *native_canvas; DoodleResul
 struct DoodleRenderer {
     const DoodleRendererProvider *provider;
     const DoodleRendererCanvasOps *canvas_ops;
+    DoodleResult (*create_weighted_text_layout)(void *state, const char *utf8,
+        DoodleTextStyle style, uint32_t weight, void **out_layout,
+        DoodleTextMetrics *out_metrics);
+    DoodleResult (*fill_polygon)(void *state, void *canvas,
+        const DoodlePoint *points, uint32_t count, DoodleColor color);
+    uint64_t capabilities;
     void *state;
     DoodleCanvas canvas;
     DoodleFrameResource *frame_resources;

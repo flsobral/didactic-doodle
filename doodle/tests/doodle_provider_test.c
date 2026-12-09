@@ -9,6 +9,15 @@ static DoodleResult fail_save(void *state, void *canvas) { (void)state; (void)ca
 static DoodleResult fail_restore(void *state, void *canvas) { (void)state; (void)canvas; return DOODLE_ERROR_UNAVAILABLE; }
 static DoodleResult fail_line(void *state, void *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint) { (void)state; (void)canvas; (void)a; (void)b; (void)paint; return DOODLE_ERROR_OUT_OF_MEMORY; }
 static DoodleResult fail_text(void *state, void *canvas, void *layout, float x, float y) { (void)state; (void)canvas; (void)layout; (void)x; (void)y; return DOODLE_ERROR_CAPACITY; }
+static unsigned polygon_calls;
+static DoodleResult weighted_text(void *state, const char *text, DoodleTextStyle style, uint32_t weight, void **layout, DoodleTextMetrics *metrics) {
+ if (weight != 400U && weight != 700U) return DOODLE_ERROR_INVALID_ARGUMENT;
+ return doodle_recorder_provider()->canvas_ops->create_text_layout(state, text, style, layout, metrics);
+}
+static DoodleResult fill_polygon(void *state, void *canvas, const DoodlePoint *points, uint32_t count, DoodleColor color) {
+ (void)state; (void)canvas; (void)points; (void)color; ++polygon_calls;
+ return count >= 3U ? DOODLE_OK : DOODLE_ERROR_INVALID_ARGUMENT;
+}
 
 static int canvas_latch_case(unsigned operation, DoodleResult expected) {
  MagicContext *magic = (MagicContext *)1; MagicFrame *frame = (MagicFrame *)1;
@@ -80,5 +89,40 @@ int main(void) {
      !canvas_latch_case(1, DOODLE_ERROR_UNAVAILABLE) ||
      !canvas_latch_case(2, DOODLE_ERROR_OUT_OF_MEMORY) ||
      !canvas_latch_case(3, DOODLE_ERROR_CAPACITY)) return 6;
+ {
+  DoodleRendererProvider old = *doodle_recorder_provider();
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleRenderer *legacy = NULL; DoodleTextLayout *layout = NULL;
+  DoodleTextStyle style = {{1,1,1,1}, 16, "Roboto"};
+  old.struct_size = (uint32_t)offsetof(DoodleRendererProvider, extensions);
+  if (doodle_renderer_create(&old, (MagicContext *)1, &config, &legacy) != DOODLE_OK ||
+      doodle_renderer_capabilities(legacy) != 0 ||
+      doodle_text_layout_create_weighted(legacy, "regular", style, 400, &layout) != DOODLE_OK) return 7;
+  doodle_text_layout_release(layout); layout = NULL;
+  if (doodle_text_layout_create_weighted(legacy, "bold", style, 700, &layout) != DOODLE_ERROR_UNAVAILABLE ||
+      doodle_text_layout_create_weighted(legacy, "bad", style, 500, &layout) != DOODLE_ERROR_INVALID_ARGUMENT) return 8;
+  doodle_renderer_destroy(legacy);
+ }
+ {
+  DoodleRendererProvider provider = *doodle_recorder_provider();
+  DoodleRendererExtensions extensions = {sizeof(extensions), DOODLE_ABI_VERSION,
+                                            weighted_text, fill_polygon};
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleRenderer *renderer = NULL; DoodleTextLayout *layout = NULL;
+  DoodleCanvas *canvas = NULL; MagicFrame *frame = (MagicFrame *)1;
+  DoodleTextStyle style = {{1,1,1,1}, 16, "Roboto"};
+  DoodlePoint triangle[3] = {{0,0},{4,0},{2,3}};
+  provider.extensions = &extensions;
+  polygon_calls = 0;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &renderer) != DOODLE_OK ||
+      doodle_renderer_capabilities(renderer) != (DOODLE_RENDERER_CAP_WEIGHTED_TEXT | DOODLE_RENDERER_CAP_FILL_POLYGON) ||
+      doodle_text_layout_create_weighted(renderer, "bold", style, 700, &layout) != DOODLE_OK ||
+      doodle_renderer_begin_frame(renderer, frame, &canvas) != DOODLE_OK ||
+      doodle_canvas_fill_polygon(canvas, triangle, 3, (DoodleColor){1,0,0,1}) != DOODLE_OK ||
+      doodle_canvas_fill_polygon(canvas, triangle, 2, (DoodleColor){1,0,0,1}) != DOODLE_ERROR_INVALID_ARGUMENT ||
+      polygon_calls != 1 || doodle_renderer_end_frame(renderer, canvas) != DOODLE_OK) return 9;
+  doodle_text_layout_release(layout); doodle_renderer_destroy(renderer);
+  if (doodle_renderer_capabilities(NULL) != 0) return 10;
+ }
  return 0;
 }

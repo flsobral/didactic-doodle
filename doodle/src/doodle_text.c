@@ -45,17 +45,28 @@ static size_t doodle_bounded_length(const char *text, size_t limit) {
     return length;
 }
 
-DoodleResult doodle_text_layout_create(DoodleRenderer *renderer, const char *utf8, DoodleTextStyle style, DoodleTextLayout **out_layout) {
+static DoodleResult doodle_text_layout_create_internal(DoodleRenderer *renderer,
+    const char *utf8, DoodleTextStyle style, uint32_t weight, int weighted,
+    DoodleTextLayout **out_layout) {
     DoodleTextLayout *layout;
     DoodleResult result;
+    DoodleResult (*create_layout)(void *, const char *, DoodleTextStyle, void **, DoodleTextMetrics *) = NULL;
     size_t text_length, family_length;
     if (!renderer || !utf8 || !out_layout || !isfinite(style.size) || style.size <= 0.0f ||
-        atomic_load_explicit(&renderer->destroy_requested, memory_order_acquire)) return DOODLE_ERROR_INVALID_ARGUMENT;
-    if (!renderer->canvas_ops || !renderer->canvas_ops->create_text_layout) return DOODLE_ERROR_UNAVAILABLE;
+        atomic_load_explicit(&renderer->destroy_requested, memory_order_acquire) ||
+        (weighted && weight != 400U && weight != 700U)) return DOODLE_ERROR_INVALID_ARGUMENT;
     text_length = doodle_bounded_length(utf8, DOODLE_MAX_TEXT_BYTES + 1U);
     if (text_length > DOODLE_MAX_TEXT_BYTES || !doodle_utf8_valid((const unsigned char *)utf8, text_length)) return DOODLE_ERROR_INVALID_ARGUMENT;
     family_length = style.family ? doodle_bounded_length(style.family, 256U) : 0U;
-    if (family_length == 256U) return DOODLE_ERROR_INVALID_ARGUMENT;
+    if (family_length == 256U || (weighted && family_length == 0U)) return DOODLE_ERROR_INVALID_ARGUMENT;
+    if (weighted && renderer->create_weighted_text_layout) {
+        /* The extension callback also receives the requested face weight. */
+    } else if (renderer->canvas_ops && renderer->canvas_ops->create_text_layout &&
+               (!weighted || weight == 400U)) {
+        create_layout = renderer->canvas_ops->create_text_layout;
+    } else {
+        return DOODLE_ERROR_UNAVAILABLE;
+    }
     layout = calloc(1, sizeof(*layout));
     if (!layout) return DOODLE_ERROR_OUT_OF_MEMORY;
     layout->utf8 = doodle_copy_string(utf8, text_length);
@@ -68,7 +79,12 @@ DoodleResult doodle_text_layout_create(DoodleRenderer *renderer, const char *utf
     layout->metrics.abi_version = DOODLE_ABI_VERSION;
     atomic_init(&layout->ref_count, 1U);
     doodle_renderer_retain_internal(renderer);
-    result = renderer->canvas_ops->create_text_layout(renderer->state, layout->utf8, layout->style, &layout->native_layout, &layout->metrics);
+    if (weighted && renderer->create_weighted_text_layout)
+        result = renderer->create_weighted_text_layout(renderer->state, layout->utf8,
+            layout->style, weight, &layout->native_layout, &layout->metrics);
+    else
+        result = create_layout(renderer->state, layout->utf8, layout->style,
+            &layout->native_layout, &layout->metrics);
     if (result != DOODLE_OK || !layout->native_layout || layout->metrics.struct_size < sizeof(DoodleTextMetrics) || layout->metrics.abi_version != DOODLE_ABI_VERSION ||
         !isfinite(layout->metrics.advance) || !isfinite(layout->metrics.ascent) || !isfinite(layout->metrics.descent) || !isfinite(layout->metrics.leading) ||
         !isfinite(layout->metrics.bounds.x) || !isfinite(layout->metrics.bounds.y) || !isfinite(layout->metrics.bounds.width) || !isfinite(layout->metrics.bounds.height)) {
@@ -81,6 +97,20 @@ DoodleResult doodle_text_layout_create(DoodleRenderer *renderer, const char *utf
     }
     *out_layout = layout;
     return DOODLE_OK;
+}
+
+DoodleResult doodle_text_layout_create(DoodleRenderer *renderer, const char *utf8,
+                                       DoodleTextStyle style,
+                                       DoodleTextLayout **out_layout) {
+    return doodle_text_layout_create_internal(renderer, utf8, style, 400U, 0,
+                                               out_layout);
+}
+
+DoodleResult doodle_text_layout_create_weighted(DoodleRenderer *renderer,
+    const char *utf8, DoodleTextStyle style, uint32_t weight,
+    DoodleTextLayout **out_layout) {
+    return doodle_text_layout_create_internal(renderer, utf8, style, weight, 1,
+                                               out_layout);
 }
 
 void doodle_text_layout_retain(DoodleTextLayout *layout) {

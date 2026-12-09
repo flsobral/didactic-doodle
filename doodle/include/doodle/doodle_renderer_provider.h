@@ -31,7 +31,16 @@ typedef struct DoodleRendererCanvasOps {
     void (*destroy_text_layout)(void *state, void *layout);
     DoodleResult (*draw_text_layout)(void *state, void *canvas, void *layout, float x, float baseline_y);
 } DoodleRendererCanvasOps;
-typedef struct DoodleRendererProvider { uint32_t struct_size; uint32_t abi_version; const char *name; DoodleResult (*create)(MagicContext *magic, const DoodleRendererConfig *config, void **out_state); void (*destroy)(void *state); DoodleResult (*begin_frame)(void *state, MagicFrame *frame, DoodleCanvas **out_canvas); DoodleResult (*end_frame)(void *state, DoodleCanvas *canvas); void (*canvas_save)(DoodleCanvas *canvas); void (*canvas_restore)(DoodleCanvas *canvas); void (*canvas_clear)(DoodleCanvas *canvas, DoodleColor color); void (*canvas_draw_rect)(DoodleCanvas *canvas, DoodleRect rect, DoodlePaint paint); const char *version; const DoodleRendererCanvasOps *canvas_ops; } DoodleRendererProvider;
+typedef struct DoodleRendererExtensions {
+    uint32_t struct_size;
+    uint32_t abi_version;
+    DoodleResult (*create_weighted_text_layout)(void *state, const char *utf8,
+        DoodleTextStyle style, uint32_t weight, void **out_layout,
+        DoodleTextMetrics *out_metrics);
+    DoodleResult (*fill_polygon)(void *state, void *canvas,
+        const DoodlePoint *points, uint32_t count, DoodleColor color);
+} DoodleRendererExtensions;
+typedef struct DoodleRendererProvider { uint32_t struct_size; uint32_t abi_version; const char *name; DoodleResult (*create)(MagicContext *magic, const DoodleRendererConfig *config, void **out_state); void (*destroy)(void *state); DoodleResult (*begin_frame)(void *state, MagicFrame *frame, DoodleCanvas **out_canvas); DoodleResult (*end_frame)(void *state, DoodleCanvas *canvas); void (*canvas_save)(DoodleCanvas *canvas); void (*canvas_restore)(DoodleCanvas *canvas); void (*canvas_clear)(DoodleCanvas *canvas, DoodleColor color); void (*canvas_draw_rect)(DoodleCanvas *canvas, DoodleRect rect, DoodlePaint paint); const char *version; const DoodleRendererCanvasOps *canvas_ops; const DoodleRendererExtensions *extensions; } DoodleRendererProvider;
 const DoodleRendererProvider *doodle_skia_provider(void);
 const DoodleRendererProvider *doodle_blend2d_provider(void);
 const DoodleRendererProvider *doodle_nanovg_provider(void);

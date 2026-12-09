@@ -152,3 +152,23 @@ DoodleResult doodle_canvas_draw_text_layout(DoodleCanvas *canvas, DoodleTextLayo
 DoodleResult doodle_canvas_draw_image(DoodleCanvas *canvas, DoodleImage *image, DoodleRect destination, DoodleImageSampling sampling) {
     return doodle_canvas_dispatch_image(canvas, image, destination, (uint32_t)sampling);
 }
+
+DoodleResult doodle_canvas_fill_polygon(DoodleCanvas *canvas,
+    const DoodlePoint *points, uint32_t count, DoodleColor color) {
+    DoodleRenderer *renderer = doodle_canvas_renderer(canvas);
+    DoodleResult result;
+    if (!renderer || !points || count < 3U || count > 4096U ||
+        !isfinite(color.r) || !isfinite(color.g) || !isfinite(color.b) ||
+        !isfinite(color.a)) return DOODLE_ERROR_INVALID_ARGUMENT;
+    for (uint32_t i = 0; i < count; ++i)
+        if (!isfinite(points[i].x) || !isfinite(points[i].y))
+            return DOODLE_ERROR_INVALID_ARGUMENT;
+    if (!renderer->fill_polygon) {
+        doodle_canvas_record(canvas, DOODLE_ERROR_UNAVAILABLE);
+        return DOODLE_ERROR_UNAVAILABLE;
+    }
+    result = renderer->fill_polygon(renderer->state, doodle_canvas_native(canvas),
+                                    points, count, color);
+    doodle_canvas_record(canvas, result);
+    return result;
+}

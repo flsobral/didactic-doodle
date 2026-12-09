@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 DoodleResult doodle_text_layout_create(DoodleRenderer *renderer, const char *utf8, DoodleTextStyle style, DoodleTextLayout **out_layout);
+DoodleResult doodle_text_layout_create_weighted(DoodleRenderer *renderer, const char *utf8, DoodleTextStyle style, uint32_t weight, DoodleTextLayout **out_layout);
 void doodle_text_layout_retain(DoodleTextLayout *layout);
 void doodle_text_layout_release(DoodleTextLayout *layout);
 DoodleResult doodle_text_layout_query_metrics(DoodleTextLayout *layout, uint32_t abi_version, DoodleTextMetrics *out_metrics);
