@@ -58,6 +58,60 @@ only for the old profile and later JVM/TCVM proof.
    and pending platforms. Stop at the M4.5 review checkpoint. Push, merge,
    open PRs or run remote CI only with separate authorization.
 
-The submitted refinement commits were statically inspected. Build, local
-runtime, revised captures, weighted text, the canvas error latch and solid
-polygon fill are pending at the start of this handoff.
+## Progress
+
+- [x] Confirmed the branch descends from expansion baseline
+  `6b26ea4831da05c8dd4bcd1c2342d7e479a5378b`; work stayed in the isolated
+  refinement worktree, leaving the dirty root checkout untouched.
+- [x] Implemented and committed first-error Canvas cleanup, the optional
+  weighted-text / solid-polygon provider extension, capability reporting, and
+  the private ABI-2 Java/JNI operations.
+- [x] Built the ABI-2 macOS arm64 Java profile and installed-package C demo
+  against the same development Board/Magic/Doodle core. Recompiled the current
+  Java demo after reviewing its Gallery outline at the real window size.
+- [x] Captured 24 app-only PNGs: twelve named states for each language. The
+  state, backing dimensions, toolchain, and SHA-256 values are in
+  `artifacts/mdb-m4.5-refinement/manifest.json`.
+- [ ] Record the three refinement MP4s. The Java screen recording could not be
+  isolated reliably in this desktop session; no still-image animation was
+  substituted, and the historical ABI-1 videos remain unchanged.
+- [ ] Finish the fault-injection and mixed-ABI cases in §2, §3, and §7 of the
+  architectural handoff. The current CTest/JVM smokes do not qualify all
+  wrong-thread, callback-close, stale-handle, mixed-version, and terminal-error
+  paths listed there.
+- [ ] Qualify Android, iOS, Linux, Windows, and Web execution. M5 remains
+  paused.
+
+## Surprises & Discoveries
+
+- Skia family-style lookup can return a fallback face for an unavailable
+  family. The provider now checks the resolved family before accepting the
+  layout, so the bold/regular selection is not silently substituted.
+- The first Java Gallery rounded outline used short line segments and showed
+  visible joins. A filled outer/inner round-rectangle pair removed the marks;
+  the corrected screenshot is `java-gallery-2.png`.
+- The C and Java demo sources compile against the same development core
+  revision. The original M4 archive and JAR remain in their separate worktree
+  and keep their pinned checksums.
+
+## Decision Log
+
+- Keep the requested checkpoint local and macOS-arm64-only. The validated
+  desktop profile is SDL2 / CPU / Skia with Java 17; do not infer platform or
+  failure-path support from the nominal scenes.
+- Preserve the refinement videos as pending until both live implementations
+  can be recorded in a reliable, comparable viewport. Do not reuse the ABI-1
+  expansion clips as ABI-2 evidence.
+- Keep M5 paused and continue to use the original M4 artifacts as the later
+  JVM/TCVM proof inputs.
+
+## Outcomes & Retrospective
+
+The bounded core and bridge changes, paired demo refinements, licenses, source
+asset generator, and 24 real-window screenshots are committed. Local evidence
+includes the ABI-2 JVM build, 8/8 portable projection classes, CTest 12/12,
+`MDB bridge smoke passed`, the three-frame reference-scene smoke, both fixture
+verifiers, the installed C consumer build, and the visible Java bridge smoke.
+The evidence manifest records the actual artifact hashes. The MP4 comparison,
+expanded ABI/failure injection, and non-macOS runs remain open; this is a
+review checkpoint and not an M5 start or a cross-platform release claim.

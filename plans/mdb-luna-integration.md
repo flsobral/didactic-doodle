@@ -89,6 +89,11 @@ dirty checkouts and default branches were not edited.
   and Java 17, the isolated Java drawing bridge, a separately versioned dev
   JAR, eight app captures, and three silent comparison videos. Validation and
   exact artifact checksums are recorded in the local evidence manifest below.
+- [x] 2026-12-09: M4.5 refinement added optional weighted text and polygon
+  drawing, the ABI-2 JNI calls, and the revised C/Java scenes. The local
+  macOS arm64 profile and 24 app-only PNGs are recorded in
+  `artifacts/mdb-m4.5-refinement/manifest.json`. Fault-injection and mixed-ABI
+  cases, refinement MP4s, and other platform runs remain open; M5 is paused.
 - [ ] M5-M7: implement the Java/JNI route, prove TCVM calls through NMParams,
   deliver the simulator slice, and verify native device behavior.
 - [ ] M8-M10: deliver the scoped modal and text-editing slices, then prove one
@@ -824,13 +829,31 @@ published or branch pushed. M5 remains not started.
 
 The expansion review is recorded in
 [the architectural handoff](MDB-M45-Architecture-and-Visual-Handoff.md).
-The refinement branch contains the C frame-lifetime correction, the private
-ABI-2 JVM bridge, the first Quotes composition, the Gallery radius fix and
-the Dashboard pressure/history corrections. The new source has been reviewed
-statically. Local qualification, the bounded provider additions and the
-replacement visual evidence are tracked in
-[the Luna validation handoff](MDB-M45-Luna-Validation.md).
-The original M4 artifacts remain the baseline for M5.
+The refinement branch contains the C frame-lifetime correction, private ABI-2
+JVM bridge, first-error Canvas cleanup, optional weighted-text and polygon
+provider table, revised Quotes composition, Gallery circle/outline fixes, and
+Dashboard pressure/history corrections. The development JAR reports
+implementation version `0.1.0-m4.5.2-dev`; its SHA-256 is
+`160e51b02271f27d249a78f50849e9724bcdebf3bbbb2e0b6fdf1a79132ea559`. The JNI
+library SHA-256 is
+`beaf45fd50e07d3a758d296c523859013886094453b5b9cf0d91988ed9bb8f90`.
+
+The local macOS arm64 qualification used SDL2 / CPU / Skia and Zulu Java
+17.0.12. `scripts/build-mdb-jvm-macos-arm64.sh` succeeded;
+`scripts/test-mdb-jvm.sh` reported portable projection 8/8, CTest 12/12,
+`MDB bridge smoke passed`, and the three-frame reference scene smoke. The C
+consumer built against an install of the same development core. Both C and
+Java `--verify-fixture` checks passed. The 24 real-window images and their
+hashes are in `artifacts/mdb-m4.5-refinement/manifest.json`.
+
+This is a local review checkpoint, not full acceptance. The specified
+fault-injection/mixed-ABI cases and three refinement MP4s remain pending. The
+video recorder could not reliably isolate the Java window in the local desktop
+session, so the historical ABI-1 clips remain untouched and are not cited as
+refinement evidence. Android, iOS, Linux, Windows, and Web remain unqualified.
+The original M4 artifacts remain the baseline for M5, which stays paused. The
+user authorized pushing the refinement branch; no merge, PR, or remote CI was
+requested.
 
 ### M5 — Prove the JVM/TCVM bridge with a headless SDK app
 
@@ -1044,6 +1067,16 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   ARMv7. The CPU-dispatched headless draw and PNG/text resource integration
   tests both passed under Cortex-A7; the optional ARMv8 functions were not
   executed on the tested path.
+- The refinement Skia family lookup can silently return a fallback face for
+  an unavailable requested family. The provider now checks the resolved
+  family before accepting the weighted layout.
+- The first Java Gallery outline used separately stroked short line segments;
+  their joins were visible in the real-window capture. Filling an outer
+  rounded rectangle and repainting its inner surface produced a clean outline
+  in the corrected Java phase-2 capture.
+- AVFoundation screen capture worked for the C window but did not reliably
+  isolate the Java window in this local desktop session. Refinement MP4s stay
+  pending instead of treating the historical ABI-1 videos as equivalent.
 
 ## Decision Log
 
@@ -1181,6 +1214,21 @@ recompile/TCZ compatibility, and rollback evidence in a promotion handoff.
   Rationale: the result retains the full morph cycle and reaches the specified
   approximate video duration; the manifest discloses that it is a repeated
   capture.
+- Decision (M4.5 refinement): keep weighted text and solid polygon fill as
+  optional, size-checked Doodle provider extensions and keep the ABI-2 Java
+  calls private to the bridge.
+  Rationale: the scenes need those two primitives, while the existing public
+  provider prefix and stable M4 artifacts remain compatible and unchanged.
+- Decision (M4.5 refinement): record the macOS arm64 profile and 24 screenshot
+  states, but leave video capture and the listed ABI/failure-injection cases
+  pending when they cannot be evidenced reliably.
+  Rationale: a static image or historical ABI-1 clip cannot establish live
+  animation or behavior of the new bridge.
+- Decision (M4.5 refinement): push only the refinement branch after the user
+  requested that the completed commits be sent; do not merge, open a PR, or
+  dispatch remote CI.
+  Rationale: the authorization is scoped to sending the branch commits, while
+  the checkpoint and M5 boundary remain unchanged.
 - Decision: use clang-cl 23.1.7, LLD, and xwin only as supplemental Win32 x86
   Release compile/link evidence on macOS; keep Visual Studio 17 2022 on
   windows-2022 as the canonical target lane.
@@ -1369,6 +1417,20 @@ once to reach 8.4 seconds; the Dashboard and Quotes videos run 13 and 15
 seconds. The new scenes were executed on macOS arm64 with SDL2/CPU/Skia; other
 platforms remain unverified. Nothing was published or pushed. M5 remains not
 started.
+
+The M4.5 refinement checkpoint is implemented and locally qualified on macOS
+arm64. It adds weighted text and polygon drawing to Doodle and the private
+ABI-2 bridge, aligns the C and Java scenes, and records 24 real-window PNGs.
+The ABI-2 development JAR and JNI library hashes, asset hashes, screenshot
+states, and local smoke results are recorded in
+`artifacts/mdb-m4.5-refinement/manifest.json`. The existing CTest/JVM suite
+passed 12/12.
+
+The three refinement MP4s, all listed wrong-thread/callback-close/stale-handle
+and mixed-ABI cases, and execution outside macOS arm64 remain open. The Java
+screen recorder did not reliably capture its window, so no video was fabricated
+or borrowed from the ABI-1 expansion. The refinement branch was pushed at the
+user's request; M5 remains paused.
 
 ## Editorial Report — M4.5 expansion checkpoint
 

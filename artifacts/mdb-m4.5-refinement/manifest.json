@@ -1,0 +1,600 @@
+{
+  "schema_version": 1,
+  "checkpoint": "M4.5 refinement local review checkpoint",
+  "branch": "codex/mdb-luna-m4.5-refinement",
+  "expansion_base_commit": "6b26ea4831da05c8dd4bcd1c2342d7e479a5378b",
+  "implementation_commit": "f557ce9d4fe018642db5d1b81741dad5ea45d924",
+  "development_core_commit": "86aa4674c1999b58126467182389c3a7af78459d",
+  "scope": "ABI-2 development profile, weighted text and polygon fills, first-error Canvas cleanup, C11 and Java 17 scene refinement. M5 remains paused.",
+  "runtime": {
+    "os": "macOS 27.2.1 (26B131)",
+    "architecture": "arm64",
+    "board_backend": "SDL2",
+    "magic_backend": "CPU",
+    "doodle_renderer": "Skia",
+    "c_compiler": "AppleClang 21.0.0 (clang-2100.4.1.1)",
+    "java": "Zulu OpenJDK 17.0.12+7",
+    "private_bridge_abi": 2,
+    "implementation_version": "0.1.0-m4.5.2-dev",
+    "capture_date": "2026-12-09"
+  },
+  "development_artifacts": {
+    "jar": {
+      "path": "build/mdb-jvm/mdb-desktop.jar",
+      "sha256": "160e51b02271f27d249a78f50849e9724bcdebf3bbbb2e0b6fdf1a79132ea559"
+    },
+    "native_library": {
+      "path": "build/mdb-jni-macos-arm64/libmdb_jni.dylib",
+      "sha256": "beaf45fd50e07d3a758d296c523859013886094453b5b9cf0d91988ed9bb8f90"
+    },
+    "c_install_prefix": "build/mdb-m4.5-refinement/install",
+    "c_demo": "build/mdb-m4.5-refinement/demos-c/mdb_demo_c",
+    "m4_reference_hashes": {
+      "macos_arm64_sdl2_cpu_skia_archive_sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
+      "desktop_jar_sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df"
+    }
+  },
+  "inputs": [
+    {
+      "path": "examples/mdb-m4.5/demos/assets/Roboto-Regular.ttf",
+      "sha256": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/Roboto-Bold.ttf",
+      "sha256": "7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/Roboto-OFL.txt",
+      "sha256": "ee94f8704aa81e9a3bf4271e8320e99d975a3ee08ea45a088b494b918476ec12"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/quotes-fixture.txt",
+      "sha256": "bea5e6c5b8f8e4f80e4b910f276a8ddb8f46b8f6a870e738a631f92991758bc1"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/alpha-gradient.png",
+      "sha256": "22aba9434bd6a2c101c69efa34da456599db9764b95e88777855d44b7dbd7afd"
+    },
+    {
+      "path": "examples/mdb-m4.5/demos/assets/pixel-landscape.png",
+      "sha256": "63e14ca370309f2794fddef287941f1cdeac79a8f25e77dcb4460abc713bc1d9"
+    }
+  ],
+  "validation": {
+    "passed": [
+      {
+        "command": "scripts/build-mdb-jvm-macos-arm64.sh",
+        "result": "success; packaged ABI-2 macOS arm64 development JAR"
+      },
+      {
+        "command": "scripts/test-mdb-jvm.sh",
+        "result": "portable projection 8/8; CTest 12/12; MDB bridge smoke passed; reference scene frames=3"
+      },
+      {
+        "command": "./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture",
+        "result": "passed; Dashboard 0/10/16/20/30 targets; 6.36 -> 6.4 / 16 dashes"
+      },
+      {
+        "command": "java -ea -cp build/mdb-m4.5-refinement/demo-classes:build/mdb-jvm/mdb-desktop.jar com.totalcross.mdb.demo.MdbDemos --verify-fixture",
+        "result": "passed; fixture and Dashboard targets"
+      },
+      {
+        "command": "C installed-package consumer build",
+        "result": "passed against development Board/Magic/Doodle install"
+      },
+      {
+        "command": "python3 scripts/check-mdb-jni-dependencies.py build/mdb-jni-macos-arm64/libmdb_jni.dylib",
+        "result": "JNI dependency paths are clean"
+      }
+    ],
+    "pending": [
+      "Specified wrong-thread present, callback-close, stale-handle, parent-before-child, and callback-exception identity cases",
+      "Mixed ABI-1/ABI-2 rejection and injected terminal/provider failure matrix",
+      "Three live refinement H.264 comparison videos",
+      "Android, iOS, Linux, Windows, and Web runtime qualification"
+    ]
+  },
+  "captures": [
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-dashboard-6.4.png",
+      "language": "C11",
+      "scene": "dashboard",
+      "state_id": "dashboard-6.4",
+      "view_state": "Normal mode, 6.4 bar, 16 lit dashes",
+      "simulation_seconds": 33,
+      "mode": "normal",
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "4773b22eda5c92d017416d23b7475ea62e5a9c49981ca05124fcbbd14f225b7b",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-dashboard-paused.png",
+      "language": "C11",
+      "scene": "dashboard",
+      "state_id": "dashboard-paused",
+      "view_state": "Normal mode, paused at 6.4 bar",
+      "simulation_seconds": 33,
+      "mode": "normal",
+      "paused": true,
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "fa07272ae18e9059587e1c802ac6aed4ab4a5fee48969df9e45afb65266bcc33",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-dashboard-reset.png",
+      "language": "C11",
+      "scene": "dashboard",
+      "state_id": "dashboard-reset",
+      "view_state": "Paused at reset, 0.0 bar and empty history",
+      "simulation_seconds": 0,
+      "mode": "normal",
+      "paused": true,
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "c6bd6c327b6aa7d6fe4c07814107e0c160845ae92944da6cadcd58ad1ac87e06",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-gallery-0.png",
+      "language": "C11",
+      "scene": "gallery",
+      "state_id": "gallery-0",
+      "view_state": "Square morph start",
+      "simulation_seconds": 0,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "a6534a79fa2ec2c4db1b4a36fcd19af2db2d73e74cd3dd68039ebad002f8c7e6",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-gallery-1.png",
+      "language": "C11",
+      "scene": "gallery",
+      "state_id": "gallery-1",
+      "view_state": "Morph at 1 second",
+      "simulation_seconds": 1,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "21dc5797a954b69c107c567cca7d1c7ef019cb7c1c90f7631c83725dee5cb02d",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-gallery-2.png",
+      "language": "C11",
+      "scene": "gallery",
+      "state_id": "gallery-2",
+      "view_state": "Circle morph midpoint",
+      "simulation_seconds": 2,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "eced0aa4fafdb06121ab99e9660821e2f8b90191411f48d65e6c271c47dad47e",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-gallery-4.png",
+      "language": "C11",
+      "scene": "gallery",
+      "state_id": "gallery-4",
+      "view_state": "Square at completed 4 second cycle",
+      "simulation_seconds": 4,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "a6534a79fa2ec2c4db1b4a36fcd19af2db2d73e74cd3dd68039ebad002f8c7e6",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-gallery-clip-off.png",
+      "language": "C11",
+      "scene": "gallery",
+      "state_id": "gallery-clip-off",
+      "view_state": "Circle morph midpoint with artboard clip disabled",
+      "simulation_seconds": 2,
+      "clip_enabled": false,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "c5b6e2564211a56b56fd0227aef75aeb520428cd931aeb5c1da6f10ee3ce6d1e",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-quotes-cocoa.png",
+      "language": "C11",
+      "scene": "quotes",
+      "state_id": "quotes-cocoa",
+      "view_state": "Settled Cocoa detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 1,
+      "sheet_top_logical_y": 115.2,
+      "backdrop_alpha_approx": "107/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "05e9d9f3e6cb5f54b35a5fed3e0c68470869129c769cd3360d97f9e226dce11e",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-quotes-coffee.png",
+      "language": "C11",
+      "scene": "quotes",
+      "state_id": "quotes-coffee",
+      "view_state": "Settled Coffee detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 1,
+      "sheet_top_logical_y": 115.2,
+      "backdrop_alpha_approx": "107/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "676969a19ba48dbefd932f15df129a50ef166b68bb181ee891c693d9ac80dade",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-quotes-list.png",
+      "language": "C11",
+      "scene": "quotes",
+      "state_id": "quotes-list",
+      "view_state": "List, Coffee focused, no detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 0,
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "27c5d97eb39f58186d3e4d6a940647a6f3c747a47ecbcd5d25f593502b7441a1",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/c-quotes-mid.png",
+      "language": "C11",
+      "scene": "quotes",
+      "state_id": "quotes-mid",
+      "view_state": "Coffee opening sheet midpoint",
+      "simulation_seconds": 0,
+      "sheet_progress": 0.75,
+      "sheet_top_logical_y": 278.4,
+      "backdrop_alpha_approx": "80/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "ca100d8b6727025211fb70025f931838397d2235190ced77396a92a488bb0d1c",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-dashboard-6.4.png",
+      "language": "Java 17",
+      "scene": "dashboard",
+      "state_id": "dashboard-6.4",
+      "view_state": "Normal mode, 6.4 bar, 16 lit dashes",
+      "simulation_seconds": 33,
+      "mode": "normal",
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "c2fc1ba774d3d93c586e68ff7637d514f50539d3e9be8647528a0e3cb33cbf9a",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-dashboard-paused.png",
+      "language": "Java 17",
+      "scene": "dashboard",
+      "state_id": "dashboard-paused",
+      "view_state": "Normal mode, paused at 6.4 bar",
+      "simulation_seconds": 33,
+      "mode": "normal",
+      "paused": true,
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "bae2b9012372769a700d18dc426e8974ee9e30f2ca3294619c1ab14cd032ec0b",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-dashboard-reset.png",
+      "language": "Java 17",
+      "scene": "dashboard",
+      "state_id": "dashboard-reset",
+      "view_state": "Paused at reset, 0.0 bar and empty history",
+      "simulation_seconds": 0,
+      "mode": "normal",
+      "paused": true,
+      "logical_viewport": {
+        "width": 800,
+        "height": 480
+      },
+      "backing_pixels": {
+        "width": 1600,
+        "height": 960,
+        "scale": 2
+      },
+      "sha256": "951af3b1cf4c3a036be574daf8d03909f877fbd873a6d214163d923df3f8a970",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-gallery-0.png",
+      "language": "Java 17",
+      "scene": "gallery",
+      "state_id": "gallery-0",
+      "view_state": "Square morph start",
+      "simulation_seconds": 0,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "6d055244828062983b13fbdf7d0934c556dca0b9c1d5a9d57453ce12c5541a20",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-gallery-1.png",
+      "language": "Java 17",
+      "scene": "gallery",
+      "state_id": "gallery-1",
+      "view_state": "Morph at 1 second",
+      "simulation_seconds": 1,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "4fc6222e76e2ee7d67fe7d5762abb19b8ad660eb88542a4b900384816ecde377",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-gallery-2.png",
+      "language": "Java 17",
+      "scene": "gallery",
+      "state_id": "gallery-2",
+      "view_state": "Circle morph midpoint",
+      "simulation_seconds": 2,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "eb2f2f297137ad66a0dd28d6087cddb1e57abd2eccc41d4517327e52934b0e4d",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-gallery-4.png",
+      "language": "Java 17",
+      "scene": "gallery",
+      "state_id": "gallery-4",
+      "view_state": "Square at completed 4 second cycle",
+      "simulation_seconds": 4,
+      "clip_enabled": true,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "6d055244828062983b13fbdf7d0934c556dca0b9c1d5a9d57453ce12c5541a20",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-gallery-clip-off.png",
+      "language": "Java 17",
+      "scene": "gallery",
+      "state_id": "gallery-clip-off",
+      "view_state": "Circle morph midpoint with artboard clip disabled",
+      "simulation_seconds": 2,
+      "clip_enabled": false,
+      "logical_viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "backing_pixels": {
+        "width": 1920,
+        "height": 1200,
+        "scale": 2
+      },
+      "sha256": "b750aa83892abc9afcecbe4cd6c9de415d67ae38e52520968c15cddcbd8bf890",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-quotes-cocoa.png",
+      "language": "Java 17",
+      "scene": "quotes",
+      "state_id": "quotes-cocoa",
+      "view_state": "Settled Cocoa detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 1,
+      "sheet_top_logical_y": 115.2,
+      "backdrop_alpha_approx": "107/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "f5a22b5b0ecbc54342be113a337a65caaf33989ef9f64deb28c5ba81f3deeed6",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-quotes-coffee.png",
+      "language": "Java 17",
+      "scene": "quotes",
+      "state_id": "quotes-coffee",
+      "view_state": "Settled Coffee detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 1,
+      "sheet_top_logical_y": 115.2,
+      "backdrop_alpha_approx": "107/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "7576499971b0aca485dfe02f0d53a971af5dd1c37751f9ce9ac8068688004318",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-quotes-list.png",
+      "language": "Java 17",
+      "scene": "quotes",
+      "state_id": "quotes-list",
+      "view_state": "List, Coffee focused, no detail sheet",
+      "simulation_seconds": 0,
+      "sheet_progress": 0,
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "c890ac6ab86d7cd2f93279f2e2219f2fd412bb4143c79a695d3271f8fd1fa079",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    },
+    {
+      "path": "artifacts/mdb-m4.5-refinement/screenshots/java-quotes-mid.png",
+      "language": "Java 17",
+      "scene": "quotes",
+      "state_id": "quotes-mid",
+      "view_state": "Coffee opening sheet midpoint",
+      "simulation_seconds": 0,
+      "sheet_progress": 0.75,
+      "sheet_top_logical_y": 278.4,
+      "backdrop_alpha_approx": "80/255",
+      "logical_viewport": {
+        "width": 432,
+        "height": 768
+      },
+      "backing_pixels": {
+        "width": 864,
+        "height": 1536,
+        "scale": 2
+      },
+      "sha256": "b797df35cec0652f6e903cf4a2a73a44b54eb15650fcbd6a39f6f06e398afb34",
+      "capture": "Real app window via macOS screencapture; app-only surface crop. No OS chrome."
+    }
+  ],
+  "videos": {
+    "status": "pending",
+    "files": [],
+    "reason": "The macOS screen recorder did not reliably isolate the Java app window during this session. The historical ABI-1 expansion videos were not reused as ABI-2 refinement evidence."
+  }
+}

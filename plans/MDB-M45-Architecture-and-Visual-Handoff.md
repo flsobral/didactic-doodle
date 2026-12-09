@@ -9,7 +9,15 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 **Decision.** Use the current demos as the behavioral baseline. Start the visual work with Quotes. It already has the right viewport, working sheet travel and shared data. Its biggest visual gaps are the missing product artwork, weak price and heading hierarchy, and an abrupt backdrop. The other two demos expose two functional discrepancies worth correcting even if their layouts stay unchanged. Gallery never reaches a circle. Dashboard can display a pressure whose dash count still corresponds to a lower displayed value.
 
-Keep M5 paused. The original M4 desktop JAR, portable projection and matching static package for each target remain the proposed inputs to the JVM–TCVM proof. Build a separately named development set for changes to the bridge or graphics core. The review inspected source and recorded media. All execution and compatibility cases below are **pending**. No repository files were edited.
+Keep M5 paused. The original M4 desktop JAR, portable projection and matching static package for each target remain the proposed inputs to the JVM–TCVM proof. Build a separately named development set for changes to the bridge or graphics core. The review inspected source and recorded media. At the review baseline, all execution and compatibility cases below were **pending**; this file preserves those requirements and findings. No repository files were edited during that review.
+
+**Implementation checkpoint · 2026-12-09.** The local refinement branch now
+contains the bounded Canvas/provider extension, ABI-2 JVM bridge, C/Java scene
+updates, and 24 real-window PNG captures. The macOS arm64 SDL2/CPU/Skia and
+Java 17 profile passed the recorded build/smoke checks. The MP4 comparisons,
+listed failure-injection and mixed-ABI cases, and all other platform runs are
+still pending. See [the validation handoff](MDB-M45-Luna-Validation.md) and
+the sibling evidence manifest. M5 remains paused.
 
 ## 1. Evidence and priorities
 
