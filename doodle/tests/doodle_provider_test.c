@@ -11,9 +11,20 @@ static DoodleResult fail_line(void *state, void *canvas, DoodlePoint a, DoodlePo
 static DoodleResult fail_text(void *state, void *canvas, void *layout, float x, float y) { (void)state; (void)canvas; (void)layout; (void)x; (void)y; return DOODLE_ERROR_CAPACITY; }
 static unsigned polygon_calls;
 static unsigned begin_attempts;
+static unsigned destroyed_images;
+static unsigned end_attempts;
 static DoodleResult fail_once_begin(void *state, MagicFrame *frame, DoodleCanvas **canvas) {
  if (begin_attempts++ == 0) return DOODLE_ERROR_RENDERER;
  return doodle_recorder_provider()->begin_frame(state, frame, canvas);
+}
+static DoodleResult fail_end_after_recorder(void *state, DoodleCanvas *canvas) {
+ ++end_attempts;
+ DoodleResult result = doodle_recorder_provider()->end_frame(state, canvas);
+ return result == DOODLE_OK ? DOODLE_ERROR_RENDERER : result;
+}
+static void count_destroy_image(void *state, void *image) {
+ ++destroyed_images;
+ doodle_recorder_provider()->canvas_ops->destroy_image(state, image);
 }
 static DoodleResult weighted_text(void *state, const char *text, DoodleTextStyle style, uint32_t weight, void **layout, DoodleTextMetrics *metrics) {
  if (weight != 400U && weight != 700U) return DOODLE_ERROR_INVALID_ARGUMENT;
@@ -94,6 +105,36 @@ int main(void) {
      !canvas_latch_case(1, DOODLE_ERROR_UNAVAILABLE) ||
      !canvas_latch_case(2, DOODLE_ERROR_OUT_OF_MEMORY) ||
      !canvas_latch_case(3, DOODLE_ERROR_CAPACITY)) return 6;
+ {
+  static const uint8_t png[24] = {
+   137,80,78,71,13,10,26,10, 0,0,0,13,'I','H','D','R',
+   0,0,0,1, 0,0,0,1
+  };
+  DoodleRendererProvider provider = *doodle_recorder_provider();
+  DoodleRendererCanvasOps ops = *provider.canvas_ops;
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleRenderer *renderer = NULL; DoodleCanvas *canvas = NULL;
+  DoodleImage *image = NULL;
+  destroyed_images = 0; end_attempts = 0;
+  ops.draw_line = fail_line;
+  ops.destroy_image = count_destroy_image;
+  provider.canvas_ops = &ops;
+  provider.end_frame = fail_end_after_recorder;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &renderer) != DOODLE_OK ||
+      doodle_image_create_png(renderer, png, sizeof(png), &image) != DOODLE_OK ||
+      doodle_renderer_begin_frame(renderer, (MagicFrame *)1, &canvas) != DOODLE_OK ||
+      doodle_canvas_draw_image(canvas, image, (DoodleRect){0,0,1,1}, DOODLE_IMAGE_SAMPLING_NEAREST) != DOODLE_OK) return 14;
+  doodle_image_release(image);
+  if (destroyed_images != 0) return 15;
+  doodle_canvas_draw_line(canvas, (DoodlePoint){0,0}, (DoodlePoint){1,1},
+                          (DoodlePaint){{1,1,1,1},1,DOODLE_PAINT_STROKE});
+  if (doodle_renderer_end_frame(renderer, canvas) != DOODLE_ERROR_OUT_OF_MEMORY ||
+      destroyed_images != 1 || end_attempts != 1) return 16;
+  if (doodle_renderer_begin_frame(renderer, (MagicFrame *)1, &canvas) != DOODLE_OK ||
+      doodle_renderer_end_frame(renderer, canvas) != DOODLE_ERROR_RENDERER ||
+      destroyed_images != 1 || end_attempts != 2) return 17;
+  doodle_renderer_destroy(renderer);
+ }
  {
   DoodleRendererProvider old = *doodle_recorder_provider();
   DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
