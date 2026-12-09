@@ -184,8 +184,8 @@ static void draw_gallery(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
     for(int i=0;i<12;i++){float a=(float)i*30.0f+phase*90.0f;float r=a*0.01745329252f;
         line(c,520+cosf(r)*96,310+sinf(r)*96,520+cosf(r)*290,310+sinf(r)*290,2.0f,0xB3E3EBF4);}
     doodle_canvas_save(c); doodle_canvas_translate(c,520,310); doodle_canvas_rotate(c,phase*90.0f);
-    round_rect(c,-104,-104,208,208,radius*104.0f,0xCCD5BF76);
-    round_rect(c,-88,-88,176,176,radius*88.0f,GOLD);
+    round_rect(c,-104,-104,208,208,radius*208.0f,0xCCD5BF76);
+    round_rect(c,-88,-88,176,176,radius*176.0f,GOLD);
     doodle_canvas_restore(c);
     circle(c,520,310,10,MINT); round_rect(c,365,174,54,54,27,CORAL); round_rect(c,640,384,43,43,21,MINT);
     if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){757,174,124,124},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
@@ -201,24 +201,37 @@ static void draw_gallery(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
     label(c,"Shapes",56,535,15,NAVY); round_rect(c,58,544,35,20,5,CORAL); circle(c,120,554,12,GOLD); round_rect(c,151,542,30,24,3,MINT);
     label(c,"Clipping",358,535,15,NAVY); circle(c,390,556,14,MINT); line(c,424,544,452,568,4,NAVY); line(c,452,544,424,568,4,NAVY);
     label(c,"Nearest PNG",660,535,15,NAVY);
-    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){824,518,72,54},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
+    if(d->image && doodle_canvas_draw_image(c,d->image,(DoodleRect){824,515,54,54},DOODLE_IMAGE_SAMPLING_NEAREST)!=DOODLE_OK)
         d->callback_error=1;
 }
+static int pressure_tenths(float value) {
+    return (int)floorf(fminf(12.0f, fmaxf(0.0f, value))*10.0f + 0.5f);
+}
+
 static void draw_gauge(MdbDemo *d,DoodleCanvas *c,float value) {
-    const float cx=230,cy=242,r=145; int lit=(int)floorf(fminf(12,fmaxf(0,value))*2.5f+0.0001f);
-    for(int i=0;i<30;i++){float a=(135.0f+(float)i*270.0f/29.0f)*0.01745329252f;
-        float x1=cx+cosf(a)*(r-9),y1=cy+sinf(a)*(r-9),x2=cx+cosf(a)*(r+9),y2=cy+sinf(a)*(r+9);
-        uint32_t active=i<10?MINT:(i<20?GOLD:CORAL);uint32_t dim=i<10?0x5562B8A8:(i<20?0x556C6344:0x556F463F);
-        line(c,x1,y1,x2,y2,10,i<lit?active:dim);}
+    const float cx=201,cy=233,r=156;
+    const int tenths = pressure_tenths(value);
+    const int lit = tenths / 4;
+    for (int i=0; i<30; ++i) {
+        float degrees = 135.0f + (float)i*270.0f/29.0f;
+        uint32_t active = i<10 ? MINT : (i<20 ? GOLD : CORAL);
+        uint32_t dim = i<10 ? 0xFF3D716C : (i<20 ? 0xFF776643 : 0xFF794842);
+        doodle_canvas_save(c);
+        doodle_canvas_translate(c, cx, cy);
+        doodle_canvas_rotate(c, degrees);
+        round_rect(c, r-12, -5.5f, 24, 11, 4, i<lit ? active : dim);
+        doodle_canvas_restore(c);
+    }
     for(int k=0;k<=6;k++){float a=(135.0f+(float)k*45.0f)*0.01745329252f;char text[8];
         (void)snprintf(text,sizeof(text),"%d",k*2);label(c,text,cx+cosf(a)*116-7,cy+sinf(a)*116+6,15,WHITE);}
-    char v[24];(void)snprintf(v,sizeof(v),"%.1f",fminf(12,fmaxf(0,value)));
-    centered(d,c,v,cx,cy+16,57,MINT); centered(d,c,"bar",cx,cy+49,22,WHITE);
+    char v[24];(void)snprintf(v,sizeof(v),"%d.%d",tenths/10,tenths%10);
+    centered(d,c,v,cx,251,76,MINT); centered(d,c,"bar",cx,284,28,WHITE);
 }
 static void draw_dashboard(MdbDemo *d,DoodleCanvas *c) {
     static const float temps[7]={22,24,26,29,27,25,23}; static const float loads[7]={18,34,48,62,55,30,22};
     const float value=pressure_at(d,d->seconds); char reading[32];
-    rect(c,0,0,800,480,NAVY_DARK); label(c,"Embedded Dashboard",24,38,25,WHITE);label(c,"C  ·  SDL2 / CPU",680,38,11,PALE);
+    rect(c,0,0,800,480,NAVY_DARK); centered(d,c,"Embedded Dashboard",400,38,36,WHITE);
+    rect(c,0,50,800,3,CORAL);
     round_rect(c,454,70,322,72,18,0xFF1B3555); label(c,"Temperature",474,98,15,WHITE);
     (void)snprintf(reading,sizeof(reading),"%.0f °C",slow_value(d->seconds,temps,7));label(c,reading,645,114,24,GOLD);
     round_rect(c,454,153,322,72,18,0xFF1B3555); label(c,"Load",474,181,15,WHITE);
@@ -398,6 +411,7 @@ static void on_event(void *data,const BoardEvent *e) {
         const float dw=d->scene==SCENE_GALLERY?960.0f:(d->scene==SCENE_DASHBOARD?800.0f:432.0f);
         const float dh=d->scene==SCENE_GALLERY?600.0f:(d->scene==SCENE_DASHBOARD?480.0f:768.0f);
         const float fit=fminf(sw/dw,sh/dh),ox=(sw-dw*fit)*0.5f,oy=(sh-dh*fit)*0.5f;
+        if (fit <= 0) { d->pressed_target = TARGET_NONE; d->pointer_valid = 0; return; }
         d->pointer_x=(e->data.pointer.x-ox)/fit;d->pointer_y=(e->data.pointer.y-oy)/fit;d->pointer_valid=1;}
     if (e->type == BOARD_EVENT_POINTER_CANCEL || e->type == BOARD_EVENT_FOCUS)
         d->pressed_target = TARGET_NONE;
@@ -437,6 +451,7 @@ static void on_frame(void *data,uint64_t now,double delta) {
     float fit=fminf(sw/design_w,sh/design_h);float ox=(sw-design_w*fit)*0.5f,oy=(sh-design_h*fit)*0.5f;
     doodle_canvas_clear(c,color(d->scene==SCENE_DASHBOARD?NAVY_DARK:PAPER));doodle_canvas_save(c);
     doodle_canvas_translate(c,ox*surface_scale,oy*surface_scale);doodle_canvas_scale(c,fit*surface_scale,fit*surface_scale);
+    doodle_canvas_clip_rect(c,(DoodleRect){0,0,design_w,design_h});
     if(d->scene==SCENE_GALLERY)draw_gallery(d,c,now);else if(d->scene==SCENE_DASHBOARD)draw_dashboard(d,c);else draw_quotes(d,c,now);
     doodle_canvas_restore(c);
     DoodleResult draw_result = doodle_renderer_end_frame(d->renderer, c);
@@ -457,8 +472,9 @@ int main(int argc,char **argv) {
         MdbDemo sample={0}; const char *file="examples/mdb-m4.5/demos/assets/quotes-fixture.txt";
         if(!load_quotes(&sample,file)){fprintf(stderr,"quote fixture rejected\n");return 1;}
         const float expected[5]={0,4,6.4f,8,12};
-        for(int i=0;i<5;i++){sample.test_mode=1;float got=pressure_at(&sample,0.65+2.0*i);int lit=(int)floorf(got*2.5f+0.0001f);int want=(int)(expected[i]*2.5f);
+        for(int i=0;i<5;i++){sample.test_mode=1;float got=pressure_at(&sample,0.65+2.0*i);int lit=pressure_tenths(got)/4;int want=(int)(expected[i]*2.5f);
             if(fabsf(got-expected[i])>0.001f||lit!=want){fprintf(stderr,"dashboard target %d mismatch %.2f/%d\n",i,got,lit);return 1;}}
+        if (pressure_tenths(6.36f) != 64 || pressure_tenths(6.36f)/4 != 16) return 1;
         const float finals[4]={1248.0f,542.3f,87.4f,136.8f};
         for(int i=0;i<4;i++)if(fabsf(sample.products[i].points[29]-finals[i])>0.01f)return 1;
         puts("fixture: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed");return 0;

@@ -30,7 +30,8 @@ public final class MdbDemos {
     private final Product[] products;
     private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating;
     private int pressedTarget, pressedPointer, heldKey, focusedProduct, selectedProduct=-1;
-    private float pointerX,pointerY,seconds,sheetProgress,sheetFrom,sheetTarget;
+    private float pointerX,pointerY,sheetProgress,sheetFrom,sheetTarget;
+    private double seconds;
     private long lastTimestamp,sheetStarted,sheetDuration;
 
     private MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;}
@@ -40,7 +41,9 @@ public final class MdbDemos {
             Product[] p=readFixture(Path.of("examples/mdb-m4.5/demos/assets/quotes-fixture.txt"));
             float[] expected={1248,542.3f,87.4f,136.8f};for(int i=0;i<4;i++)if(Math.abs(p[i].points[29]-expected[i])>.01f)throw new AssertionError("closing value mismatch: "+p[i].name);
             MdbDemos model=new MdbDemos(null,null,DASHBOARD,p);model.testMode=true;float[] pressure={0,4,6.4f,8,12};
-            for(int i=0;i<5;i++){float got=model.pressure(.65+2*i);int lit=(int)Math.floor(got*2.5f+.0001f);if(Math.abs(got-pressure[i])>.001f||lit!=(int)(pressure[i]*2.5f))throw new AssertionError("pressure step mismatch: "+got+"/"+lit);}
+            for(int i=0;i<5;i++){float got=model.pressure(.65+2*i);int lit=pressureTenths(got)/4;if(Math.abs(got-pressure[i])>.001f||lit!=(int)(pressure[i]*2.5f))throw new AssertionError("pressure step mismatch: "+got+"/"+lit);}
+            if (pressureTenths(6.36f) != 64 || pressureTenths(6.36f)/4 != 16)
+                throw new AssertionError("display and dash thresholds diverge");
             System.out.println("fixture: 4 products × 30 points; dashboard test steps 0/10/16/20/30 passed");return;
         }
         if(args.length<1||args.length>2){System.err.println("usage: MdbDemos gallery|dashboard|quotes [assets-directory]");System.exit(2);}
@@ -68,19 +71,21 @@ public final class MdbDemos {
 
     private void frame(){if(closed)return;long now=System.nanoTime();advanceClock(now);SurfaceMetrics m=session.surfaceMetrics();Viewport input=Viewport.fit(m.logicalWidth(),m.logicalHeight(),designWidth(),designHeight());
         for(MdbEvent e:session.drainEvents(64)){handle(e,input,now);if(closed)return;}
+        if (input.sx <= 0 || m.scale() <= 0) return;
         Viewport pixels=input.pixels(m.scale());
         try(MdbFrame f=session.acquireFrame()){
             f.clear(scene==DASHBOARD?DARK:PAPER);f.save();f.translate(pixels.tx,pixels.ty);f.scale(pixels.sx,pixels.sy);
+            f.clipRect(0,0,designWidth(),designHeight());
             if(scene==GALLERY)drawGallery(f);else if(scene==DASHBOARD)drawDashboard(f);else drawQuotes(f,now);
             f.restore();f.present();
         }
     }
     private float designWidth(){return scene==GALLERY?960:(scene==DASHBOARD?800:432);}
     private float designHeight(){return scene==GALLERY?600:(scene==DASHBOARD?480:768);}
-    private void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused)seconds+=(now-lastTimestamp)/1_000_000_000.0f;lastTimestamp=now;}
+    private void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused)seconds+=(now-lastTimestamp)/1_000_000_000.0;lastTimestamp=now;}
     private void handle(MdbEvent e,Viewport viewport,long now){
         if(e.type==MdbEvent.QUIT){close();return;}
-        if(e.type==MdbEvent.POINTER_MOVE||e.type==MdbEvent.POINTER_DOWN||e.type==MdbEvent.POINTER_UP){pointerX=(e.x-viewport.tx)/viewport.sx;pointerY=(e.y-viewport.ty)/viewport.sy;pointerValid=true;}
+        if(e.type==MdbEvent.POINTER_MOVE||e.type==MdbEvent.POINTER_DOWN||e.type==MdbEvent.POINTER_UP){if (viewport.sx <= 0) {pressedTarget=NONE;return;} pointerX=(e.x-viewport.tx)/viewport.sx;pointerY=(e.y-viewport.ty)/viewport.sy;pointerValid=true;}
         if(e.type==MdbEvent.POINTER_DOWN&&e.button==1){
             pressedTarget=targetAt(pointerX,pointerY,now);
             pressedPointer=e.pointerId;
@@ -122,26 +127,52 @@ public final class MdbDemos {
     private static boolean inside(float x,float y,float l,float t,float w,float h){return x>=l&&y>=t&&x<=l+w&&y<=t+h;}
 
     private static float ease(float x){return x*x*(3-2*x);}
-    private float galleryRadius(){float p=seconds%4;return p<1?.22f*ease(p):p<2?.22f+.28f*ease(p-1):p<3?.5f-.28f*ease(p-2):.22f*(1-ease(p-3));}
-    private float pressure(double time){float[] seq=testMode?new float[]{0,4,6.4f,8,12}:new float[]{3.2f,6.4f,9.2f,5.4f,1.8f};if(time<=0)return 0;int step=(int)Math.floor(time/2);float phase=(float)(time%2);float from=step==0?0:seq[(step-1)%5],to=seq[step%5];return phase>=.65f?to:from+(to-from)*ease(phase/.65f);}
-    private static float slow(float time,float[] values){int step=(int)Math.floor(time/5);float p=Math.min(1,(time%5));return values[step%values.length]+(values[(step+1)%values.length]-values[step%values.length])*ease(p);}
+    private float galleryRadius(){float p=(float)(seconds%4);return p<1?.22f*ease(p):p<2?.22f+.28f*ease(p-1):p<3?.5f-.28f*ease(p-2):.22f*(1-ease(p-3));}
+    private static final float[] TEST_PRESSURE = {0,4,6.4f,8,12};
+    private static final float[] NORMAL_PRESSURE = {3.2f,6.4f,9.2f,5.4f,1.8f};
+    private float pressure(double time){float[] seq=testMode?TEST_PRESSURE:NORMAL_PRESSURE;if(time<=0)return 0;int step=(int)Math.floor(time/2);float phase=(float)(time%2);float from=step==0?0:seq[(step-1)%5],to=seq[step%5];return phase>=.65f?to:from+(to-from)*ease(phase/.65f);}
+    private static float slow(double time,float[] values){int step=(int)Math.floor(time/5);float p=(float)Math.min(1,time%5);return values[step%values.length]+(values[(step+1)%values.length]-values[step%values.length])*ease(p);}
     private void updateSheet(long now){if(!sheetAnimating)return;float p=Math.min(1,(float)(now-sheetStarted)/sheetDuration);float q=sheetTarget>sheetFrom?1-(1-p)*(1-p):p*p;sheetProgress=sheetFrom+(sheetTarget-sheetFrom)*q;if(p>=1){sheetProgress=sheetTarget;sheetAnimating=false;}}
     private boolean sheetVisible(){return sheetProgress>.001f||sheetAnimating;}
     private void requestSheet(boolean open,long now){updateSheet(now);if(open&&selectedProduct<0)selectedProduct=focusedProduct;sheetFrom=sheetProgress;sheetTarget=open?1:0;sheetStarted=now;sheetDuration=(long)((open?280_000_000:220_000_000)*Math.abs(sheetTarget-sheetFrom));sheetAnimating=sheetDuration>0;if(!sheetAnimating)sheetProgress=sheetTarget;}
 
-    private void drawGallery(MdbFrame f){float phase=seconds%4,radius=galleryRadius();rect(f,0,0,960,600,PAPER);label(f,"Magic Doodle Board",28,42,27,NAVY);label(f,"Java  ·  SDL2 / CPU",520,42,12,NAVY);label(f,"Drawing Gallery",31,111,17,NAVY);
+    private void drawGallery(MdbFrame f){float phase=(float)(seconds%4),radius=galleryRadius();rect(f,0,0,960,600,PAPER);label(f,"Magic Doodle Board",28,42,27,NAVY);label(f,"Java  ·  SDL2 / CPU",520,42,12,NAVY);label(f,"Drawing Gallery",31,111,17,NAVY);
         round(f,682,28,122,52,18,clipEnabled?NAVY:MUTED);label(f,clipEnabled?"Clip: On":"Clip: Off",700,60,15,WHITE);round(f,818,28,116,52,18,paused?GOLD:CORAL);label(f,paused?"Resume":"Pause",840,60,15,NAVY);
         round(f,36,138,888,352,24,NAVY);if(clipEnabled){f.save();f.clipRect(36,138,888,352);}
         label(f,"Magic",72,235,66,WHITE);label(f,"Doodle",72,303,66,GOLD);label(f,"Board",72,371,66,WHITE);round(f,75,391,243,15,7,CORAL);round(f,75,419,190,10,5,MINT);
         f.save();f.translate(520,310);for(int i=0;i<12;i++){double a=Math.toRadians(i*30+phase*90);line(f,(float)Math.cos(a)*96,(float)Math.sin(a)*96,(float)Math.cos(a)*290,(float)Math.sin(a)*290,2,0xB3E3EBF4);}f.restore();
-        f.save();f.translate(520,310);f.rotate(phase*90);round(f,-104,-104,208,208,radius*104,0xCCD5BF76);round(f,-88,-88,176,176,radius*88,GOLD);f.restore();circle(f,520,310,10,MINT);round(f,365,174,54,54,27,CORAL);round(f,640,384,43,43,21,MINT);
+        f.save();f.translate(520,310);f.rotate(phase*90);round(f,-104,-104,208,208,radius*208,0xCCD5BF76);round(f,-88,-88,176,176,radius*176,GOLD);f.restore();circle(f,520,310,10,MINT);round(f,365,174,54,54,27,CORAL);round(f,640,384,43,43,21,MINT);
         f.drawImage(image,757,174,124,124);label(f,"Square  /  rounded square  /  circle",680,324,14,PALE);label(f,"4 second morph · one turn per cycle",680,348,12,PALE);if(clipEnabled)f.restore();
         label(f,"Magic Doodle Board",28,42,27,NAVY);label(f,"Java  ·  SDL2 / CPU",520,42,12,NAVY);label(f,"Drawing Gallery",31,111,17,NAVY);round(f,682,28,122,52,18,clipEnabled?NAVY:MUTED);label(f,clipEnabled?"Clip: On":"Clip: Off",700,60,15,WHITE);round(f,818,28,116,52,18,paused?GOLD:CORAL);label(f,paused?"Resume":"Pause",840,60,15,NAVY);
-        round(f,36,510,284,64,16,CARD);round(f,338,510,284,64,16,CARD);round(f,640,510,284,64,16,CARD);label(f,"Shapes",56,535,15,NAVY);round(f,58,544,35,20,5,CORAL);circle(f,120,554,12,GOLD);round(f,151,542,30,24,3,MINT);label(f,"Clipping",358,535,15,NAVY);circle(f,390,556,14,MINT);line(f,424,544,452,568,4,NAVY);line(f,452,544,424,568,4,NAVY);label(f,"Nearest PNG",660,535,15,NAVY);f.drawImage(image,824,518,72,54);}
+        round(f,36,510,284,64,16,CARD);round(f,338,510,284,64,16,CARD);round(f,640,510,284,64,16,CARD);label(f,"Shapes",56,535,15,NAVY);round(f,58,544,35,20,5,CORAL);circle(f,120,554,12,GOLD);round(f,151,542,30,24,3,MINT);label(f,"Clipping",358,535,15,NAVY);circle(f,390,556,14,MINT);line(f,424,544,452,568,4,NAVY);line(f,452,544,424,568,4,NAVY);label(f,"Nearest PNG",660,535,15,NAVY);f.drawImage(image,824,515,54,54);}
 
-    private void drawGauge(MdbFrame f,float value){float cx=230,cy=242,r=145;int lit=(int)Math.floor(Math.max(0,Math.min(12,value))*2.5f+.0001f);for(int i=0;i<30;i++){double a=Math.toRadians(135+i*270.0/29);float x1=cx+(float)Math.cos(a)*(r-9),y1=cy+(float)Math.sin(a)*(r-9),x2=cx+(float)Math.cos(a)*(r+9),y2=cy+(float)Math.sin(a)*(r+9);int active=i<10?MINT:i<20?GOLD:CORAL,dim=i<10?0x5562B8A8:i<20?0x556C6344:0x556F463F;line(f,x1,y1,x2,y2,10,i<lit?active:dim);}
-        for(int k=0;k<=6;k++){double a=Math.toRadians(135+k*45);label(f,Integer.toString(k*2),cx+(float)Math.cos(a)*116-7,cy+(float)Math.sin(a)*116+6,15,WHITE);}center(f,String.format(java.util.Locale.US,"%.1f",Math.max(0,Math.min(12,value))),cx,cy+16,57,MINT);center(f,"bar",cx,cy+49,22,WHITE);}
-    private void drawDashboard(MdbFrame f){float value=pressure(seconds);rect(f,0,0,800,480,DARK);label(f,"Embedded Dashboard",24,38,25,WHITE);label(f,"Java  ·  SDL2 / CPU",680,38,11,PALE);round(f,454,70,322,72,18,0xFF1B3555);label(f,"Temperature",474,98,15,WHITE);label(f,String.format(java.util.Locale.US,"%.0f °C",slow(seconds,new float[]{22,24,26,29,27,25,23})),645,114,24,GOLD);
+    private static int pressureTenths(float value) {
+        return (int)Math.floor(Math.min(12, Math.max(0, value))*10 + 0.5f);
+    }
+
+    private void drawGauge(MdbFrame f, float value) {
+        float cx = 201, cy = 233;
+        int tenths = pressureTenths(value);
+        int lit = tenths / 4;
+        for (int i=0; i<30; i++) {
+            int active = i<10 ? MINT : i<20 ? GOLD : CORAL;
+            int dim = i<10 ? 0xFF3D716C : i<20 ? 0xFF776643 : 0xFF794842;
+            f.save();
+            f.translate(cx, cy);
+            f.rotate(135 + i*270.0f/29);
+            round(f, 144, -5.5f, 24, 11, 4, i<lit ? active : dim);
+            f.restore();
+        }
+        for (int k=0; k<=6; k++) {
+            double angle = Math.toRadians(135+k*45);
+            label(f, Integer.toString(k*2), cx+(float)Math.cos(angle)*116-7,
+                cy+(float)Math.sin(angle)*116+6, 15, WHITE);
+        }
+        center(f, (tenths/10)+"."+(tenths%10), cx, 251, 76, MINT);
+        center(f, "bar", cx, 284, 28, WHITE);
+    }
+
+    private void drawDashboard(MdbFrame f){float value=pressure(seconds);rect(f,0,0,800,480,DARK);center(f,"Embedded Dashboard",400,38,36,WHITE);rect(f,0,50,800,3,CORAL);round(f,454,70,322,72,18,0xFF1B3555);label(f,"Temperature",474,98,15,WHITE);label(f,String.format(java.util.Locale.US,"%.0f °C",slow(seconds,new float[]{22,24,26,29,27,25,23})),645,114,24,GOLD);
         round(f,454,153,322,72,18,0xFF1B3555);label(f,"Load",474,181,15,WHITE);label(f,String.format(java.util.Locale.US,"%.0f %%",slow(seconds,new float[]{18,34,48,62,55,30,22})),645,197,24,MINT);
         round(f,454,236,322,169,18,0xFF1B3555);label(f,"Last 30 s",472,261,14,WHITE);f.save();f.clipRect(474,271,282,116);for(int i=0;i<=6;i++)line(f,476,280+i*16,754,280+i*16,1,0x334F7294);double windowStart=Math.max(0,seconds-30);int first=(int)Math.floor(windowStart*2),last=(int)Math.floor(seconds*2);for(int tick=first+1;tick<=last;tick++){double t=(tick-1)*.5,t2=t+.5;float x1=476+(float)((t-windowStart)*278/30),x2=476+(float)((t2-windowStart)*278/30);line(f,x1,383-pressure(t)*8.2f,x2,383-pressure(t2)*8.2f,2,MINT);}f.restore();line(f,474,386,758,386,2,PALE);line(f,474,278,474,386,2,PALE);drawGauge(f,value);
         round(f,18,412,244,56,14,CORAL);round(f,278,412,244,56,14,GOLD);round(f,538,412,244,56,14,MINT);center(f,paused?"Resume":"Pause",140,449,19,WHITE);center(f,testMode?"Mode: Test":"Mode: Normal",400,449,17,NAVY);center(f,"Reset",660,449,19,NAVY);}
