@@ -6,4 +6,6 @@ final class NativeTestHooks {
     private NativeTestHooks() { }
 
     static native int postResize(long session, int width, int height, float scale);
+    static native void failNextArrayWriteback(int kind);
+    static native int failNextFinishMetricsQuery();
 }

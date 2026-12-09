@@ -102,7 +102,14 @@ public final class MdbFrame implements AutoCloseable {
 
     private void finish(boolean present) {
         int[] consumed = new int[1];
-        int status = Native.finish(session.token(), token, present, consumed);
+        int status;
+        try {
+            status = Native.finish(session.token(), token, present, consumed);
+        } catch (RuntimeException | Error failure) {
+            // JNI write-back can fail after native code has consumed this frame.
+            finished = true;
+            throw failure;
+        }
         if (consumed[0] != 0 || status == -5) finished = true;
         MdbSession.check(status, present ? "present" : "discard");
     }

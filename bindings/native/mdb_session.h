@@ -68,6 +68,7 @@ int mdb_native_run(uint64_t session, uint32_t max_frames,
 #if defined(MDB_JNI_TEST_HOOKS)
 int mdb_native_test_post_resize(uint64_t session, uint32_t width,
                                 uint32_t height, float scale);
+int mdb_native_test_fail_next_finish_metrics_query(void);
 #endif
 
 #ifdef __cplusplus

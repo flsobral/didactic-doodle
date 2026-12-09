@@ -20,6 +20,8 @@ public final class BridgeSmoke {
         byte[] png = Files.readAllBytes(Path.of(args[1]));
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
         testOpenArgumentValidation();
+        testArrayWritebackFailures(png);
+        testFinishMetricsFailure();
         testErrorsAndIdempotentClose();
         testWeightedTextAndPolygon();
         testWrongThreadDoesNotConsumeFrame();
@@ -93,6 +95,59 @@ public final class BridgeSmoke {
                           "1×1 window arguments were rejected before capability negotiation");
         expectUnavailable(() -> MdbRuntime.open(unsupported, 8192, 8192, "Boundary \ud83d\ude80"),
                           "8192×8192 window arguments were rejected before capability negotiation");
+    }
+
+    private static void testArrayWritebackFailures(byte[] png) {
+        NativeTestHooks.failNextArrayWriteback(1);
+        expectInjectedWritebackFailure(() -> MdbRuntime.open(0),
+                                       "session output copy did not fail");
+        try (MdbSession reopened = MdbRuntime.open(0)) { }
+
+        try (MdbSession session = MdbRuntime.open(0)) {
+            NativeTestHooks.failNextArrayWriteback(1);
+            expectInjectedWritebackFailure(
+                () -> session.createPngImage(png, 0, png.length),
+                "image output copy did not fail");
+            try (MdbImage image = session.createPngImage(png, 0, png.length)) { }
+
+            NativeTestHooks.failNextArrayWriteback(1);
+            expectInjectedWritebackFailure(session::acquireFrame,
+                                           "frame acquire output copy did not fail");
+            try (MdbFrame recovered = session.acquireFrame()) { recovered.present(); }
+
+            MdbFrame consumed = session.acquireFrame();
+            NativeTestHooks.failNextArrayWriteback(2);
+            expectInjectedWritebackFailure(consumed::present,
+                                           "terminal output copy did not fail");
+            try {
+                consumed.present();
+                throw new AssertionError("frame stayed active after terminal writeback failure");
+            } catch (MdbException stale) {
+                check(stale.status() == -5, "terminal writeback did not stale the frame");
+            }
+            try (MdbFrame next = session.acquireFrame()) { next.present(); }
+        }
+    }
+
+    private static void testFinishMetricsFailure() {
+        try (MdbSession session = MdbRuntime.open(0)) {
+            MdbFrame consumed = session.acquireFrame();
+            check(NativeTestHooks.failNextFinishMetricsQuery() == 0,
+                  "could not arm metrics-query failure");
+            try {
+                consumed.present();
+                throw new AssertionError("metrics-query failure was ignored");
+            } catch (MdbException failure) {
+                check(failure.status() == -9, "metrics-query status: " + failure.status());
+            }
+            try {
+                consumed.present();
+                throw new AssertionError("consumed frame was reusable after metrics failure");
+            } catch (MdbException stale) {
+                check(stale.status() == -5, "metrics failure left frame active");
+            }
+            try (MdbFrame next = session.acquireFrame()) { next.present(); }
+        }
     }
 
     private static void testWeightedTextAndPolygon() {
@@ -325,6 +380,16 @@ public final class BridgeSmoke {
             throw new AssertionError(message);
         } catch (MdbException expected) {
             check(expected.status() == -3, message + "; got " + expected.status());
+        }
+    }
+
+    private static void expectInjectedWritebackFailure(Runnable action, String message) {
+        try {
+            action.run();
+            throw new AssertionError(message);
+        } catch (IllegalStateException expected) {
+            check(expected.getMessage().contains("injected JNI array writeback failure"),
+                  "unexpected writeback failure: " + expected);
         }
     }
 }

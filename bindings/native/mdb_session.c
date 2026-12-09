@@ -444,6 +444,8 @@ int mdb_native_drain_events(uint64_t token, uint32_t max_events,
 }
 
 #if defined(MDB_JNI_TEST_HOOKS)
+static _Atomic int mdb_test_fail_next_finish_metrics_query;
+
 int mdb_native_test_post_resize(uint64_t token, uint32_t width,
                                 uint32_t height, float scale) {
     MdbNativeSession *session;
@@ -459,6 +461,12 @@ int mdb_native_test_post_resize(uint64_t token, uint32_t width,
     return mdb_board_status(board_backend_dispatch_events(session->board,
                                                             mdb_app_event,
                                                             session));
+}
+
+int mdb_native_test_fail_next_finish_metrics_query(void) {
+    atomic_store_explicit(&mdb_test_fail_next_finish_metrics_query, 1,
+                          memory_order_release);
+    return 0;
 }
 #endif
 
@@ -539,6 +547,12 @@ int mdb_native_finish(uint64_t token, uint64_t frame_token, int present,
 
     if (present) {
         BoardSurfaceMetrics metrics = {sizeof(BoardSurfaceMetrics), BOARD_ABI_VERSION};
+#if defined(MDB_JNI_TEST_HOOKS)
+        if (atomic_exchange_explicit(&mdb_test_fail_next_finish_metrics_query, 0,
+                                     memory_order_acq_rel)) {
+            result = -9;
+        } else
+#endif
         result = mdb_board_status(board_surface_query_metrics(
             board_backend_surface(session->board), BOARD_ABI_VERSION, &metrics));
         if (!result && metrics.generation != frame->generation) result = -6;

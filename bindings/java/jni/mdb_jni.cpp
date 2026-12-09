@@ -4,6 +4,7 @@
 #include "../../native/mdb_session.h"
 
 #include <jni.h>
+#include <atomic>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,6 +33,40 @@ static int mdb_jni_float_array(JNIEnv *env, jfloatArray array, jsize minimum) {
     return array && env->GetArrayLength(array) >= minimum;
 }
 
+#if defined(MDB_JNI_TEST_HOOKS)
+static std::atomic<int> mdb_jni_test_fail_array_writeback{0};
+
+static int mdb_jni_test_fail_array_writeback_now(JNIEnv *env, int kind) {
+    int expected = kind;
+    if (!mdb_jni_test_fail_array_writeback.compare_exchange_strong(
+            expected, 0, std::memory_order_acq_rel)) return 0;
+    jclass exception = env->FindClass("java/lang/IllegalStateException");
+    if (exception) {
+        env->ThrowNew(exception, "injected JNI array writeback failure");
+        env->DeleteLocalRef(exception);
+    }
+    return 1;
+}
+#endif
+
+static void mdb_jni_set_long_array_region(JNIEnv *env, jlongArray array,
+                                           jsize start, jsize length,
+                                           const jlong *values) {
+#if defined(MDB_JNI_TEST_HOOKS)
+    if (mdb_jni_test_fail_array_writeback_now(env, 1)) return;
+#endif
+    env->SetLongArrayRegion(array, start, length, values);
+}
+
+static void mdb_jni_set_int_array_region(JNIEnv *env, jintArray array,
+                                          jsize start, jsize length,
+                                          const jint *values) {
+#if defined(MDB_JNI_TEST_HOOKS)
+    if (mdb_jni_test_fail_array_writeback_now(env, 2)) return;
+#endif
+    env->SetIntArrayRegion(array, start, length, values);
+}
+
 static int mdb_jni_string_utf8(JNIEnv *env, jstring text, char **out_text);
 
 extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_bridgeAbi(
@@ -44,6 +79,24 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_postRe
     JNIEnv *, jclass, jlong session, jint width, jint height, jfloat scale) {
     return mdb_native_test_post_resize((uint64_t)session, (uint32_t)width,
                                        (uint32_t)height, scale);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextFinishMetricsQuery(
+    JNIEnv *, jclass) {
+    return mdb_native_test_fail_next_finish_metrics_query();
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextArrayWriteback(
+    JNIEnv *env, jclass, jint kind) {
+    if (kind != 1 && kind != 2) {
+        jclass exception = env->FindClass("java/lang/IllegalArgumentException");
+        if (exception) {
+            env->ThrowNew(exception, "array kind must be 1 (long) or 2 (int)");
+            env->DeleteLocalRef(exception);
+        }
+        return;
+    }
+    mdb_jni_test_fail_array_writeback.store(kind, std::memory_order_release);
 }
 #endif
 
@@ -58,7 +111,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_o
     if (status != 0) return status;
     jlong output[6];
     for (int i = 0; i < 6; ++i) output[i] = (jlong)values[i];
-    env->SetLongArrayRegion(result, 0, 6, output);
+    mdb_jni_set_long_array_region(env, result, 0, 6, output);
     if (env->ExceptionCheck()) {
         (void)mdb_native_close(token);
         return -8;
@@ -78,7 +131,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_o
         (uint32_t)width,(uint32_t)height,utf8,&token,values);
     free(utf8); if(status)return status;
     jlong output[6];for(int i=0;i<6;i++)output[i]=(jlong)values[i];
-    env->SetLongArrayRegion(result,0,6,output);
+    mdb_jni_set_long_array_region(env,result,0,6,output);
     if(env->ExceptionCheck()){(void)mdb_native_close(token);return -8;}
     return 0;
 }
@@ -154,7 +207,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_a
     const int status = mdb_native_acquire_frame((uint64_t)session, values);
     if (status) return status;
     const jlong output[3] = {(jlong)values[0], (jlong)values[1], (jlong)values[2]};
-    env->SetLongArrayRegion(result, 0, 3, output);
+    mdb_jni_set_long_array_region(env, result, 0, 3, output);
     if (env->ExceptionCheck()) {
         (void)mdb_native_discard((uint64_t)session, values[0]);
         return -8;
@@ -169,7 +222,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_f
     const int status = mdb_native_finish((uint64_t)session, (uint64_t)frame,
         present == JNI_TRUE, &consumed);
     const jint disposition = (jint)consumed;
-    env->SetIntArrayRegion(output, 0, 1, &disposition);
+    mdb_jni_set_int_array_region(env, output, 0, 1, &disposition);
     return status;
 }
 
@@ -244,7 +297,7 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_c
     free(copy);
     if (status) return status;
     const jlong output = (jlong)token;
-    env->SetLongArrayRegion(result, 0, 1, &output);
+    mdb_jni_set_long_array_region(env, result, 0, 1, &output);
     if (env->ExceptionCheck()) {
         (void)mdb_native_release_image((uint64_t)session, token);
         return -8;
