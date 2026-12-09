@@ -22,7 +22,7 @@
 enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
 enum { TARGET_NONE, TARGET_GALLERY_CLIP, TARGET_GALLERY_PAUSE,
        TARGET_DASH_PAUSE, TARGET_DASH_MODE, TARGET_DASH_RESET,
-       TARGET_QUOTE_0 = 20, TARGET_SHEET_CLOSE = 30 };
+       TARGET_QUOTE_0 = 20, TARGET_SHEET_CLOSE = 30, TARGET_BACKDROP = 31 };
 enum { PAPER = 0xFFF5F2EA, NAVY = 0xFF203960, NAVY_DARK = 0xFF142743,
        MINT = 0xFF83D5BF, GOLD = 0xFFF4C96D, CORAL = 0xFFF1806A,
        WHITE = 0xFFFFFFFF, PALE = 0xFFE3EBF4, INK = 0xFF203960,
@@ -34,7 +34,7 @@ typedef struct MdbDemo {
     BoardBackend *backend; BoardApp *app; MagicContext *magic;
     DoodleRenderer *renderer; DoodleImage *image;
     int scene; int callback_error; int clip_enabled; int paused; int test_mode;
-    int pressed_target; int focused_product; int selected_product;
+    int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
     float pointer_x, pointer_y; int pointer_valid;
     double seconds; uint64_t last_timestamp_ns;
     float sheet_from, sheet_target, sheet_progress; uint64_t sheet_started_ns;
@@ -164,8 +164,8 @@ static float quote_percent(const MdbProduct *p,int start) {
 }
 static void money(char *out,size_t cap,float value) {
     const unsigned long whole=(unsigned long)floorf(value), cents=(unsigned long)lroundf((value-(float)floorf(value))*100.0f);
-    if(whole>=1000UL)(void)snprintf(out,cap,"R$ %lu,%03lu.%02lu",whole/1000UL,whole%1000UL,cents);
-    else (void)snprintf(out,cap,"R$ %lu.%02lu",whole,cents);
+    if(whole>=1000UL)(void)snprintf(out,cap,"R$%lu,%03lu.%02lu",whole/1000UL,whole%1000UL,cents);
+    else (void)snprintf(out,cap,"R$%lu.%02lu",whole,cents);
 }
 static void draw_gallery(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
     const float phase=(float)fmod(d->seconds,4.0); const float radius=gallery_radius(d->seconds);
@@ -248,39 +248,130 @@ static void draw_sparkline(DoodleCanvas *c,const MdbProduct *p,float x,float y,f
 }
 static float product_low(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fminf(v,p->points[i]);return v;}
 static float product_high(const MdbProduct *p){float v=p->points[0];for(int i=1;i<30;i++)v=fmaxf(v,p->points[i]);return v;}
-static void draw_quotes_list(MdbDemo *d,DoodleCanvas *c) {
-    rect(c,0,0,432,768,PAPER); label(c,"Magic Doodle Board",24,43,14,NAVY);label(c,"C",313,43,14,NAVY); label(c,"Quotes",26,110,32,NAVY);
-    label(c,"Last 7 days",28,140,18,NAVY); line(c,374,44,405,44,4,NAVY);line(c,374,54,405,54,4,NAVY);line(c,374,64,405,64,4,NAVY);
-    static const uint32_t colors[4]={GOLD,CORAL,GOLD,MINT};
-    for(int i=0;i<4;i++){float y=166+(float)i*112;const MdbProduct *p=&d->products[i];char money_value[48],pct[32];
-        round_rect(c,18,y,396,96,18,d->focused_product==i?0xFFF0E9D9:CARD);circle(c,54,y+46,23,colors[i]);
-        label(c,p->name,88,y+45,18,NAVY);draw_sparkline(c,p,190,y+31,94,38,23,quote_percent(p,23)>=0?GREEN:CORAL);
-        money(money_value,sizeof(money_value),p->points[29]);label(c,money_value,292,y+41,15,NAVY);
-        (void)snprintf(pct,sizeof(pct),"%+.2f%%",quote_percent(p,23));round_rect(c,298,y+51,102,31,15,quote_percent(p,23)>=0?0xFFDDF4E8:0xFFFCE2D9);
-        label(c,pct,310,y+72,13,quote_percent(p,23)>=0?GREEN:RED);
+static void product_icon(DoodleCanvas *c, int item, float x, float y) {
+    static const uint32_t tile[] = { GOLD, CORAL, GOLD, MINT };
+    static const uint32_t ink[] = { 0xFF6B3F23, 0xFF793821, 0xFF217153, 0xFF217153 };
+    round_rect(c, x, y, 56, 56, 10, tile[item]);
+    if (item == 0) {
+        round_rect(c, x+13, y+20, 24, 26, 12, ink[item]);
+        round_rect(c, x+28, y+10, 18, 22, 9, ink[item]);
+        line(c, x+17, y+38, x+36, y+19, 2, GOLD);
+    } else if (item == 1) {
+        round_rect(c, x+17, y+10, 22, 36, 11, ink[item]);
+        line(c, x+28, y+15, x+28, y+41, 2, CORAL);
+    } else if (item == 2) {
+        for (int row = 0; row < 3; ++row)
+            for (int col = 0; col < 2; ++col)
+                circle(c, x+24+8*col, y+14+8*row, 3, 0xFF8B561D);
+        line(c, x+15, y+31, x+28, y+46, 6, ink[item]);
+        line(c, x+28, y+46, x+40, y+31, 6, ink[item]);
+    } else {
+        round_rect(c, x+9, y+19, 38, 18, 9, ink[item]);
+        for (int i = 0; i < 3; ++i) circle(c, x+17+11*i, y+28, 4, MINT);
     }
-    label(c,"Simulated data",25,738,14,NAVY);
 }
-static void draw_quote_sheet(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
-    sheet_progress(d,now); const float p=d->sheet_progress,top=768.0f-768.0f*0.85f*p;
-    if(p<=0.001f)return;
-    rect(c,0,0,432,768,0x6B142743);
-    const MdbProduct *item=&d->products[d->selected_product<0?0:d->selected_product];
-    for(int layer=6;layer>0;--layer){uint32_t alpha=(uint32_t)(5+layer*4);round_rect(c,0,top-(float)layer,432,653,24,(alpha<<24U)|0x00142743U);}
-    doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){0,top,432,768-top});
-    round_rect(c,0,top,432,653,24,PAPER);round_rect(c,191,top+15,50,5,3,0xFFBDB7AD);
-    circle(c,390,top+53,21,0xFFECE6DB);line(c,383,top+46,397,top+60,2,NAVY);line(c,397,top+46,383,top+60,2,NAVY);
-    label(c,item->name,28,top+105,27,NAVY);
-    char value[48],pct[32];money(value,sizeof(value),item->points[29]);label(c,value,28,top+151,25,NAVY);
-    const float change=quote_percent(item,0);(void)snprintf(pct,sizeof(pct),"%+.2f%%",change);
-    round_rect(c,279,top+124,126,36,18,change>=0?0xFFDDF4E8:0xFFFCE2D9);label(c,pct,292,top+148,15,change>=0?GREEN:RED);
-    label(c,"Last 30 days",28,top+196,16,NAVY);round_rect(c,24,top+211,384,206,12,CARD);
-    draw_sparkline(c,item,39,top+231,354,159,0,NAVY);
-    round_rect(c,24,top+434,384,84,14,0xFFEDE6D9);
-    char low[48],high[48],chg[32];money(low,sizeof(low),product_low(item));money(high,sizeof(high),product_high(item));
-    label(c,"Low",38,top+462,12,NAVY);label(c,"High",166,top+462,12,NAVY);label(c,"Change",290,top+462,12,NAVY);
-    label(c,low,38,top+494,13,NAVY);label(c,high,166,top+494,13,NAVY);(void)snprintf(chg,sizeof(chg),"%+.2f%%",change);label(c,chg,290,top+494,13,change>=0?GREEN:RED);
-    label(c,"Simulated data",26,747,14,NAVY);
+
+static float quote_row_y(int item) { return 194.0f + 107.0f * item; }
+static float sheet_top(float progress) { return 768.0f - 652.8f * progress; }
+
+static float quote_advance(MdbDemo *d, const char *text, float size) {
+    DoodleTextLayout *layout = NULL;
+    DoodleTextMetrics metrics = { sizeof(metrics), DOODLE_ABI_VERSION };
+    DoodleResult status = doodle_text_layout_create(d->renderer, text,
+        (DoodleTextStyle){ color(NAVY), size, "Roboto" }, &layout);
+    if (status == DOODLE_OK) {
+        status = doodle_text_layout_query_metrics(layout, DOODLE_ABI_VERSION, &metrics);
+        doodle_text_layout_release(layout);
+    }
+    if (status != DOODLE_OK) d->callback_error = 1;
+    return metrics.advance;
+}
+
+static void quote_price(MdbDemo *d, DoodleCanvas *c, const char *text,
+                        float right, float baseline, float size) {
+    label(c, text, right - quote_advance(d, text, size), baseline, size, NAVY);
+}
+
+static void quote_change(MdbDemo *d, DoodleCanvas *c, float value,
+                         float right, float y, float height, float size) {
+    char text[32];
+    (void)snprintf(text, sizeof(text), "%+.2f%%", value);
+    float advance = quote_advance(d, text, size);
+    round_rect(c, right-advance-20, y, advance+20, height, height*0.5f,
+        value >= 0 ? 0xFFDDF4E8 : 0xFFFCE2D9);
+    label(c, text, right-advance-10, y+(height+size)*0.5f-2, size,
+        value >= 0 ? GREEN : RED);
+}
+
+static void draw_quotes_list(MdbDemo *d, DoodleCanvas *c) {
+    rect(c, 0, 0, 432, 768, PAPER);
+    round_rect(c, 24, 39, 56, 25, 9, GOLD);
+    circle(c, 41, 29, 10, GREEN);
+    circle(c, 63, 26, 12, GREEN);
+    label(c, "Quotes", 24, 128, 46, NAVY);
+    label(c, "Last 7 days", 24, 163, 24, NAVY);
+    for (int i = 0; i < 4; ++i) {
+        const MdbProduct *p = &d->products[i];
+        float y = quote_row_y(i);
+        float change = quote_percent(p, 23);
+        char price[48];
+        money(price, sizeof(price), p->points[29]);
+        if (d->focused_product == i)
+            round_rect(c, 12, y, 408, 94, 13, NAVY);
+        round_rect(c, 14, y+2, 404, 90, 11, CARD);
+        product_icon(c, i, 24, y+19);
+        label(c, p->name, 91, y+55, 22, NAVY);
+        draw_sparkline(c, p, 187, y+34, 75, 32, 23, change >= 0 ? GREEN : RED);
+        quote_price(d, c, price, 408, y+38, 20);
+        quote_change(d, c, change, 408, y+49, 27, 16);
+    }
+    label(c, "Simulated data", 20, 744, 14, NAVY);
+}
+
+static void draw_quote_sheet(MdbDemo *d, DoodleCanvas *c, uint64_t now) {
+    sheet_progress(d, now);
+    const float p = d->sheet_progress;
+    if (p <= 0) return;
+    const float top = sheet_top(p);
+    rect(c, 0, 0, 432, 768, ((uint32_t)lroundf(107*p)<<24U)|0x00142743U);
+    for (int layer = 6; layer > 0; --layer) {
+        uint32_t alpha = (uint32_t)lroundf(p*(5+layer*4));
+        round_rect(c, 0, top-layer, 432, 676.8f, 24, (alpha<<24U)|0x00142743U);
+    }
+
+    const int product = d->selected_product;
+    const MdbProduct *item = &d->products[product];
+    const float change = quote_percent(item, 0);
+    char price[48], low[48], high[48], change_text[32];
+    money(price, sizeof(price), item->points[29]);
+    money(low, sizeof(low), product_low(item));
+    money(high, sizeof(high), product_high(item));
+    (void)snprintf(change_text, sizeof(change_text), "%+.2f%%", change);
+
+    doodle_canvas_save(c);
+    doodle_canvas_clip_rect(c, (DoodleRect){0, top, 432, 768-top});
+    doodle_canvas_translate(c, 0, top);
+    round_rect(c, 0, 0, 432, 676.8f, 24, PAPER);
+    round_rect(c, 183, 16, 66, 6, 3, 0xFFBDB7AD);
+    circle(c, 396, 42, 20, 0xFFECE6DB);
+    line(c, 389, 35, 403, 49, 2, NAVY);
+    line(c, 403, 35, 389, 49, 2, NAVY);
+    product_icon(c, product, 24, 58);
+    label(c, item->name, 96, 103, 36, NAVY);
+    label(c, price, 24, 178, 40, NAVY);
+    quote_change(d, c, change, 408, 145, 33, 19);
+    label(c, "Last 30 days", 24, 226, 23, NAVY);
+    draw_sparkline(c, item, 22, 248, 388, 196, 0, NAVY);
+    round_rect(c, 16, 468, 400, 80, 12, 0xFFEDE6D9);
+    line(c, 150, 481, 150, 535, 1, MUTED);
+    line(c, 286, 481, 286, 535, 1, MUTED);
+    label(c, "Low", 28, 491, 14, NAVY);
+    label(c, "High", 162, 491, 14, NAVY);
+    label(c, "Change", 298, 491, 14, NAVY);
+    label(c, low, 28, 524, 19, NAVY);
+    label(c, high, 162, 524, 19, NAVY);
+    label(c, change_text, 298, 524, 19, change >= 0 ? GREEN : RED);
+    label(c, "Simulated data", 20, 625, 14, NAVY);
     doodle_canvas_restore(c);
 }
 static void draw_quotes(MdbDemo *d,DoodleCanvas *c,uint64_t now) { draw_quotes_list(d,c); if(sheet_is_visible(d))draw_quote_sheet(d,c,now); }
@@ -288,8 +379,14 @@ static int target_at(MdbDemo *d,float x,float y,uint64_t now) {
     if(d->scene==SCENE_GALLERY){if(inside(x,y,682,28,122,52))return TARGET_GALLERY_CLIP;if(inside(x,y,818,28,116,52))return TARGET_GALLERY_PAUSE;}
     if(d->scene==SCENE_DASHBOARD){if(inside(x,y,18,412,244,56))return TARGET_DASH_PAUSE;if(inside(x,y,278,412,244,56))return TARGET_DASH_MODE;if(inside(x,y,538,412,244,56))return TARGET_DASH_RESET;}
     if(d->scene==SCENE_QUOTES){float p=d->sheet_progress;if(d->sheet_animating){sheet_progress(d,now);p=d->sheet_progress;}
-        if(sheet_is_visible(d)){float top=768-768*0.85f*p;if(y>=top){if(inside(x,y,366,top+29,48,48))return TARGET_SHEET_CLOSE;return TARGET_NONE;}return TARGET_SHEET_CLOSE;}
-        for(int i=0;i<4;i++)if(inside(x,y,18,166+(float)i*112,396,96))return TARGET_QUOTE_0+i;}
+        if (!inside(x,y,0,0,432,768)) return TARGET_NONE;
+        if (sheet_is_visible(d)) {
+            const float top = sheet_top(p);
+            if (y < top) return TARGET_BACKDROP;
+            if (inside(x,y,372,top+18,48,48)) return TARGET_SHEET_CLOSE;
+            return TARGET_NONE;
+        }
+        for(int i=0;i<4;i++)if(inside(x,y,12,quote_row_y(i),408,94))return TARGET_QUOTE_0+i;}
     return TARGET_NONE;
 }
 static void on_event(void *data,const BoardEvent *e) {
@@ -302,14 +399,19 @@ static void on_event(void *data,const BoardEvent *e) {
         const float dh=d->scene==SCENE_GALLERY?600.0f:(d->scene==SCENE_DASHBOARD?480.0f:768.0f);
         const float fit=fminf(sw/dw,sh/dh),ox=(sw-dw*fit)*0.5f,oy=(sh-dh*fit)*0.5f;
         d->pointer_x=(e->data.pointer.x-ox)/fit;d->pointer_y=(e->data.pointer.y-oy)/fit;d->pointer_valid=1;}
-    if(e->type==BOARD_EVENT_POINTER_DOWN&&e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT)d->pressed_target=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);
-    if(e->type==BOARD_EVENT_POINTER_UP){int t=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);if(e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT&&t==d->pressed_target){
+    if (e->type == BOARD_EVENT_POINTER_CANCEL || e->type == BOARD_EVENT_FOCUS)
+        d->pressed_target = TARGET_NONE;
+    if (e->type == BOARD_EVENT_POINTER_DOWN && e->data.pointer.button == BOARD_POINTER_BUTTON_LEFT) {
+        d->pressed_target = target_at(d, d->pointer_x, d->pointer_y, e->timestamp_ns);
+        d->pressed_pointer = e->data.pointer.pointer_id;
+    }
+    if(e->type==BOARD_EVENT_POINTER_UP && e->data.pointer.pointer_id == d->pressed_pointer){int t=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);if(e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT&&t==d->pressed_target){
         if(t==TARGET_GALLERY_CLIP)d->clip_enabled=!d->clip_enabled;
         else if(t==TARGET_GALLERY_PAUSE||t==TARGET_DASH_PAUSE){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
         else if(t==TARGET_DASH_MODE){d->test_mode=!d->test_mode;}
         else if(t==TARGET_DASH_RESET){int keep=d->paused;d->seconds=0;d->last_timestamp_ns=e->timestamp_ns;d->paused=keep;}
         else if(t>=TARGET_QUOTE_0&&t<TARGET_QUOTE_0+4){d->selected_product=t-TARGET_QUOTE_0;d->focused_product=d->selected_product;sheet_request(d,1,e->timestamp_ns);}
-        else if(t==TARGET_SHEET_CLOSE){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
+        else if(t==TARGET_SHEET_CLOSE||t==TARGET_BACKDROP){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
     }d->pressed_target=TARGET_NONE;}
     if(e->type==BOARD_EVENT_KEY_DOWN&&!e->data.key.repeat){int k=e->data.key.key;
         if(k==27){if(d->scene==SCENE_QUOTES&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}else board_app_request_quit(d->app);}

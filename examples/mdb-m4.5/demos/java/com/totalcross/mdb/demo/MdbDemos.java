@@ -15,7 +15,7 @@ import java.util.List;
 /** Three independently runnable C/Java showcase scenes driven only by MDB APIs. */
 public final class MdbDemos {
     private static final int GALLERY=0, DASHBOARD=1, QUOTES=2;
-    private static final int NONE=0, G_CLIP=1, G_PAUSE=2, D_PAUSE=3, D_MODE=4, D_RESET=5, Q_BASE=20, Q_CLOSE=30;
+    private static final int NONE=0, G_CLIP=1, G_PAUSE=2, D_PAUSE=3, D_MODE=4, D_RESET=5, Q_BASE=20, Q_CLOSE=30, Q_BACKDROP=31;
     private static final int PAPER=0xFFF5F2EA, NAVY=0xFF203960, DARK=0xFF142743, MINT=0xFF83D5BF,
         GOLD=0xFFF4C96D, CORAL=0xFFF1806A, WHITE=0xFFFFFFFF, PALE=0xFFE3EBF4, MUTED=0xFF8090A2,
         GREEN=0xFF14815D, RED=0xFFC84D3C, CARD=0xFFFFFCF5;
@@ -29,7 +29,7 @@ public final class MdbDemos {
     private final int scene;
     private final Product[] products;
     private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating;
-    private int pressedTarget, focusedProduct, selectedProduct=-1;
+    private int pressedTarget, pressedPointer, heldKey, focusedProduct, selectedProduct=-1;
     private float pointerX,pointerY,seconds,sheetProgress,sheetFrom,sheetTarget;
     private long lastTimestamp,sheetStarted,sheetDuration;
 
@@ -81,10 +81,17 @@ public final class MdbDemos {
     private void handle(MdbEvent e,Viewport viewport,long now){
         if(e.type==MdbEvent.QUIT){close();return;}
         if(e.type==MdbEvent.POINTER_MOVE||e.type==MdbEvent.POINTER_DOWN||e.type==MdbEvent.POINTER_UP){pointerX=(e.x-viewport.tx)/viewport.sx;pointerY=(e.y-viewport.ty)/viewport.sy;pointerValid=true;}
-        if(e.type==MdbEvent.POINTER_DOWN&&e.button==1)pressedTarget=targetAt(pointerX,pointerY,now);
-        if(e.type==MdbEvent.POINTER_UP){int target=targetAt(pointerX,pointerY,now);if(e.button==1&&target==pressedTarget)activate(target,now);pressedTarget=NONE;}
+        if(e.type==MdbEvent.POINTER_DOWN&&e.button==1){
+            pressedTarget=targetAt(pointerX,pointerY,now);
+            pressedPointer=e.pointerId;
+        }
+        if(e.type==MdbEvent.POINTER_UP&&e.pointerId==pressedPointer){int target=targetAt(pointerX,pointerY,now);if(e.button==1&&target==pressedTarget)activate(target,now);pressedTarget=NONE;}
         if(e.type==MdbEvent.POINTER_CANCEL||e.type==MdbEvent.FOCUS)pressedTarget=NONE;
-        if(e.type==MdbEvent.KEY_DOWN)keyDown(e.keyCode,now);
+        if(e.type==MdbEvent.FOCUS || (e.type==MdbEvent.KEY_UP && e.keyCode==heldKey)) heldKey=0;
+        if(e.type==MdbEvent.KEY_DOWN && e.keyCode!=heldKey){
+            heldKey=e.keyCode;
+            keyDown(e.keyCode,now);
+        }
     }
     private void keyDown(int key,long now){if(key==27){if(scene==QUOTES&&sheetVisible()){focusedProduct=selectedProduct;requestSheet(false,now);}else close();return;}
         if(scene==GALLERY&&(key=='c'||key=='C')){clipEnabled=!clipEnabled;return;}
@@ -95,10 +102,22 @@ public final class MdbDemos {
         if(scene==QUOTES&&!sheetVisible()&&(key==40||key==1073741905)){focusedProduct=(focusedProduct+1)%4;return;}
         if(scene==QUOTES&&(key==13||key==32)&&!sheetVisible()){selectedProduct=focusedProduct;requestSheet(true,now);return;}
         if(scene==QUOTES&&key==13&&sheetVisible()){focusedProduct=selectedProduct;requestSheet(false,now);}}
-    private void activate(int target,long now){switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->testMode=!testMode;case D_RESET->{boolean keep=paused;seconds=0;lastTimestamp=now;paused=keep;}case Q_CLOSE->{focusedProduct=selectedProduct;requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;requestSheet(true,now);}}}}
+    private void activate(int target,long now){switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->testMode=!testMode;case D_RESET->{boolean keep=paused;seconds=0;lastTimestamp=now;paused=keep;}case Q_CLOSE,Q_BACKDROP->{focusedProduct=selectedProduct;requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;requestSheet(true,now);}}}}
     private int targetAt(float x,float y,long now){if(scene==GALLERY){if(inside(x,y,682,28,122,52))return G_CLIP;if(inside(x,y,818,28,116,52))return G_PAUSE;}
         if(scene==DASHBOARD){if(inside(x,y,18,412,244,56))return D_PAUSE;if(inside(x,y,278,412,244,56))return D_MODE;if(inside(x,y,538,412,244,56))return D_RESET;}
-        if(scene==QUOTES){updateSheet(now);if(sheetVisible()){float top=768-768*.85f*sheetProgress;if(y>=top)return inside(x,y,366,top+29,48,48)?Q_CLOSE:NONE;return Q_CLOSE;}for(int i=0;i<4;i++)if(inside(x,y,18,166+i*112,396,96))return Q_BASE+i;}return NONE;}
+        if (scene == QUOTES && inside(x,y,0,0,432,768)) {
+            updateSheet(now);
+            if (sheetVisible()) {
+                float top = sheetTop(sheetProgress);
+                if (y < top) return Q_BACKDROP;
+                if (inside(x,y,372,top+18,48,48)) return Q_CLOSE;
+                return NONE;
+            }
+            for (int i = 0; i < 4; i++)
+                if (inside(x,y,12,quoteRowY(i),408,94)) return Q_BASE+i;
+        }
+        return NONE;
+    }
     private void close(){if(closed)return;image.close();session.close();closed=true;}
     private static boolean inside(float x,float y,float l,float t,float w,float h){return x>=l&&y>=t&&x<=l+w&&y<=t+h;}
 
@@ -130,10 +149,116 @@ public final class MdbDemos {
     private static float change(Product p,int start){return (p.points[29]-p.points[start])*100/p.points[start];}
     private static float low(Product p){float v=p.points[0];for(float x:p.points)v=Math.min(v,x);return v;}
     private static float high(Product p){float v=p.points[0];for(float x:p.points)v=Math.max(v,x);return v;}
-    private static String money(float v){long whole=(long)Math.floor(v),cents=Math.round((v-whole)*100);return String.format(java.util.Locale.US,"R$ %,d.%02d",whole,cents);}
-    private static void spark(MdbFrame f,Product p,float x,float y,float w,float h,int start,int color){float lo=p.points[start],hi=lo;for(int i=start;i<30;i++){lo=Math.min(lo,p.points[i]);hi=Math.max(hi,p.points[i]);}if(hi-lo<.01f)hi=lo+1;for(int i=start+1;i<30;i++){float x1=x+(i-start-1)*w/(29-start),x2=x+(i-start)*w/(29-start),y1=y+h-(p.points[i-1]-lo)*h/(hi-lo),y2=y+h-(p.points[i]-lo)*h/(hi-lo);line(f,x1,y1,x2,y2,2,color);}}
-    private void drawQuotesList(MdbFrame f){rect(f,0,0,432,768,PAPER);label(f,"Magic Doodle Board",24,43,14,NAVY);label(f,"Java",313,43,14,NAVY);label(f,"Quotes",26,110,32,NAVY);label(f,"Last 7 days",28,140,18,NAVY);line(f,374,44,405,44,4,NAVY);line(f,374,54,405,54,4,NAVY);line(f,374,64,405,64,4,NAVY);int[] colors={GOLD,CORAL,GOLD,MINT};for(int i=0;i<4;i++){float y=166+i*112;Product p=products[i];round(f,18,y,396,96,18,focusedProduct==i?0xFFF0E9D9:CARD);circle(f,54,y+46,23,colors[i]);label(f,p.name,88,y+45,18,NAVY);spark(f,p,190,y+31,94,38,23,change(p,23)>=0?GREEN:CORAL);label(f,money(p.points[29]),292,y+41,15,NAVY);round(f,298,y+51,102,31,15,change(p,23)>=0?0xFFDDF4E8:0xFFFCE2D9);label(f,String.format(java.util.Locale.US,"%+.2f%%",change(p,23)),310,y+72,13,change(p,23)>=0?GREEN:RED);}label(f,"Simulated data",25,738,14,NAVY);}
-    private void drawQuoteSheet(MdbFrame f,long now){updateSheet(now);float p=sheetProgress,top=768-768*.85f*p;if(p<=.001f)return;rect(f,0,0,432,768,0x6B142743);Product item=products[Math.max(0,selectedProduct)];for(int layer=6;layer>0;layer--)round(f,0,top-layer,432,653,24,((5+layer*4)<<24)|0x00142743);f.save();f.clipRect(0,top,432,768-top);round(f,0,top,432,653,24,PAPER);round(f,191,top+15,50,5,3,0xFFBDB7AD);circle(f,390,top+53,21,0xFFECE6DB);line(f,383,top+46,397,top+60,2,NAVY);line(f,397,top+46,383,top+60,2,NAVY);label(f,item.name,28,top+105,27,NAVY);label(f,money(item.points[29]),28,top+151,25,NAVY);float delta=change(item,0);round(f,279,top+124,126,36,18,delta>=0?0xFFDDF4E8:0xFFFCE2D9);label(f,String.format(java.util.Locale.US,"%+.2f%%",delta),292,top+148,15,delta>=0?GREEN:RED);label(f,"Last 30 days",28,top+196,16,NAVY);round(f,24,top+211,384,206,12,CARD);spark(f,item,39,top+231,354,159,0,NAVY);round(f,24,top+434,384,84,14,0xFFEDE6D9);label(f,"Low",38,top+462,12,NAVY);label(f,"High",166,top+462,12,NAVY);label(f,"Change",290,top+462,12,NAVY);label(f,money(low(item)),38,top+494,13,NAVY);label(f,money(high(item)),166,top+494,13,NAVY);label(f,String.format(java.util.Locale.US,"%+.2f%%",delta),290,top+494,13,delta>=0?GREEN:RED);label(f,"Simulated data",26,747,14,NAVY);f.restore();}
+    private static String money(float v){long whole=(long)Math.floor(v),cents=Math.round((v-whole)*100);return String.format(java.util.Locale.US,"R$%,d.%02d",whole,cents);}
+    private static void spark(MdbFrame f,Product p,float x,float y,float w,float h,int start,int color){float lo=p.points[start],hi=lo;for(int i=start;i<30;i++){lo=Math.min(lo,p.points[i]);hi=Math.max(hi,p.points[i]);}if(hi-lo<.01f)hi=lo+1;for(int i=start+1;i<30;i++){float x1=x+(i-start-1)*w/(29-start),x2=x+(i-start)*w/(29-start),y1=y+h-(p.points[i-1]-lo)*h/(hi-lo),y2=y+h-(p.points[i]-lo)*h/(hi-lo);line(f,x1,y1,x2,y2,2.2f,color);}}
+    private static final int[] PRODUCT_TILE = {GOLD, CORAL, GOLD, MINT};
+    private static final int[] PRODUCT_INK = {0xFF6B3F23, 0xFF793821, 0xFF217153, 0xFF217153};
+
+    private static void productIcon(MdbFrame f, int item, float x, float y) {
+        int ink = PRODUCT_INK[item];
+        round(f, x, y, 56, 56, 10, PRODUCT_TILE[item]);
+        switch (item) {
+            case 0 -> {
+                round(f, x+13, y+20, 24, 26, 12, ink);
+                round(f, x+28, y+10, 18, 22, 9, ink);
+                line(f, x+17, y+38, x+36, y+19, 2, GOLD);
+            }
+            case 1 -> {
+                round(f, x+17, y+10, 22, 36, 11, ink);
+                line(f, x+28, y+15, x+28, y+41, 2, CORAL);
+            }
+            case 2 -> {
+                for (int row=0; row<3; row++)
+                    for (int col=0; col<2; col++)
+                        circle(f, x+24+8*col, y+14+8*row, 3, 0xFF8B561D);
+                line(f, x+15, y+31, x+28, y+46, 6, ink);
+                line(f, x+28, y+46, x+40, y+31, 6, ink);
+            }
+            case 3 -> {
+                round(f, x+9, y+19, 38, 18, 9, ink);
+                for (int i=0; i<3; i++) circle(f, x+17+11*i, y+28, 4, MINT);
+            }
+            default -> throw new IllegalArgumentException("product index");
+        }
+    }
+
+    private static float quoteRowY(int item) { return 194 + 107*item; }
+    private static float sheetTop(float progress) { return 768 - 652.8f*progress; }
+
+    private static void quoteChange(MdbFrame f, float value, float right, float y,
+                                    float height, float size) {
+        String text = String.format(java.util.Locale.US, "%+.2f%%", value);
+        float advance = f.measureText(text, size);
+        round(f, right-advance-20, y, advance+20, height, height/2,
+            value >= 0 ? 0xFFDDF4E8 : 0xFFFCE2D9);
+        label(f, text, right-advance-10, y+(height+size)/2-2, size,
+            value >= 0 ? GREEN : RED);
+    }
+
+    private void drawQuotesList(MdbFrame f) {
+        rect(f, 0, 0, 432, 768, PAPER);
+        round(f, 24, 39, 56, 25, 9, GOLD);
+        circle(f, 41, 29, 10, GREEN);
+        circle(f, 63, 26, 12, GREEN);
+        label(f, "Quotes", 24, 128, 46, NAVY);
+        label(f, "Last 7 days", 24, 163, 24, NAVY);
+        for (int i=0; i<4; i++) {
+            Product item = products[i];
+            float y = quoteRowY(i);
+            float delta = change(item, 23);
+            String price = money(item.points[29]);
+            if (focusedProduct == i) round(f, 12, y, 408, 94, 13, NAVY);
+            round(f, 14, y+2, 404, 90, 11, CARD);
+            productIcon(f, i, 24, y+19);
+            label(f, item.name, 91, y+55, 22, NAVY);
+            spark(f, item, 187, y+34, 75, 32, 23, delta >= 0 ? GREEN : RED);
+            label(f, price, 408-f.measureText(price,20), y+38, 20, NAVY);
+            quoteChange(f, delta, 408, y+49, 27, 16);
+        }
+        label(f, "Simulated data", 20, 744, 14, NAVY);
+    }
+
+    private void drawQuoteSheet(MdbFrame f, long now) {
+        updateSheet(now);
+        float p = sheetProgress;
+        if (p <= 0) return;
+        float top = sheetTop(p);
+        rect(f, 0, 0, 432, 768, (Math.round(107*p)<<24)|0x00142743);
+        for (int layer=6; layer>0; layer--) {
+            int alpha = Math.round(p*(5+layer*4));
+            round(f, 0, top-layer, 432, 676.8f, 24, (alpha<<24)|0x00142743);
+        }
+
+        Product item = products[selectedProduct];
+        float delta = change(item, 0);
+        f.save();
+        f.clipRect(0, top, 432, 768-top);
+        f.translate(0, top);
+        round(f, 0, 0, 432, 676.8f, 24, PAPER);
+        round(f, 183, 16, 66, 6, 3, 0xFFBDB7AD);
+        circle(f, 396, 42, 20, 0xFFECE6DB);
+        line(f, 389, 35, 403, 49, 2, NAVY);
+        line(f, 403, 35, 389, 49, 2, NAVY);
+        productIcon(f, selectedProduct, 24, 58);
+        label(f, item.name, 96, 103, 36, NAVY);
+        label(f, money(item.points[29]), 24, 178, 40, NAVY);
+        quoteChange(f, delta, 408, 145, 33, 19);
+        label(f, "Last 30 days", 24, 226, 23, NAVY);
+        spark(f, item, 22, 248, 388, 196, 0, NAVY);
+        round(f, 16, 468, 400, 80, 12, 0xFFEDE6D9);
+        line(f, 150, 481, 150, 535, 1, MUTED);
+        line(f, 286, 481, 286, 535, 1, MUTED);
+        label(f, "Low", 28, 491, 14, NAVY);
+        label(f, "High", 162, 491, 14, NAVY);
+        label(f, "Change", 298, 491, 14, NAVY);
+        label(f, money(low(item)), 28, 524, 19, NAVY);
+        label(f, money(high(item)), 162, 524, 19, NAVY);
+        label(f, String.format(java.util.Locale.US, "%+.2f%%", delta),
+            298, 524, 19, delta >= 0 ? GREEN : RED);
+        label(f, "Simulated data", 20, 625, 14, NAVY);
+        f.restore();
+    }
+
     private void drawQuotes(MdbFrame f,long now){drawQuotesList(f);if(sheetVisible())drawQuoteSheet(f,now);}
 
     private static void rect(MdbFrame f,float x,float y,float w,float h,int c){f.drawRoundRect(x,y,w,h,0,c);}
