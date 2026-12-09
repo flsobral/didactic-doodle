@@ -29,6 +29,7 @@ def main() -> int:
     parser.add_argument("--resources", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--implementation-version")
+    parser.add_argument("--bridge-abi", type=int, choices=(1, 2))
     parser.add_argument("--native", action="append", default=[], metavar="VARIANT=FILE")
     parser.add_argument("--dependency", action="append", default=[], metavar="VARIANT=FILE")
     args = parser.parse_args()
@@ -96,6 +97,8 @@ def main() -> int:
     manifest_lines = ["Manifest-Version: 1.0", "Main-Class: com.totalcross.mdb.jvm.ReferenceSmoke"]
     if version is not None:
         manifest_lines.append(f"Implementation-Version: {version}")
+    if args.bridge_abi is not None:
+        manifest_lines.append(f"MDB-Bridge-ABI: {args.bridge_abi}")
     manifest_file.write_bytes(("\r\n".join(manifest_lines) + "\r\n\r\n").encode("ascii"))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as archive:

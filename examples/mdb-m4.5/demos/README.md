@@ -130,27 +130,27 @@ file in the M4 artifact directory.
     python3 scripts/package-mdb-jvm-jar.py \
       --classes build/mdb-m4.5-dev/classes \
       --resources bindings/java/resources \
-      --output build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar \
-      --implementation-version 0.1.0-m4.5.1-dev \
+      --output build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar \
+      --implementation-version 0.1.0-m4.5.2-dev --bridge-abi 2 \
       --native macos-arm64=build/mdb-jni-m4.5-dev/libmdb_jni.dylib
     javac --release 17 \
-      -cp build/mdb-m4.5-dev/classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar \
+      -cp build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar \
       -d build/mdb-m4.5-dev/demo-classes \
       examples/mdb-m4.5/demos/java/com/totalcross/mdb/demo/MdbDemos.java
     java -ea \
-      -cp build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar \
+      -cp build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar \
       com.totalcross.mdb.demo.MdbDemos --verify-fixture
 
 Run a scene with the Cocoa first-thread flag:
 
     java -XstartOnFirstThread -ea \
-      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar" \
+      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar" \
       com.totalcross.mdb.demo.MdbDemos gallery examples/mdb-m4.5/demos/assets
     java -XstartOnFirstThread -ea \
-      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar" \
+      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar" \
       com.totalcross.mdb.demo.MdbDemos dashboard examples/mdb-m4.5/demos/assets
     java -XstartOnFirstThread -ea \
-      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar" \
+      -cp "build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar" \
       com.totalcross.mdb.demo.MdbDemos quotes examples/mdb-m4.5/demos/assets
 
 The bridge smoke uses a real window to verify the 432 × 768 open overload,
@@ -158,12 +158,20 @@ state save/restore, all transforms, line drawing, Roboto measurement, invalid
 scale rejection, and frame discard:
 
     javac --release 17 \
-      -cp build/mdb-m4.5-dev/classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar \
+      -cp build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar \
       -d build/mdb-m4.5-dev/test-classes \
       examples/mdb-m4.5/java/com/totalcross/mdb/showcase/BridgeSurfaceSmoke.java
     java -XstartOnFirstThread -ea \
-      -cp "build/mdb-m4.5-dev/test-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.1-dev.jar" \
+      -cp "build/mdb-m4.5-dev/test-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar" \
       com.totalcross.mdb.showcase.BridgeSurfaceSmoke
+
+## Refinement checkpoint
+
+The refinement sources use private bridge ABI 2 and the development version
+`0.1.0-m4.5.2-dev`. The original M4 artifacts remain the inputs to the planned
+JVM/TCVM proof. The expansion's captures below show its historical ABI-1 run.
+See [the current validation handoff](../../../plans/MDB-M45-Luna-Validation.md)
+for the refinement steps and pending evidence.
 
 ## Runtime evidence
 

@@ -28,6 +28,7 @@ python3 "$root/scripts/check-mdb-jni-dependencies.py" \
 python3 "$root/scripts/package-mdb-jvm-jar.py" \
   --classes "$build/classes" \
   --resources "$root/bindings/java/resources" \
+  --implementation-version 0.1.0-m4.5.2-dev --bridge-abi 2 \
   --output "$build/mdb-desktop.jar" \
   --native "macos-arm64=$root/build/mdb-jni-macos-arm64/libmdb_jni.dylib"
 mkdir -p "$build/test-classes"
