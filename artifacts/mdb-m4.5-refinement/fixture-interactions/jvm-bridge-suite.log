@@ -1,34 +1,36 @@
 Test project /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64
       Start  1: mdb_public_headers_c
- 1/13 Test  #1: mdb_public_headers_c .............   Passed    0.01 sec
+ 1/14 Test  #1: mdb_public_headers_c .............   Passed    0.01 sec
       Start  2: mdb_public_headers_cpp
- 2/13 Test  #2: mdb_public_headers_cpp ...........   Passed    0.01 sec
+ 2/14 Test  #2: mdb_public_headers_cpp ...........   Passed    0.01 sec
       Start  3: mdb_boundaries
- 3/13 Test  #3: mdb_boundaries ...................   Passed    0.10 sec
+ 3/14 Test  #3: mdb_boundaries ...................   Passed    0.10 sec
       Start  4: mdb_configuration
- 4/13 Test  #4: mdb_configuration ................   Passed    6.32 sec
+ 4/14 Test  #4: mdb_configuration ................   Passed    6.30 sec
       Start  5: mdb_frame_failure
- 5/13 Test  #5: mdb_frame_failure ................   Passed    0.01 sec
+ 5/14 Test  #5: mdb_frame_failure ................   Passed    0.01 sec
       Start  6: mdb_headless_skia
- 6/13 Test  #6: mdb_headless_skia ................   Passed    0.01 sec
+ 6/14 Test  #6: mdb_headless_skia ................   Passed    0.01 sec
       Start  7: mdb_skia_resources
- 7/13 Test  #7: mdb_skia_resources ...............   Passed    0.04 sec
-      Start  8: board_headless
- 8/13 Test  #8: board_headless ...................   Passed    0.01 sec
-      Start  9: board_events
- 9/13 Test  #9: board_events .....................   Passed    0.01 sec
-      Start 10: magic_cpu
-10/13 Test #10: magic_cpu ........................   Passed    0.01 sec
-      Start 11: doodle_provider
-11/13 Test #11: doodle_provider ..................   Passed    0.55 sec
-      Start 12: doodle_provider_stubs
-12/13 Test #12: doodle_provider_stubs ............   Passed    0.01 sec
-      Start 13: doodle_recorder
-13/13 Test #13: doodle_recorder ..................   Passed    0.01 sec
+ 7/14 Test  #7: mdb_skia_resources ...............   Passed    0.04 sec
+      Start  8: mdb_canvas_state
+ 8/14 Test  #8: mdb_canvas_state .................   Passed    0.01 sec
+      Start  9: board_headless
+ 9/14 Test  #9: board_headless ...................   Passed    0.01 sec
+      Start 10: board_events
+10/14 Test #10: board_events .....................   Passed    0.01 sec
+      Start 11: magic_cpu
+11/14 Test #11: magic_cpu ........................   Passed    0.01 sec
+      Start 12: doodle_provider
+12/14 Test #12: doodle_provider ..................   Passed    0.01 sec
+      Start 13: doodle_provider_stubs
+13/14 Test #13: doodle_provider_stubs ............   Passed    0.01 sec
+      Start 14: doodle_recorder
+14/14 Test #14: doodle_recorder ..................   Passed    0.01 sec
 
-100% tests passed, 0 tests failed out of 13
+100% tests passed, 0 tests failed out of 14
 
-Total Test time (real) =   7.09 sec
+Total Test time (real) =   6.53 sec
 MDB bridge smoke passed
 MDB bridge=2 C-ABI=2/2/2 caps=0x3fe
 MDB reference scene frames=3

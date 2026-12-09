@@ -91,7 +91,7 @@ only for the old profile and later JVM/TCVM proof.
   plus a three-frame demo; Android API 36 arm64 CPU/Skia; iOS 27.2 arm64
   simulator CPU/Skia; Web/Wasm32 Skia with Safari smoke and WebGL2 browser
   rendering; Linux Ubuntu 22.04 arm64 HEADLESS/CPU/Skia with a deterministic
-  pixel hash and CTest 13/13. Commands, artifacts, and hashes are in
+  pixel hash and CTest 14/14. Commands, artifacts, and hashes are in
   `artifacts/mdb-m4.5-refinement/platform-smokes/` and its manifest.
 - [x] Extended both C and Java `--verify-fixture` commands with deterministic
   model-level Quotes, Dashboard, Gallery, and resized hit-geometry assertions.
@@ -102,18 +102,27 @@ only for the old profile and later JVM/TCVM proof.
 - [x] Extended the Java bridge smoke with empty and supplementary text
   measurement, malformed UTF-16 measurement, too-few-point and 4097-point
   polygon rejection. Rebuilt the macOS arm64 JAR and reran `scripts/test-mdb-jvm.sh`;
-  portable projection 8/8, CTest 13/13, BridgeSmoke, and the three-frame
+  portable projection 8/8, CTest 14/14, BridgeSmoke, and the three-frame
   reference-scene smoke passed. Logs are in the fixture-interactions evidence
   directory.
+- [x] Added a headless Skia pixel test for nested clip/translate/restore,
+  restore underflow, retained output after a subsequent clean frame, and
+  verified pixels on macOS and Linux arm64. The macOS installed-package smoke
+  and the Linux HEADLESS/CPU/Skia matrix both passed CTest 14/14; the original
+  Linux deterministic hash remains `b4a6c6d43e590ffe`.
+- [x] Added a concurrent Java bridge stress case with eight workers performing
+  2048 native token-slot allocation, lookup, release, and stale-token checks
+  each. Also injected a frame-cleanup error after a Java callback exception
+  and verified exception identity, one-shot cleanup failure, and next-frame
+  recovery. The macOS arm64 JAR build and CTest 14/14 plus BridgeSmoke passed;
+  detailed logs and hashes are in the evidence manifest.
 - [ ] Windows runtime remains pending because this host has no Windows runner
   or VM. Remote CI was not run without separate authorization. The M4.5 paired
   C/Java showcase remains qualified on macOS only; M5 remains paused.
-- [ ] Remaining section 7 acceptance includes overlapping registry
-  teardown/allocation stress, callback exception combined with cleanup
-  failure, retained-surface isolation, C/Java text metric parity at 1×/2×,
-  asymmetric concave polygon interior parity, and live OS pointer sequences
-  for Quotes reversal/resize and Dashboard/Gallery responsive controls. The
-  new fixture assertions cover deterministic model state, not the full
+- [ ] Remaining section 7 acceptance includes C/Java text metric parity at
+  1×/2×, asymmetric concave polygon interior parity, and live OS pointer
+  sequences for Quotes reversal/resize and Dashboard/Gallery responsive
+  controls. Fixture assertions cover deterministic model state, not the full
   live-input and text-comparison requirements.
 
 ## Surprises & Discoveries
@@ -156,14 +165,17 @@ only for the old profile and later JVM/TCVM proof.
 The bounded core and bridge changes, paired demo refinements, capture hooks,
 licenses, source asset generator, 24 real-window screenshots, and three paired
 live videos are committed. Local evidence includes the ABI-2 JVM build, 8/8
-portable projection classes, CTest 13/13, BridgeSmoke coverage for terminal
+portable projection classes, CTest 14/14, BridgeSmoke coverage for terminal
 metrics and JNI write-back failures, mixed ABI rejection in both directions,
-begin/draw/end failure cleanup, image ownership, malformed C UTF-8, fixture
-verifiers, installed C consumers, and the real-window BridgeSurfaceSmoke.
+begin/draw/end failure cleanup, Canvas state isolation, image ownership,
+malformed C UTF-8, Java text/polygon boundaries, fixture verifiers, installed C
+consumers, and the real-window BridgeSurfaceSmoke.
 Platform smoke evidence now covers macOS, Android, iOS, Web, and Linux; Linux
-Skia produced the expected deterministic hash. Windows runtime and the
-remaining section 7 acceptance cases remain pending. Both language fixtures
-now verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
+Skia produced the expected deterministic hash. Registry slot concurrency and
+callback-exception preservation through injected cleanup failure are covered
+by BridgeSmoke. Windows runtime and the remaining text parity, concave fill,
+and live pointer acceptance cases remain pending. Both language fixtures now
+verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
 Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
 model assertions; live paired showcase qualification remains macOS-only. M5
 remains paused, and this checkpoint makes no cross-platform release claim.

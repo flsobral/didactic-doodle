@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/mdb-m45-linux-skia-build-14
+Test project /tmp/mdb-m45-linux-skia-build-14
+    Start 8: mdb_canvas_state
+1/1 Test #8: mdb_canvas_state .................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec

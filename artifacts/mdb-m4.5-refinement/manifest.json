@@ -21,11 +21,11 @@
   "development_artifacts": {
     "jar": {
       "path": "build/mdb-jvm/mdb-desktop.jar",
-      "sha256": "e0ff1bbc123f1f990a13fa862f2984a6bec4f3c0029384d2dbdc8bac32a76d22"
+      "sha256": "9df32e2ce99e107e41b8da4fb99c51b384b2c0d3fca6a91c00a848d0df6a006e"
     },
     "native_library": {
       "path": "build/mdb-jni-macos-arm64/libmdb_jni.dylib",
-      "sha256": "75700d4b6ba108368a95518bdb8f17f9111ffe834dd0fe1c9925d7acdf6e21b4"
+      "sha256": "f71659b7204c23a8a777785a9585bbd43830506c0888c86f3528c1ae0ce8f3e3"
     },
     "c_install_prefix": "build/mdb-m4.5-refinement/install",
     "c_demo": "build/mdb-m4.5-refinement/demos-c/mdb_demo_c",
@@ -66,11 +66,11 @@
     "passed": [
       {
         "command": "scripts/build-mdb-jvm-macos-arm64.sh",
-        "result": "success; packaged ABI-2 macOS arm64 development JAR"
+        "result": "passed; portable projection 8/8; ABI-2 macOS arm64 JAR/native rebuilt; JNI dependency check clean"
       },
       {
         "command": "scripts/test-mdb-jvm.sh",
-        "result": "portable projection 8/8; CTest 13/13; MDB bridge smoke passed; bridge=2, C-ABI=2/2/2, caps=0x3fe; reference scene frames=3"
+        "result": "portable projection 8/8; CTest 14/14; BridgeSmoke passed including concurrent registry allocation/release stress and injected callback cleanup failure; bridge=2, C-ABI=2/2/2, caps=0x3fe; reference scene frames=3"
       },
       {
         "command": "./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture",
@@ -82,7 +82,7 @@
       },
       {
         "command": "C installed-package consumer build",
-        "result": "passed against development Board/Magic/Doodle install"
+        "result": "passed against development Board/Magic/Doodle install; latest SDL2/CPU/Skia smoke includes CTest 14/14 and a 3-frame consumer run"
       },
       {
         "command": "python3 scripts/check-mdb-jni-dependencies.py build/mdb-jni-macos-arm64/libmdb_jni.dylib",
@@ -90,7 +90,7 @@
       },
       {
         "command": "BridgeSmoke (three consecutive runs)",
-        "result": "passed three times; validates negative capability masks, title and dimension boundaries, callback close, parent-before-child close, invalid and stale handles, callback exception identity, stale frame generation, wrong-thread present recovery, and concurrent requestFrame/close"
+        "result": "passed three consecutive runs; validates negative capability masks, title and dimension boundaries, callback close, parent-before-child close, invalid and stale handles, callback exception identity, stale frame generation, wrong-thread present recovery, and concurrent requestFrame/close"
       },
       {
         "command": "Magic CPU and Doodle provider begin-failure injection",
@@ -122,7 +122,7 @@
       },
       {
         "command": "macOS SDL2 / CPU / Skia installed-package smoke",
-        "result": "passed; CTest 13/13, installed consumer ran, demo completed 3 frames"
+        "result": "passed; latest rerun CTest 14/14 including mdb_canvas_state; installed consumer ran and demo completed 3 frames"
       },
       {
         "command": "Android API 36 arm64 CPU / Skia smoke",
@@ -138,16 +138,30 @@
       },
       {
         "command": "Linux Ubuntu 22.04 arm64 HEADLESS / CPU / Skia",
-        "result": "passed; CTest 13/13; deterministic headless-skia hash b4a6c6d43e590ffe; executable is ELF AArch64"
+        "result": "passed; latest source CTest 14/14 including mdb_canvas_state; deterministic headless-skia hash b4a6c6d43e590ffe; executable is ELF AArch64"
       },
       {
         "command": "BridgeSmoke text and polygon boundaries",
         "result": "passed; empty and supplementary Unicode measurements, malformed UTF-16 rejection, too-few-point polygon rejection, and Java 4097-point capacity rejection"
+      },
+      {
+        "command": "mdb_canvas_state headless Skia integration test",
+        "result": "passed on macOS arm64 and Linux arm64; verifies clipped translated pixels, balanced restore, restore underflow, and clean state on the next frame"
+      },
+      {
+        "command": "BridgeSmoke registry stress and callback cleanup failure",
+        "result": "passed; 8 concurrent workers each completed 2048 token-slot allocate/lookup/release/stale-lookup cycles; an injected frame-cleanup error did not replace the original Java callback exception and the next frame succeeded",
+        "evidence": [
+          {
+            "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
+            "sha256": "a33e5122de364982d798679e8a79fdd01dc14e68b1e4793c1f229b71476a076d"
+          }
+        ]
       }
     ],
     "pending": [
       "Windows runtime qualification; no local Windows runner or VM was available, and remote CI was not run.",
-      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; retained-surface isolation; C/Java text metric parity at 1x/2x; asymmetric concave polygon interior parity; live OS pointer sequences for Quotes reversal/resize and Dashboard/Gallery responsive controls. The current fixture assertions cover deterministic model behavior, not the complete live-input or text-comparison requirements.",
+      "Remaining section 7 acceptance: C/Java text metric parity at 1x/2x; asymmetric concave polygon interior parity; live OS pointer sequences for Quotes reversal/resize and Dashboard/Gallery responsive controls. Fixture assertions cover deterministic model behavior, registry slot stress covers concurrent token allocation/release, and cleanup failure injection covers callback exception preservation; the complete live-input and cross-language visual/metric comparisons remain open.",
       "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
       "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
     ]
@@ -751,6 +765,22 @@
   },
   "source_commits": [
     {
+      "commit": "0e1a778a77eeca3ab04b4a5722f65c0b02a6aad3",
+      "subject": "test(mdb-java): stress concurrent token registry"
+    },
+    {
+      "commit": "ef26558e1e8e1d46003d335dddd32292a5099e69",
+      "subject": "test(mdb-java): preserve callback errors during cleanup"
+    },
+    {
+      "commit": "a4c648fdc5863e4cf4c58ead61e861cdd1a0cec0",
+      "subject": "test(render): verify Skia canvas state isolation"
+    },
+    {
+      "commit": "d11c09249d7137b8cca5e7ff4a192d8986342e45",
+      "subject": "docs(mdb): record text and shape boundary evidence"
+    },
+    {
       "commit": "bd889bbac1709e1ef1fd705d5535cdc0d145a9ad",
       "subject": "test(mdb-java): cover text and polygon boundaries"
     },
@@ -847,17 +877,23 @@
       "subject": "docs(mdb): record M4.5 architecture and visual handoff"
     }
   ],
-  "review_source_head": "bd889bbac1709e1ef1fd705d5535cdc0d145a9ad",
+  "review_source_head": "0e1a778a77eeca3ab04b4a5722f65c0b02a6aad3",
   "platform_smokes": [
     {
       "platform": "macOS 27.2.1 arm64",
       "combination": "SDL2 / CPU / Skia",
       "command": "MDB_SDL2_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/mdb-luna-m2/sdl2 MDB_SDL2_SKIA_ROOT=/Users/flsobral/repos/didactic-doodle/.cache/mdb-luna-m2/skia-158dc9d7-r8-macos-arm64 bash scripts/test-sdl2-cpu-skia.sh",
-      "result": "Passed: CTest 13/13; installed Board/Magic/Doodle consumer built and ran; demo completed 3 frames. Runtime identity: Board SDL2 2.32.8 | Magic CPU 0.1.0 | Doodle Skia 158dc9d7-r8-macos-arm64.",
+      "result": "Passed: latest rerun CTest 14/14 including mdb_canvas_state; installed Board/Magic/Doodle consumer built and ran; demo completed 3 frames. Runtime identity: Board SDL2 2.32.8 | Magic CPU 0.1.0 | Doodle Skia 158dc9d7-r8-macos-arm64.",
       "evidence": [
         {
           "path": "artifacts/mdb-m4.5-refinement/platform-smokes/macos-sdl2-cpu-skia.log",
           "sha256": "a88495390e04e3af98f1c7fe036127b338f4b799741e70d2f358ff4badd22981"
+        }
+      ],
+      "revalidation_evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/macos-installed-package.log",
+          "sha256": "e5f9c4cc0c6bbec6618f22d7075d4a9e00abb238616d3abd201fe803e604ef90"
         }
       ]
     },
@@ -921,7 +957,7 @@
       "platform": "Linux Ubuntu 22.04 arm64",
       "combination": "HEADLESS / CPU / Skia",
       "command": "Lima VM MDB-M2-Linux-ARM64: configure BOARD_BACKEND=HEADLESS, MAGIC_BACKEND=CPU, DOODLE_RENDERER=SKIA with examples disabled and tests enabled; build and run CTest.",
-      "result": "Passed: full CTest 13/13; mdb_headless_skia reported deterministic pixel hash b4a6c6d43e590ffe; output executable was ELF AArch64. Does not qualify Linux SDL desktop.",
+      "result": "Passed on latest source: full CTest 14/14 including mdb_canvas_state; mdb_headless_skia reported deterministic hash b4a6c6d43e590ffe; executable was ELF AArch64. Does not qualify Linux SDL desktop.",
       "evidence": [
         {
           "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-configure.log",
@@ -938,6 +974,28 @@
         {
           "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-runtime.log",
           "sha256": "179e29683c3a898c5c897b20d3fe849e9357edd72b08beebb24198fb190d8164"
+        }
+      ],
+      "revalidation_evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/configure.log",
+          "sha256": "c681fa67a05813ec3ffff09333ec04e97050b7690d9e41229480aa2504d4b3c4"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/build.log",
+          "sha256": "ae35f757139db8a1ac728a0ca935d799dc395eb95ab7e48f5c2a8afb91b1aa82"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/ctest.log",
+          "sha256": "11e9f5d190831b4aeb227d0282d30bec4d19c1aea175ed752b4a3c079206ffd4"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/canvas-state.log",
+          "sha256": "ba58e05fc3804615e9ddf89959ed5e2b18e54c3ed6e42a6b830db23874d45883"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/runtime.log",
+          "sha256": "2b74ff1f4866af2fa648365045686143a540170a57bf3524c9d569d267148f74"
         }
       ]
     }
@@ -965,11 +1023,11 @@
     },
     {
       "command": "scripts/test-mdb-jvm.sh",
-      "result": "exit 0; CTest 13/13 and BridgeSmoke passed after text/shape boundary additions",
+      "result": "exit 0; CTest 14/14 and BridgeSmoke passed, including concurrent registry slot stress and callback cleanup failure injection",
       "evidence": [
         {
           "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
-          "sha256": "c2c129d564c271cc0e44b2a10757e1420e90966d4156125749ca70a25cc113a5"
+          "sha256": "a33e5122de364982d798679e8a79fdd01dc14e68b1e4793c1f229b71476a076d"
         }
       ]
     }
@@ -979,13 +1037,65 @@
     "build_result": "passed; portable projection 8/8; ABI-2 macOS arm64 JAR and native library rebuilt; JNI dependency check clean",
     "build_log": {
       "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-build.log",
-      "sha256": "af0a98768e99f371276e51b521daf41c44f4e5c69ac804a8087e0dd9367624ee"
+      "sha256": "4c2b628846e0c3805aa6568e0cbae3bf43914becd2262ec3dd46cd8f05f47a49"
     },
     "test_command": "bash scripts/test-mdb-jvm.sh",
-    "test_result": "passed; CTest 13/13; BridgeSmoke passed including new text and polygon boundary checks; ABI 2, C-ABI 2/2/2, caps 0x3fe; reference scene completed 3 frames",
+    "test_result": "passed; CTest 14/14 including mdb_canvas_state; BridgeSmoke passed including text/polygon boundaries, 8-worker registry slot stress and callback cleanup failure injection; ABI 2, C-ABI 2/2/2, caps 0x3fe; reference scene completed 3 frames",
     "test_log": {
       "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
-      "sha256": "c2c129d564c271cc0e44b2a10757e1420e90966d4156125749ca70a25cc113a5"
+      "sha256": "a33e5122de364982d798679e8a79fdd01dc14e68b1e4793c1f229b71476a076d"
     }
+  },
+  "canvas_state_verification": {
+    "source_commit": "a4c648fdc5863e4cf4c58ead61e861cdd1a0cec0",
+    "coverage": "Headless Skia pixels verify nested translate/clip bounds, restore to the prior matrix/clip, harmless restore underflow, and no state leakage into the next frame.",
+    "macos": {
+      "result": "passed; included in full CTest 14/14 and installed-package consumer smoke",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/macos-installed-package.log",
+          "sha256": "e5f9c4cc0c6bbec6618f22d7075d4a9e00abb238616d3abd201fe803e604ef90"
+        }
+      ]
+    },
+    "linux_arm64": {
+      "result": "passed; focused CTest 1/1 and full CTest 14/14; deterministic headless Skia hash unchanged",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/canvas-state.log",
+          "sha256": "ba58e05fc3804615e9ddf89959ed5e2b18e54c3ed6e42a6b830db23874d45883"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/ctest.log",
+          "sha256": "11e9f5d190831b4aeb227d0282d30bec4d19c1aea175ed752b4a3c079206ffd4"
+        },
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/linux-arm64-canvas-state/runtime.log",
+          "sha256": "2b74ff1f4866af2fa648365045686143a540170a57bf3524c9d569d267148f74"
+        }
+      ]
+    }
+  },
+  "registry_stress_verification": {
+    "source_commit": "0e1a778a77eeca3ab04b4a5722f65c0b02a6aad3",
+    "coverage": "Eight concurrent Java workers each request 2048 native token-slot allocation, lookup, release, and stale-token lookup cycles. This exercises registry slot concurrency without opening UI sessions on worker threads.",
+    "result": "passed in scripts/test-mdb-jvm.sh",
+    "evidence": [
+      {
+        "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
+        "sha256": "a33e5122de364982d798679e8a79fdd01dc14e68b1e4793c1f229b71476a076d"
+      }
+    ]
+  },
+  "callback_cleanup_failure_verification": {
+    "source_commit": "ef26558e1e8e1d46003d335dddd32292a5099e69",
+    "coverage": "Injects a frame cleanup error after Java callback failure, checks that the original exception object escapes, verifies the injection is consumed once, and acquires/presents the next frame.",
+    "result": "passed in scripts/test-mdb-jvm.sh",
+    "evidence": [
+      {
+        "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/jvm-bridge-suite.log",
+        "sha256": "a33e5122de364982d798679e8a79fdd01dc14e68b1e4793c1f229b71476a076d"
+      }
+    ]
   }
 }

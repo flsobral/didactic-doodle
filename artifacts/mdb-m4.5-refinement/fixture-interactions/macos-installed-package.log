@@ -1,0 +1,112 @@
+-- Magic Doodle Board: board=SDL2; magic=CPU; doodle=SKIA
+-- Configuring done (0.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia
+[ 10%] Built target board_core
+[ 15%] Built target board_headless_test
+[ 19%] Built target board_events_test
+[ 26%] Built target magic_core
+[ 30%] Built target magic_cpu_test
+[ 50%] Built target doodle_core
+[ 67%] Built target mdb_public_headers_cpp
+[ 67%] Built target doodle_provider_stubs_test
+[ 67%] Built target doodle_provider_test
+[ 67%] Built target mdb_public_headers_c
+[ 71%] Built target doodle_recorder_test
+[ 76%] Built target mdb_frame_failure
+[ 80%] Built target doodle_renderer_skia
+[ 82%] Building CXX object CMakeFiles/mdb_canvas_state.dir/tests/integration/canvas_state.cpp.o
+[ 86%] Built target mdb_skia_resources
+[ 91%] Built target mdb_headless_skia
+[ 97%] Built target magic_doodle_board_sdl2_demo
+[100%] Linking CXX executable mdb_canvas_state
+ld: warning: ignoring duplicate libraries: 'board/libboard_core.a', 'magic/libmagic_core.a'
+[100%] Built target mdb_canvas_state
+Test project /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia
+      Start  1: mdb_public_headers_c
+ 1/14 Test  #1: mdb_public_headers_c .............   Passed    0.01 sec
+      Start  2: mdb_public_headers_cpp
+ 2/14 Test  #2: mdb_public_headers_cpp ...........   Passed    0.01 sec
+      Start  3: mdb_boundaries
+ 3/14 Test  #3: mdb_boundaries ...................   Passed    0.10 sec
+      Start  4: mdb_configuration
+ 4/14 Test  #4: mdb_configuration ................   Passed    6.35 sec
+      Start  5: mdb_frame_failure
+ 5/14 Test  #5: mdb_frame_failure ................   Passed    0.04 sec
+      Start  6: mdb_headless_skia
+ 6/14 Test  #6: mdb_headless_skia ................   Passed    0.02 sec
+      Start  7: mdb_skia_resources
+ 7/14 Test  #7: mdb_skia_resources ...............   Passed    0.10 sec
+      Start  8: mdb_canvas_state
+ 8/14 Test  #8: mdb_canvas_state .................   Passed    0.73 sec
+      Start  9: board_headless
+ 9/14 Test  #9: board_headless ...................   Passed    0.01 sec
+      Start 10: board_events
+10/14 Test #10: board_events .....................   Passed    0.01 sec
+      Start 11: magic_cpu
+11/14 Test #11: magic_cpu ........................   Passed    0.01 sec
+      Start 12: doodle_provider
+12/14 Test #12: doodle_provider ..................   Passed    0.01 sec
+      Start 13: doodle_provider_stubs
+13/14 Test #13: doodle_provider_stubs ............   Passed    0.00 sec
+      Start 14: doodle_recorder
+14/14 Test #14: doodle_recorder ..................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   7.42 sec
+-- Install configuration: ""
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libboard_core.a
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_native_view.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_scheduler.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_ios.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_android.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_app.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_types.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_event.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_backend.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_host.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_version.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/board/board_surface.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardTargets.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardTargets-noconfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardConfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Board/BoardConfigVersion.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libmagic_core.a
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_context.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_types.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_frame.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_interop.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/magic/magic_version.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicTargets.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicTargets-noconfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicConfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Magic/MagicConfigVersion.cmake
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_core.a
+-- Installing: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_renderer_skia.a
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_recorder.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_types.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_canvas.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_renderer_provider.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_renderer.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_version.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_text.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/include/doodle/doodle_image.h
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleTargets.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleTargets-noconfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleConfig.cmake
+-- Up-to-date: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/cmake/Doodle/DoodleConfigVersion.cmake
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/clean-consumer
+[ 50%] Linking CXX executable mdb_consumer
+ld: warning: ignoring duplicate libraries: '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libboard_core.a', '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libdoodle_core.a', '/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-macos-arm64-sdl2-cpu-skia/install/lib/libmagic_core.a'
+[100%] Built target mdb_consumer
+Board: SDL2 2.32.8 | Magic: CPU 0.1.0 | Doodle: Skia 158dc9d7-r8-macos-arm64
+magic_doodle_board_demo: running for 3 frames
