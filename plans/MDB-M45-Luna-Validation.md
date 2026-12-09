@@ -63,6 +63,10 @@ only for the old profile and later JVM/TCVM proof.
 - [x] Confirmed the branch descends from expansion baseline
   `6b26ea4831da05c8dd4bcd1c2342d7e479a5378b`; work stayed in the isolated
   refinement worktree, leaving the dirty root checkout untouched.
+- [x] Revalidated the preserved M4 inputs: the before/after archive checksum
+  lists match, the original desktop and portable JAR hashes match their
+  package manifest, and all 56 path/hash entries in the M4.5 refinement
+  evidence manifest match the files on disk.
 - [x] Implemented and committed first-error Canvas cleanup, the optional
   weighted-text / solid-polygon provider extension, capability reporting, and
   the private ABI-2 Java/JNI operations.
