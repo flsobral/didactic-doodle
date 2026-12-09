@@ -20,6 +20,7 @@
 #endif
 
 enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
+enum { HISTORY_SAMPLES = 61 };
 enum { TARGET_NONE, TARGET_GALLERY_CLIP, TARGET_GALLERY_PAUSE,
        TARGET_DASH_PAUSE, TARGET_DASH_MODE, TARGET_DASH_RESET,
        TARGET_QUOTE_0 = 20, TARGET_SHEET_CLOSE = 30, TARGET_BACKDROP = 31 };
@@ -37,6 +38,10 @@ typedef struct MdbDemo {
     int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
     float pointer_x, pointer_y; int pointer_valid;
     double seconds; uint64_t last_timestamp_ns;
+    double mode_start;
+    float mode_pressure;
+    float history[HISTORY_SAMPLES];
+    uint64_t last_sample;
     float sheet_from, sheet_target, sheet_progress; uint64_t sheet_started_ns;
     uint64_t sheet_duration_ns; int sheet_animating;
     MdbProduct products[4];
@@ -113,10 +118,13 @@ static void register_roboto(const char *path) {
     (void)path;
 #endif
 }
+static void sample_pressure(MdbDemo *d);
+
 static void advance_clock(MdbDemo *d,uint64_t now) {
     if(d->last_timestamp_ns && now>=d->last_timestamp_ns && !d->paused)
         d->seconds+=(double)(now-d->last_timestamp_ns)/1000000000.0;
     d->last_timestamp_ns=now;
+    if (d->scene == SCENE_DASHBOARD) sample_pressure(d);
 }
 static float ease(float x) { return x*x*(3.0f-2.0f*x); }
 static float gallery_radius(double t) {
@@ -131,13 +139,40 @@ static float pressure_at(const MdbDemo *d,double t) {
     static const float normal[5]={3.2f,6.4f,9.2f,5.4f,1.8f};
     static const float test[5]={0.0f,4.0f,6.4f,8.0f,12.0f};
     const float *sequence=d->test_mode?test:normal;
-    if(t<=0.0) return 0.0f;
+    t -= d->mode_start;
+    if(t<=0.0) return d->mode_pressure;
     const int step=(int)floor(t/2.0); const float phase=(float)fmod(t,2.0);
     const float target=sequence[step%5];
-    const float from=step==0?0.0f:sequence[(step-1)%5];
+    const float from=step==0?d->mode_pressure:sequence[(step-1)%5];
     if(phase>=0.65f) return target;
     return from+(target-from)*ease(phase/0.65f);
 }
+static void sample_pressure(MdbDemo *d) {
+    const uint64_t current = (uint64_t)(d->seconds*2.0);
+    if (current-d->last_sample >= HISTORY_SAMPLES)
+        d->last_sample = current-HISTORY_SAMPLES;
+    while (d->last_sample < current) {
+        const uint64_t sample = ++d->last_sample;
+        d->history[sample % HISTORY_SAMPLES] = pressure_at(d, (double)sample/2.0);
+    }
+}
+
+static void toggle_mode(MdbDemo *d, uint64_t now) {
+    advance_clock(d, now);
+    d->mode_pressure = pressure_at(d, d->seconds);
+    d->mode_start = d->seconds;
+    d->test_mode = !d->test_mode;
+}
+
+static void reset_dashboard(MdbDemo *d, uint64_t now) {
+    d->seconds = 0;
+    d->last_timestamp_ns = now;
+    d->mode_start = 0;
+    d->mode_pressure = 0;
+    d->last_sample = 0;
+    memset(d->history, 0, sizeof(d->history));
+}
+
 static float slow_value(double t,const float *values,int count) {
     const int step=(int)floor(t/5.0); const float phase=(float)fmod(t,5.0);
     const float a=values[step%count], b=values[(step+1)%count];
@@ -239,12 +274,15 @@ static void draw_dashboard(MdbDemo *d,DoodleCanvas *c) {
     round_rect(c,454,236,322,169,18,0xFF1B3555); label(c,"Last 30 s",472,261,14,WHITE);
     doodle_canvas_save(c);doodle_canvas_clip_rect(c,(DoodleRect){474,271,282,116});
     for(int i=0;i<=6;i++){float y=280+(float)i*16;line(c,476,y,754,y,1,0x334F7294);}
-    const double window_start=fmax(0.0,d->seconds-30.0);
-    const int first_tick=(int)floor(window_start*2.0);
-    const int last_tick=(int)floor(d->seconds*2.0);
-    for(int tick=first_tick+1;tick<=last_tick;tick++){double t=(double)(tick-1)*0.5,t2=(double)tick*0.5;float a=pressure_at(d,t),b=pressure_at(d,t2);
-        float x1=476+(float)((t-window_start)*278.0/30.0),x2=476+(float)((t2-window_start)*278.0/30.0);
-        line(c,x1,383-a*8.2f,x2,383-b*8.2f,2,MINT);}
+    const uint64_t last = d->last_sample;
+    const uint64_t first = last >= HISTORY_SAMPLES-1 ? last-(HISTORY_SAMPLES-1) : 0;
+    for (uint64_t tick=first+1; tick<=last; ++tick) {
+        const float x1 = 476+(float)(tick-1-first)*278.0f/60.0f;
+        const float x2 = 476+(float)(tick-first)*278.0f/60.0f;
+        const float y1 = 383-d->history[(tick-1)%HISTORY_SAMPLES]*8.2f;
+        const float y2 = 383-d->history[tick%HISTORY_SAMPLES]*8.2f;
+        line(c,x1,y1,x2,y2,2,MINT);
+    }
     doodle_canvas_restore(c);
     line(c,474,386,758,386,2,PALE);line(c,474,278,474,386,2,PALE);
     draw_gauge(d,c,value);
@@ -422,8 +460,8 @@ static void on_event(void *data,const BoardEvent *e) {
     if(e->type==BOARD_EVENT_POINTER_UP && e->data.pointer.pointer_id == d->pressed_pointer){int t=target_at(d,d->pointer_x,d->pointer_y,e->timestamp_ns);if(e->data.pointer.button==BOARD_POINTER_BUTTON_LEFT&&t==d->pressed_target){
         if(t==TARGET_GALLERY_CLIP)d->clip_enabled=!d->clip_enabled;
         else if(t==TARGET_GALLERY_PAUSE||t==TARGET_DASH_PAUSE){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
-        else if(t==TARGET_DASH_MODE){d->test_mode=!d->test_mode;}
-        else if(t==TARGET_DASH_RESET){int keep=d->paused;d->seconds=0;d->last_timestamp_ns=e->timestamp_ns;d->paused=keep;}
+        else if(t==TARGET_DASH_MODE){toggle_mode(d,e->timestamp_ns);}
+        else if(t==TARGET_DASH_RESET){reset_dashboard(d,e->timestamp_ns);}
         else if(t>=TARGET_QUOTE_0&&t<TARGET_QUOTE_0+4){d->selected_product=t-TARGET_QUOTE_0;d->focused_product=d->selected_product;sheet_request(d,1,e->timestamp_ns);}
         else if(t==TARGET_SHEET_CLOSE||t==TARGET_BACKDROP){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}
     }d->pressed_target=TARGET_NONE;}
@@ -431,8 +469,8 @@ static void on_event(void *data,const BoardEvent *e) {
         if(k==27){if(d->scene==SCENE_QUOTES&&sheet_is_visible(d)){d->focused_product=d->selected_product;sheet_request(d,0,e->timestamp_ns);}else board_app_request_quit(d->app);}
         else if(d->scene==SCENE_GALLERY&&(k=='c'||k=='C'))d->clip_enabled=!d->clip_enabled;
         else if((d->scene==SCENE_GALLERY||d->scene==SCENE_DASHBOARD)&&k==32){advance_clock(d,e->timestamp_ns);d->paused=!d->paused;}
-        else if(d->scene==SCENE_DASHBOARD&&(k=='m'||k=='M'))d->test_mode=!d->test_mode;
-        else if(d->scene==SCENE_DASHBOARD&&(k=='r'||k=='R')){int keep=d->paused;d->seconds=0;d->last_timestamp_ns=e->timestamp_ns;d->paused=keep;}
+        else if(d->scene==SCENE_DASHBOARD&&(k=='m'||k=='M'))toggle_mode(d,e->timestamp_ns);
+        else if(d->scene==SCENE_DASHBOARD&&(k=='r'||k=='R')){reset_dashboard(d,e->timestamp_ns);}
         else if(d->scene==SCENE_QUOTES&&(!sheet_is_visible(d))&&(k==38||k==1073741906)){d->focused_product=(d->focused_product+3)%4;}
         else if(d->scene==SCENE_QUOTES&&(!sheet_is_visible(d))&&(k==40||k==1073741905)){d->focused_product=(d->focused_product+1)%4;}
         else if(d->scene==SCENE_QUOTES&&(k==13||k==32)&&!sheet_is_visible(d)){d->selected_product=d->focused_product;sheet_request(d,1,e->timestamp_ns);}
