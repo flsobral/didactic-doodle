@@ -820,6 +820,18 @@ The dashboard clip is 13 seconds, and Quotes is 15 seconds. The videos are
 M4.5 expansion is complete as a local review checkpoint. No artifact was
 published or branch pushed. M5 remains not started.
 
+### M4.5 refinement
+
+The expansion review is recorded in
+[the architectural handoff](MDB-M45-Architecture-and-Visual-Handoff.md).
+The refinement branch contains the C frame-lifetime correction, the private
+ABI-2 JVM bridge, the first Quotes composition, the Gallery radius fix and
+the Dashboard pressure/history corrections. The new source has been reviewed
+statically. Local qualification, the bounded provider additions and the
+replacement visual evidence are tracked in
+[the Luna validation handoff](MDB-M45-Luna-Validation.md).
+The original M4 artifacts remain the baseline for M5.
+
 ### M5 — Prove the JVM/TCVM bridge with a headless SDK app
 
 Add an explicit MDB portable-class allowlist/projection input to Gradle, J2TC
