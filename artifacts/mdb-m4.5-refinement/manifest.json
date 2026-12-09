@@ -4,7 +4,7 @@
   "branch": "codex/mdb-luna-m4.5-refinement",
   "expansion_base_commit": "6b26ea4831da05c8dd4bcd1c2342d7e479a5378b",
   "implementation_commit": "f557ce9d4fe018642db5d1b81741dad5ea45d924",
-  "development_core_commit": "86aa4674c1999b58126467182389c3a7af78459d",
+  "development_core_commit": "754cc38c6a0870b4122dd752197c4c413dc9704c",
   "scope": "ABI-2 development profile, weighted text and polygon fills, first-error Canvas cleanup, C11 and Java 17 scene refinement. M5 remains paused.",
   "runtime": {
     "os": "macOS 27.2.1 (26B131)",
@@ -21,18 +21,20 @@
   "development_artifacts": {
     "jar": {
       "path": "build/mdb-jvm/mdb-desktop.jar",
-      "sha256": "160e51b02271f27d249a78f50849e9724bcdebf3bbbb2e0b6fdf1a79132ea559"
+      "sha256": "3de9e2e13e59b0fcfb82b0905c4f5874a370855e996388bd1c3c067a1d98e19e"
     },
     "native_library": {
       "path": "build/mdb-jni-macos-arm64/libmdb_jni.dylib",
-      "sha256": "beaf45fd50e07d3a758d296c523859013886094453b5b9cf0d91988ed9bb8f90"
+      "sha256": "f813cb0667bf80498ba4aec64105a6a986ae18613818607b74b285dc8ee12f24"
     },
     "c_install_prefix": "build/mdb-m4.5-refinement/install",
     "c_demo": "build/mdb-m4.5-refinement/demos-c/mdb_demo_c",
     "m4_reference_hashes": {
       "macos_arm64_sdl2_cpu_skia_archive_sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
       "desktop_jar_sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df"
-    }
+    },
+    "c_demo_sha256": "bc67e141e3697101f7e1df8bae564689974c88384dcab183ce6f5da23b4bc50a",
+    "java_demo_class_sha256": "cf468ea629564075af26bd0b31145024e4985545286878403761acfd309550ea"
   },
   "inputs": [
     {
@@ -85,12 +87,34 @@
       {
         "command": "python3 scripts/check-mdb-jni-dependencies.py build/mdb-jni-macos-arm64/libmdb_jni.dylib",
         "result": "JNI dependency paths are clean"
+      },
+      {
+        "command": "BridgeSmoke (three consecutive runs)",
+        "result": "passed three times; validates negative capability masks, title and dimension boundaries, callback close, parent-before-child close, invalid and stale handles, callback exception identity, stale frame generation, wrong-thread present recovery, and concurrent requestFrame/close"
+      },
+      {
+        "command": "Magic CPU and Doodle provider begin-failure injection",
+        "result": "passed; failed begin leaves output null, no active frame, and the next begin/end succeeds; terminal end/discard failures remain single-shot"
+      },
+      {
+        "command": "Mixed ABI fixtures in both directions",
+        "result": "passed; ABI-1 classes with ABI-2 native and ABI-2 classes with ABI-1 native both rejected with -2 before session allocation/open"
+      },
+      {
+        "command": "Wrong-architecture native lookup probe",
+        "result": "passed; macos-x86_64 reports no matching native library, independently from ABI negotiation"
+      },
+      {
+        "command": "BridgeSurfaceSmoke on real windows",
+        "result": "passed; Canvas operations and Roboto metrics succeed, invalid transform is rejected, and frame cleanup completes"
+      },
+      {
+        "command": "ABI-2 packaged JAR reference-scene smoke",
+        "result": "passed; bridge=2, C-ABI=2/2/2, caps=0x3fe, reference scene frames=3"
       }
     ],
     "pending": [
-      "Specified wrong-thread present, callback-close, stale-handle, parent-before-child, and callback-exception identity cases",
-      "Mixed ABI-1/ABI-2 rejection and injected terminal/provider failure matrix",
-      "Three live refinement H.264 comparison videos",
+      "Remaining ownership/failure coverage: metrics-query failure, JNI output-copy/setup failure, image/resource destruction counts, malformed UTF-8 C input, and integrating injected Doodle draw/end failures with Magic presentation/discard counts",
       "Android, iOS, Linux, Windows, and Web runtime qualification"
     ]
   },
@@ -593,8 +617,116 @@
     }
   ],
   "videos": {
-    "status": "pending",
-    "files": [],
-    "reason": "The macOS screen recorder did not reliably isolate the Java app window during this session. The historical ABI-1 expansion videos were not reused as ABI-2 refinement evidence."
-  }
+    "status": "complete",
+    "container": "MP4",
+    "video_codec": "H.264 (libx264)",
+    "pixel_format": "yuv420p",
+    "frame_rate": "30 fps",
+    "audio": false,
+    "output_dimensions": {
+      "width": 1920,
+      "height": 1080
+    },
+    "capture_date": "2026-12-09",
+    "runtime": "macOS 27.2.1 arm64; SDL2 / CPU / Skia; Zulu OpenJDK 17.0.12+7",
+    "capture_method": "Live AVFoundation full-display recordings of real C11 and Java 17 app windows at 2x backing scale; app surfaces were cropped and composed with ffmpeg. No synthetic animation was used.",
+    "files": [
+      {
+        "path": "artifacts/mdb-m4.5-refinement/videos/dashboard-c-java.mp4",
+        "sha256": "be5e433849ce2fe062ef231b217aba3713f3ec461b110b89c954cf2a06b094ae",
+        "duration_seconds": 12.4,
+        "languages": [
+          "C11",
+          "Java 17"
+        ],
+        "scene": "Embedded Dashboard",
+        "logical_viewport_each": {
+          "width": 800,
+          "height": 480
+        },
+        "backing_pixels_each": {
+          "width": 1600,
+          "height": 960,
+          "scale": 2
+        },
+        "states": [
+          "live pressure rise",
+          "pause",
+          "resume",
+          "pause",
+          "reset"
+        ],
+        "source_recording": "build/mdb-m4.5-refinement/video-raw/dashboard-pair-screen-02.mp4",
+        "visual_review": "Both live windows remain synchronized through the state sequence; desktop gap was cropped out."
+      },
+      {
+        "path": "artifacts/mdb-m4.5-refinement/videos/quotes-c-java.mp4",
+        "sha256": "f6ced8a4e063bafbe2f14ee8985c238427bd84d60d5b19cfd8c4dc93d4add701",
+        "duration_seconds": 12.0,
+        "languages": [
+          "C11",
+          "Java 17"
+        ],
+        "scene": "Quotes",
+        "logical_viewport_each": {
+          "width": 432,
+          "height": 768
+        },
+        "backing_pixels_each": {
+          "width": 864,
+          "height": 1536,
+          "scale": 2
+        },
+        "states": [
+          "Coffee detail",
+          "backdrop dismissal to list",
+          "Cocoa detail"
+        ],
+        "source_recording": "build/mdb-m4.5-refinement/video-raw/quotes-pair-screen-02.mp4",
+        "visual_review": "Both live windows show the same sheet and quote data; desktop gap was cropped out."
+      },
+      {
+        "path": "artifacts/mdb-m4.5-refinement/videos/gallery-c-java.mp4",
+        "sha256": "a3675160217922969b4935cd1de1e10f624e43573a3b2c215364b0633ce3952f",
+        "duration_seconds": 8.4,
+        "languages": [
+          "C11",
+          "Java 17"
+        ],
+        "scene": "Drawing Gallery",
+        "logical_viewport_each": {
+          "width": 960,
+          "height": 600
+        },
+        "backing_pixels_each": {
+          "width": 1920,
+          "height": 1200,
+          "scale": 2
+        },
+        "states": [
+          "two square-to-circle-to-square morph cycles with clipping enabled"
+        ],
+        "source_recordings": [
+          "build/mdb-m4.5-refinement/video-raw/gallery-c-long-content.mp4",
+          "build/mdb-m4.5-refinement/video-raw/gallery-java-long-content.mp4"
+        ],
+        "alignment": "Java source trimmed by 2.0 seconds to align the same morph phase; mean RGB L1 difference 0.592 at the alignment probe.",
+        "visual_review": "Both languages show synchronized repeated morphs with the reference image and clip toggle visible."
+      }
+    ]
+  },
+  "source_commits": [
+    {
+      "commit": "6ef172c2c96847dfb38e10bc65447911ec47b4cf",
+      "subject": "fix(mdb-java): validate inputs and exercise close races"
+    },
+    {
+      "commit": "754cc38c6a0870b4122dd752197c4c413dc9704c",
+      "subject": "fix(render): clear frame outputs on begin failure"
+    },
+    {
+      "commit": "7264a42b603f55efe5ddc4128da5dd81bd7c7ba5",
+      "subject": "test(demos): automate live comparison sequences"
+    }
+  ]
 }

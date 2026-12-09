@@ -72,13 +72,20 @@ only for the old profile and later JVM/TCVM proof.
 - [x] Captured 24 app-only PNGs: twelve named states for each language. The
   state, backing dimensions, toolchain, and SHA-256 values are in
   `artifacts/mdb-m4.5-refinement/manifest.json`.
-- [ ] Record the three refinement MP4s. The Java screen recording could not be
-  isolated reliably in this desktop session; no still-image animation was
-  substituted, and the historical ABI-1 videos remain unchanged.
-- [ ] Finish the fault-injection and mixed-ABI cases in §2, §3, and §7 of the
-  architectural handoff. The current CTest/JVM smokes do not qualify all
-  wrong-thread, callback-close, stale-handle, mixed-version, and terminal-error
-  paths listed there.
+- [x] Recorded and reviewed three paired live H.264 videos: Dashboard pause,
+  resume, and reset; Quotes backdrop dismissal and product selection; and two
+  aligned Gallery morph cycles. The videos are 1920×1080, 30 fps, yuv420p, and
+  their hashes and capture provenance are in the evidence manifest.
+- [x] Exercised a focused subset of the failure and ABI cases: Magic and Doodle
+  begin-failure output clearing, terminal-operation single-shot behavior,
+  Java argument and UTF-16 title validation, callback-close and request/close
+  race, wrong-thread frame recovery, stale generation, and mixed ABI rejection
+  in both directions. Details and observed outputs are recorded in the
+  evidence manifest.
+- [ ] Finish the remaining ownership/failure cases in §2, §3, and §7 of the
+  architectural handoff, including metrics-query and JNI setup/output-copy
+  failures, image/resource destruction counts, malformed UTF-8 C input, and
+  injected Doodle draw/end failures observed through Magic present/discard.
 - [ ] Qualify Android, iOS, Linux, Windows, and Web execution. M5 remains
   paused.
 
@@ -93,25 +100,30 @@ only for the old profile and later JVM/TCVM proof.
 - The C and Java demo sources compile against the same development core
   revision. The original M4 archive and JAR remain in their separate worktree
   and keep their pinned checksums.
+- Recording the combined desktop display kept both app windows visible at once.
+  Cropping each real app surface removed the browser and desktop gap while
+  preserving synchronized C11 and Java 17 motion.
 
 ## Decision Log
 
 - Keep the requested checkpoint local and macOS-arm64-only. The validated
   desktop profile is SDL2 / CPU / Skia with Java 17; do not infer platform or
   failure-path support from the nominal scenes.
-- Preserve the refinement videos as pending until both live implementations
-  can be recorded in a reliable, comparable viewport. Do not reuse the ABI-1
-  expansion clips as ABI-2 evidence.
+- Use live side-by-side app-window recordings for the paired comparison clips,
+  then crop and compose only the app surfaces. Do not reuse the ABI-1 expansion
+  clips as ABI-2 evidence.
 - Keep M5 paused and continue to use the original M4 artifacts as the later
   JVM/TCVM proof inputs.
 
 ## Outcomes & Retrospective
 
-The bounded core and bridge changes, paired demo refinements, licenses, source
-asset generator, and 24 real-window screenshots are committed. Local evidence
-includes the ABI-2 JVM build, 8/8 portable projection classes, CTest 12/12,
-`MDB bridge smoke passed`, the three-frame reference-scene smoke, both fixture
-verifiers, the installed C consumer build, and the visible Java bridge smoke.
-The evidence manifest records the actual artifact hashes. The MP4 comparison,
-expanded ABI/failure injection, and non-macOS runs remain open; this is a
-review checkpoint and not an M5 start or a cross-platform release claim.
+The bounded core and bridge changes, paired demo refinements, capture hooks,
+licenses, source asset generator, 24 real-window screenshots, and three paired
+live videos are committed. Local evidence includes the ABI-2 JVM build, 8/8
+portable projection classes, CTest 12/12, three passing BridgeSmoke runs,
+mixed ABI rejection in both directions, begin-failure injection, the
+three-frame reference-scene smoke, both fixture verifiers, the installed C
+consumer build, and the real-window BridgeSurfaceSmoke. The evidence manifest
+records artifact hashes and video provenance. Remaining ownership/failure
+cases and Android, iOS, Linux, Windows, and Web runs are still pending. M5
+remains paused; this checkpoint makes no cross-platform release claim.
