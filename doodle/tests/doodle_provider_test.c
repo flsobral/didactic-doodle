@@ -10,6 +10,11 @@ static DoodleResult fail_restore(void *state, void *canvas) { (void)state; (void
 static DoodleResult fail_line(void *state, void *canvas, DoodlePoint a, DoodlePoint b, DoodlePaint paint) { (void)state; (void)canvas; (void)a; (void)b; (void)paint; return DOODLE_ERROR_OUT_OF_MEMORY; }
 static DoodleResult fail_text(void *state, void *canvas, void *layout, float x, float y) { (void)state; (void)canvas; (void)layout; (void)x; (void)y; return DOODLE_ERROR_CAPACITY; }
 static unsigned polygon_calls;
+static unsigned begin_attempts;
+static DoodleResult fail_once_begin(void *state, MagicFrame *frame, DoodleCanvas **canvas) {
+ if (begin_attempts++ == 0) return DOODLE_ERROR_RENDERER;
+ return doodle_recorder_provider()->begin_frame(state, frame, canvas);
+}
 static DoodleResult weighted_text(void *state, const char *text, DoodleTextStyle style, uint32_t weight, void **layout, DoodleTextMetrics *metrics) {
  if (weight != 400U && weight != 700U) return DOODLE_ERROR_INVALID_ARGUMENT;
  return doodle_recorder_provider()->canvas_ops->create_text_layout(state, text, style, layout, metrics);
@@ -102,6 +107,19 @@ int main(void) {
   if (doodle_text_layout_create_weighted(legacy, "bold", style, 700, &layout) != DOODLE_ERROR_UNAVAILABLE ||
       doodle_text_layout_create_weighted(legacy, "bad", style, 500, &layout) != DOODLE_ERROR_INVALID_ARGUMENT) return 8;
   doodle_renderer_destroy(legacy);
+ }
+ {
+  DoodleRendererProvider provider = *doodle_recorder_provider();
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleRenderer *renderer = NULL; DoodleCanvas *canvas = (DoodleCanvas *)1;
+  begin_attempts = 0;
+  provider.begin_frame = fail_once_begin;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &renderer) != DOODLE_OK) return 11;
+  if (doodle_renderer_begin_frame(renderer, (MagicFrame *)1, &canvas) != DOODLE_ERROR_RENDERER ||
+      canvas != NULL || begin_attempts != 1) return 12;
+  if (doodle_renderer_begin_frame(renderer, (MagicFrame *)1, &canvas) != DOODLE_OK || !canvas ||
+      doodle_renderer_end_frame(renderer, canvas) != DOODLE_OK) return 13;
+  doodle_renderer_destroy(renderer);
  }
  {
   DoodleRendererProvider provider = *doodle_recorder_provider();

@@ -94,6 +94,7 @@ MagicResult magic_context_resize(MagicContext *context, uint32_t width, uint32_t
 MagicResult magic_context_begin_frame(MagicContext *context, MagicFrame **out_frame) {
     MagicFrame *frame; MagicResult result; BoardSurfaceMetrics metrics = { sizeof(metrics), BOARD_ABI_VERSION, 0, 0, 0, 0, 0, 0 };
     if (!context || !out_frame || context->active) return MAGIC_ERROR_INVALID_ARGUMENT;
+    *out_frame = NULL;
     if (board_surface_query_metrics(context->surface, BOARD_ABI_VERSION, &metrics) != BOARD_OK) return MAGIC_ERROR_SURFACE;
     frame = calloc(1, sizeof(*frame)); if (!frame) return MAGIC_ERROR_OUT_OF_MEMORY;
     frame->context = context; frame->sequence = ++context->sequence; frame->surface_generation = metrics.generation; frame->valid = 1;

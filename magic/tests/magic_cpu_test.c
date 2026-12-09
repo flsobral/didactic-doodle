@@ -8,7 +8,15 @@
 #include "../src/magic_context_private.h"
 
 static unsigned terminal_calls;
+static unsigned begin_calls;
 static MagicResult (*cpu_discard)(MagicContext *, MagicFrame *);
+
+static MagicResult fail_begin(MagicContext *context, MagicFrame *frame) {
+    (void)context;
+    (void)frame;
+    ++begin_calls;
+    return MAGIC_ERROR_SURFACE;
+}
 
 static MagicResult fail_after_release(MagicContext *context, MagicFrame *frame) {
     ++terminal_calls;
@@ -56,6 +64,13 @@ int main(void) {
     if (surface.map_pixels(surface.user_data, &published_pixels, &published_width, &published_height, &published_stride, &published_format, &published_scale) != BOARD_OK || ((unsigned char *)published_pixels)[0] != 7) return 13;
 
     const MagicBackendOps *cpu_ops = context->ops;
+    MagicBackendOps failing_begin_ops = *cpu_ops;
+    failing_begin_ops.begin_frame = fail_begin;
+    context->ops = &failing_begin_ops;
+    frame = (MagicFrame *)1;
+    if (magic_context_begin_frame(context, &frame) != MAGIC_ERROR_SURFACE || frame != NULL || begin_calls != 1 || context->active != NULL) return 17;
+    context->ops = cpu_ops;
+
     MagicBackendOps failing_ops = *cpu_ops;
     cpu_discard = cpu_ops->discard_frame;
     failing_ops.end_frame = fail_after_release;
@@ -69,7 +84,7 @@ int main(void) {
     if (magic_context_discard_frame(context, frame) != MAGIC_ERROR_SURFACE || terminal_calls != 2) return 20;
 
     context->ops = cpu_ops;
-    if (magic_context_begin_frame(context, &frame) != MAGIC_OK || magic_frame_sequence(frame) != 5) return 14;
+    if (magic_context_begin_frame(context, &frame) != MAGIC_OK || magic_frame_sequence(frame) != 6) return 14;
     if (magic_frame_query_interop(frame, MAGIC_INTEROP_CPU, MAGIC_ABI_VERSION, &pixels, sizeof(pixels)) != MAGIC_OK) return 15;
     ((unsigned char *)pixels.pixels)[0] = 23;
     magic_context_destroy(context);

@@ -75,6 +75,7 @@ DoodleResult doodle_renderer_begin_frame(DoodleRenderer *renderer, MagicFrame *f
     DoodleCanvas *native_canvas = NULL;
     DoodleResult result;
     if (!renderer || !frame || !out_canvas || renderer->active || atomic_load_explicit(&renderer->destroy_requested, memory_order_acquire)) return DOODLE_ERROR_INVALID_ARGUMENT;
+    *out_canvas = NULL;
     result = renderer->provider->begin_frame(renderer->state, frame, &native_canvas);
     if (result != DOODLE_OK) return result;
     if (!native_canvas) return DOODLE_ERROR_RENDERER;
