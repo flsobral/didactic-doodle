@@ -51,6 +51,7 @@ public final class MdbSession implements AutoCloseable {
     }
 
     public static MdbSession open(long requiredCapabilities) {
+        validateRequiredCapabilities(requiredCapabilities);
         verifyNativeBridge();
         long[] result = new long[6];
         check(Native.open(BRIDGE_ABI_VERSION, requiredCapabilities, result), "open");
@@ -58,13 +59,35 @@ public final class MdbSession implements AutoCloseable {
     }
 
     public static MdbSession open(long requiredCapabilities, int width, int height, String title) {
+        validateRequiredCapabilities(requiredCapabilities);
         if (width < 1 || height < 1 || width > 8192 || height > 8192 ||
-            title == null || title.isBlank())
+            !isValidTitle(title))
             throw new IllegalArgumentException("window dimensions and title must be valid");
         verifyNativeBridge();
         long[] result = new long[6];
         check(Native.openWindow(BRIDGE_ABI_VERSION, requiredCapabilities, width, height, title, result), "openWindow");
         return adopt(result, requiredCapabilities);
+    }
+
+    private static void validateRequiredCapabilities(long requiredCapabilities) {
+        if (requiredCapabilities < 0)
+            throw new IllegalArgumentException("requiredCapabilities must be nonnegative");
+    }
+
+    private static boolean isValidTitle(String title) {
+        if (title == null || title.isBlank()) return false;
+        for (int i = 0; i < title.length(); i++) {
+            char value = title.charAt(i);
+            if (value == '\0') return false;
+            if (Character.isHighSurrogate(value)) {
+                if (i + 1 >= title.length() || !Character.isLowSurrogate(title.charAt(i + 1)))
+                    return false;
+                i++;
+            } else if (Character.isLowSurrogate(value)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static MdbSession adopt(long[] result, long requiredCapabilities) {

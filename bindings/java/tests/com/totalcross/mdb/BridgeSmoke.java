@@ -8,6 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class BridgeSmoke {
     private BridgeSmoke() { }
@@ -16,9 +19,11 @@ public final class BridgeSmoke {
         if (args.length != 2) throw new IllegalArgumentException("expected the desktop JAR and PNG fixture paths");
         byte[] png = Files.readAllBytes(Path.of(args[1]));
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
+        testOpenArgumentValidation();
         testErrorsAndIdempotentClose();
         testWeightedTextAndPolygon();
         testWrongThreadDoesNotConsumeFrame();
+        testRequestFrameRaceWithClose();
         testStaleGenerationConsumesFrame();
         testDrawExceptionCleanup();
         testCloseFromCallback();
@@ -58,6 +63,36 @@ public final class BridgeSmoke {
             MdbRuntime.open(0, 0, 240, "invalid");
             throw new AssertionError("zero-width window accepted");
         } catch (IllegalArgumentException expected) { }
+    }
+
+    private static void testOpenArgumentValidation() {
+        expectIllegalArgument(() -> MdbRuntime.open(-1L), "negative capabilities accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(-1L, 1, 1, "valid"),
+                              "negative sized-open capabilities accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 0, 1, "valid"),
+                              "zero width accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 0, "valid"),
+                              "zero height accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 8193, 1, "valid"),
+                              "width above the limit accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 8193, "valid"),
+                              "height above the limit accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 1, null),
+                              "null title accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 1, " \t\n"),
+                              "blank title accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 1, "bad\0title"),
+                              "NUL title accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 1, "bad\ud800title"),
+                              "unpaired high surrogate title accepted");
+        expectIllegalArgument(() -> MdbRuntime.open(0, 1, 1, "bad\udc00title"),
+                              "unpaired low surrogate title accepted");
+
+        long unsupported = 1L << 40;
+        expectUnavailable(() -> MdbRuntime.open(unsupported, 1, 1, "Boundary \ud83d\ude80"),
+                          "1×1 window arguments were rejected before capability negotiation");
+        expectUnavailable(() -> MdbRuntime.open(unsupported, 8192, 8192, "Boundary \ud83d\ude80"),
+                          "8192×8192 window arguments were rejected before capability negotiation");
     }
 
     private static void testWeightedTextAndPolygon() {
@@ -125,6 +160,46 @@ public final class BridgeSmoke {
                 check(next.sequence() > frame.sequence(), "owner can acquire after cleanup");
             }
         }
+    }
+
+    private static void testRequestFrameRaceWithClose() throws InterruptedException {
+        MdbSession session = MdbRuntime.open(0);
+        long sessionToken = session.token();
+        AtomicBoolean keepRequesting = new AtomicBoolean(true);
+        AtomicBoolean closedFromCallback = new AtomicBoolean();
+        AtomicInteger accepted = new AtomicInteger();
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        Thread[] worker = new Thread[1];
+        session.runFrames(300, () -> {
+            if (worker[0] == null) {
+                worker[0] = new Thread(() -> {
+                    while (keepRequesting.get()) {
+                        try {
+                            session.requestFrame();
+                            accepted.incrementAndGet();
+                        } catch (MdbException error) {
+                            if (error.status() != -5) failure.compareAndSet(null, error);
+                            break;
+                        } catch (Throwable error) {
+                            failure.compareAndSet(null, error);
+                            break;
+                        }
+                    }
+                }, "mdb-request-frame-race");
+                worker[0].start();
+            }
+            if (accepted.get() >= 64) {
+                closedFromCallback.set(true);
+                session.close();
+            }
+        });
+        keepRequesting.set(false);
+        if (worker[0] != null) worker[0].join();
+        check(closedFromCallback.get(), "callback did not close while worker requests were active");
+        check(accepted.get() >= 64, "worker requests did not overlap callback close");
+        check(failure.get() == null, "request/close race: " + failure.get());
+        check(session.isClosed(), "callback close must clear the raced session token");
+        check(Internal.Native.requestFrame(sessionToken) == -5, "closed session rejects later requests");
     }
 
     private static void testStaleGenerationConsumesFrame() {
@@ -235,5 +310,21 @@ public final class BridgeSmoke {
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void expectIllegalArgument(Runnable action, String message) {
+        try {
+            action.run();
+            throw new AssertionError(message);
+        } catch (IllegalArgumentException expected) { }
+    }
+
+    private static void expectUnavailable(Runnable action, String message) {
+        try {
+            action.run();
+            throw new AssertionError(message);
+        } catch (MdbException expected) {
+            check(expected.status() == -3, message + "; got " + expected.status());
+        }
     }
 }
