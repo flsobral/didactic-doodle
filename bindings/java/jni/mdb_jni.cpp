@@ -102,6 +102,47 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_regist
     return mdb_native_test_registry_stress((uint32_t)iterations);
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_measureCTextLayout(
+    JNIEnv *env, jclass, jlong session, jstring text, jstring family,
+    jfloat size, jint weight, jfloatArray output) {
+    if (!output || env->GetArrayLength(output) < 1) return -1;
+    char *utf8 = nullptr, *family_utf8 = nullptr;
+    int conversion = mdb_jni_string_utf8(env, text, &utf8);
+    if (conversion) return conversion;
+    conversion = mdb_jni_string_utf8(env, family, &family_utf8);
+    if (conversion) { free(utf8); return conversion; }
+    float advance = 0.0f;
+    const int status = mdb_native_test_measure_c_layout((uint64_t)session,
+        utf8, family_utf8, size, (uint32_t)weight, &advance);
+    free(utf8); free(family_utf8);
+    if (status) return status;
+    env->SetFloatArrayRegion(output, 0, 1, &advance);
+    return env->ExceptionCheck() ? -8 : 0;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_fillPolygonC(
+    JNIEnv *env, jclass, jlong session, jfloatArray input, jint offset,
+    jint point_count, jfloat translate_x, jfloat translate_y, jint argb) {
+    if (!input || offset < 0 || point_count < 3 || point_count > 4096) return -1;
+    const jsize length = env->GetArrayLength(input);
+    if (length > 8192 || offset > length || point_count > (length - offset) / 2)
+        return -1;
+    std::vector<float> xy((size_t)length);
+    if (length) env->GetFloatArrayRegion(input, 0, length, xy.data());
+    if (env->ExceptionCheck()) return -1;
+    return mdb_native_test_fill_polygon_c((uint64_t)session, xy.data(),
+        (uint32_t)offset, (uint32_t)point_count, translate_x, translate_y,
+        (uint32_t)argb);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_compareSurfaceRegions(
+    JNIEnv *, jclass, jlong session, jint x1, jint y1, jint x2, jint y2,
+    jint width, jint height) {
+    if (width < 1 || height < 1) return -1;
+    return mdb_native_test_compare_surface_regions((uint64_t)session,
+        x1, y1, x2, y2, (uint32_t)width, (uint32_t)height);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextArrayWriteback(
     JNIEnv *env, jclass, jint kind) {
     if (kind != 1 && kind != 2) {

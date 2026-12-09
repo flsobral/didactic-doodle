@@ -72,6 +72,14 @@ int mdb_native_test_fail_next_finish_metrics_query(void);
 int mdb_native_test_fail_next_frame_cleanup(void);
 int mdb_native_test_frame_cleanup_failures(void);
 int mdb_native_test_registry_stress(uint32_t iterations);
+int mdb_native_test_measure_c_layout(uint64_t session, const char *utf8,
+    const char *family, float size, uint32_t weight, float *out_advance);
+int mdb_native_test_fill_polygon_c(uint64_t session, const float *xy,
+    uint32_t offset, uint32_t point_count, float translate_x,
+    float translate_y, uint32_t argb);
+int mdb_native_test_compare_surface_regions(uint64_t session,
+    int32_t x1, int32_t y1, int32_t x2, int32_t y2,
+    uint32_t pixel_width, uint32_t pixel_height);
 #endif
 
 #ifdef __cplusplus

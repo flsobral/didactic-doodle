@@ -3,6 +3,7 @@
 #include "mdb_session.h"
 
 #include <board/board_app.h>
+#include <board/board_surface.h>
 #include <doodle/doodle_canvas.h>
 #include <doodle/doodle_image.h>
 #include <doodle/doodle_text.h>
@@ -10,6 +11,7 @@
 #include <math.h>
 #include <stdatomic.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -79,6 +81,7 @@ struct MdbNativeSession {
 
 static MdbTokenSlot mdb_slots[MDB_TOKEN_SLOTS];
 static atomic_flag mdb_slots_lock = ATOMIC_FLAG_INIT;
+static DoodleColor mdb_color(uint32_t argb);
 #if defined(MDB_JNI_TEST_HOOKS)
 static _Atomic int mdb_test_fail_next_frame_cleanup;
 static _Atomic int mdb_test_frame_cleanup_failures;
@@ -509,6 +512,115 @@ int mdb_native_test_registry_stress(uint32_t iterations) {
         mdb_slot_release(token, MDB_TOKEN_TYPE_SESSION, 0);
         free(sentinel);
         if (mdb_slot_lookup(token, MDB_TOKEN_TYPE_SESSION, 0) != NULL) return -9;
+    }
+    return 0;
+}
+
+int mdb_native_test_measure_c_layout(uint64_t token, const char *utf8,
+                                     const char *family, float size,
+                                     uint32_t weight, float *out_advance) {
+    MdbNativeSession *session = NULL;
+    DoodleTextLayout *layout = NULL;
+    DoodleTextMetrics metrics = {sizeof(metrics), DOODLE_ABI_VERSION};
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    if (!utf8 || !family || !out_advance) return -1;
+    result = mdb_doodle_status(doodle_text_layout_create_weighted(
+        session->renderer, utf8,
+        (DoodleTextStyle){{1.0f, 1.0f, 1.0f, 1.0f}, size, family},
+        weight, &layout));
+    if (!result) {
+        result = mdb_doodle_status(doodle_text_layout_query_metrics(
+            layout, DOODLE_ABI_VERSION, &metrics));
+    }
+    if (layout) doodle_text_layout_release(layout);
+    if (!result) *out_advance = metrics.advance;
+    return result;
+}
+
+int mdb_native_test_fill_polygon_c(uint64_t token, const float *xy,
+                                   uint32_t offset, uint32_t point_count,
+                                   float translate_x, float translate_y,
+                                   uint32_t argb) {
+    MdbNativeSession *session = NULL;
+    DoodlePoint points[4096];
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    if (!xy || !session->active_frame || !session->active_frame->active ||
+        !session->active_frame->canvas || point_count < 3U ||
+        point_count > 4096U || !isfinite(translate_x) ||
+        !isfinite(translate_y) || point_count > (UINT32_MAX - offset) / 2U)
+        return -1;
+    for (uint32_t i = 0; i < point_count; ++i) {
+        const float x = xy[offset + 2U * i];
+        const float y = xy[offset + 2U * i + 1U];
+        if (!isfinite(x) || !isfinite(y)) return -1;
+        points[i] = (DoodlePoint){x, y};
+    }
+    DoodleCanvas *canvas = session->active_frame->canvas;
+    doodle_canvas_save(canvas);
+    doodle_canvas_translate(canvas, translate_x, translate_y);
+    DoodleResult fill = doodle_canvas_fill_polygon(
+        canvas, points, point_count, mdb_color(argb));
+    doodle_canvas_restore(canvas);
+    return mdb_doodle_status(fill);
+}
+
+int mdb_native_test_compare_surface_regions(uint64_t token,
+    int32_t x1, int32_t y1, int32_t x2, int32_t y2,
+    uint32_t pixel_width, uint32_t pixel_height) {
+    MdbNativeSession *session = NULL;
+    BoardSurfaceCpuInterface surface = {0};
+    void *pixels = NULL;
+    uint32_t width = 0, height = 0, stride = 0;
+    BoardPixelFormat format = BOARD_PIXEL_FORMAT_RGBA8888;
+    float scale = 0.0f;
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    if (!pixel_width || !pixel_height || x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0)
+        return -1;
+    result = mdb_board_status(board_surface_query_interface(
+        board_backend_surface(session->board), BOARD_SURFACE_INTERFACE_CPU,
+        BOARD_ABI_VERSION, &surface, sizeof(surface)));
+    if (result) return result;
+    if (!surface.map_pixels) return -3;
+    result = mdb_board_status(surface.map_pixels(surface.user_data, &pixels,
+        &width, &height, &stride, &format, &scale));
+    if (result) return result;
+    if (!pixels || !isfinite(scale) || scale <= 0.0f ||
+        (uint64_t)stride < (uint64_t)width * 4U ||
+        (format != BOARD_PIXEL_FORMAT_RGBA8888 &&
+         format != BOARD_PIXEL_FORMAT_BGRA8888)) return -3;
+    const uint64_t px1 = (uint64_t)x1;
+    const uint64_t py1 = (uint64_t)y1;
+    const uint64_t px2 = (uint64_t)x2;
+    const uint64_t py2 = (uint64_t)y2;
+    const uint64_t compare_width = pixel_width;
+    const uint64_t compare_height = pixel_height;
+    if (px1 + compare_width > width ||
+        px2 + compare_width > width || py1 + compare_height > height ||
+        py2 + compare_height > height || compare_width > SIZE_MAX / 4U) return -1;
+    const unsigned char *base = (const unsigned char *)pixels;
+    const size_t row_bytes = (size_t)compare_width * 4U;
+    for (uint64_t row = 0; row < compare_height; ++row) {
+        const unsigned char *left = base + (size_t)(py1 + row) * stride +
+                                    (size_t)px1 * 4U;
+        const unsigned char *right = base + (size_t)(py2 + row) * stride +
+                                     (size_t)px2 * 4U;
+        if (memcmp(left, right, row_bytes) != 0) {
+            for (uint64_t column = 0; column < compare_width; ++column) {
+                const unsigned char *a = left + (size_t)column * 4U;
+                const unsigned char *b = right + (size_t)column * 4U;
+                if (memcmp(a, b, 4U) != 0) {
+                    fprintf(stderr, "polygon pixel mismatch at %llu,%llu: "
+                        "%u,%u,%u,%u vs %u,%u,%u,%u (scale %.3f)\n",
+                        (unsigned long long)column, (unsigned long long)row,
+                        a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], scale);
+                    return -9;
+                }
+            }
+            return -9;
+        }
     }
     return 0;
 }

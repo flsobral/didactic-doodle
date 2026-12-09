@@ -25,6 +25,8 @@ public final class BridgeSmoke {
         testFinishMetricsFailure();
         testErrorsAndIdempotentClose();
         testWeightedTextAndPolygon();
+        testTextMetricParityAtScales();
+        testConcavePolygonParity();
         testWrongThreadDoesNotConsumeFrame();
         testRequestFrameRaceWithClose();
         testStaleGenerationConsumesFrame();
@@ -235,6 +237,65 @@ public final class BridgeSmoke {
                 }
                 frame.present();
             }
+        }
+    }
+
+    private static void testTextMetricParityAtScales() {
+        long capabilities = MdbSession.CAP_OWNED_WINDOW | MdbSession.CAP_CPU |
+            MdbSession.CAP_SKIA | MdbSession.CAP_WEIGHTED_TEXT;
+        try (MdbSession session = MdbRuntime.open(capabilities, 640, 480,
+                                                   "MDB text metric parity")) {
+            String[] samples = {"Hamburgefontsiv AVATAR", "Éléphant jQ"};
+            for (float scale : new float[]{1.0f, 2.0f}) {
+                check(NativeTestHooks.postResize(session.token(), 640, 480, scale) == 0,
+                      "set text parity scale " + scale);
+                SurfaceMetrics metrics = session.surfaceMetrics();
+                check(Math.abs(metrics.scale() - scale) <= 0.001f,
+                      "surface reports text parity scale " + scale + ": " + metrics.scale());
+                for (int weight : new int[]{400, 700}) {
+                    for (String text : samples) {
+                        float[] cAdvance = new float[1];
+                        check(NativeTestHooks.measureCTextLayout(session.token(), text,
+                            "Roboto", 32.0f, weight, cAdvance) == 0,
+                            "C Doodle layout measurement at scale " + scale);
+                        float javaAdvance = session.measureText(text, "Roboto", 32.0f, weight);
+                        float delta = Math.abs(cAdvance[0] - javaAdvance);
+                        check(delta <= 0.5f,
+                            "C/Java advance parity at " + scale + "x weight " + weight +
+                            " for " + text + ": " + cAdvance[0] + " vs " + javaAdvance);
+                        System.out.printf(java.util.Locale.ROOT,
+                            "text parity scale=%.1fx weight=%d C=%.4f Java=%.4f delta=%.4f text=%s%n",
+                            scale, weight, cAdvance[0], javaAdvance, delta, text);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void testConcavePolygonParity() {
+        final int color = 0xff83d5bf;
+        long capabilities = MdbSession.CAP_OWNED_WINDOW | MdbSession.CAP_CPU |
+            MdbSession.CAP_SKIA | MdbSession.CAP_FILL_POLYGON;
+        float[] points = {777, 777, 4, 4, 86, 17, 61, 36, 80, 78,
+                          39, 62, 15, 87, 26, 43};
+        try (MdbSession session = MdbRuntime.open(capabilities, 360, 200,
+                                                   "MDB concave polygon parity");
+             MdbFrame frame = session.acquireFrame()) {
+            frame.clear(0xff142743);
+            frame.save();
+            frame.translate(24, 32);
+            frame.fillPolygon(points, 2, 7, color);
+            frame.restore();
+            check(NativeTestHooks.fillPolygonC(session.token(), points, 2, 7,
+                164, 32, color) == 0, "C Doodle concave polygon fill");
+            frame.present();
+            int compare = NativeTestHooks.compareSurfaceRegions(session.token(),
+                24, 32, 164, 32, 100, 100);
+            check(compare == 0,
+                "C and Java concave polygon interior and antialiased edges match");
+            System.out.printf(java.util.Locale.ROOT,
+                "concave polygon C/Java regions byte-identical; backing scale=%.1fx%n",
+                session.surfaceMetrics().scale());
         }
     }
 

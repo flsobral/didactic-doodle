@@ -11,4 +11,12 @@ final class NativeTestHooks {
     static native int failNextFrameCleanup();
     static native int frameCleanupFailures();
     static native int registryStress(int iterations);
+    static native int measureCTextLayout(long session, String text, String family,
+                                         float size, int weight, float[] advance);
+    static native int fillPolygonC(long session, float[] xy, int offset,
+                                   int pointCount, float translateX,
+                                   float translateY, int argb);
+    static native int compareSurfaceRegions(long session, int x1, int y1,
+                                            int x2, int y2, int width,
+                                            int height);
 }
