@@ -116,14 +116,20 @@ only for the old profile and later JVM/TCVM proof.
   and verified exception identity, one-shot cleanup failure, and next-frame
   recovery. The macOS arm64 JAR build and CTest 14/14 plus BridgeSmoke passed;
   detailed logs and hashes are in the evidence manifest.
+- [x] Compared direct C Doodle text layouts with Java measurement for regular
+  and bold Roboto at 1× and 2×. All eight C/Java advance deltas were 0.0000,
+  within the 0.5-unit limit. Rendered one asymmetric concave polygon through
+  the Java bridge and direct C API in the same SDL2/CPU/Skia frame; their
+  100×100 backing-pixel regions were byte-identical at 2×. Exact values and
+  logs are in the evidence manifest.
 - [ ] Windows runtime remains pending because this host has no Windows runner
   or VM. Remote CI was not run without separate authorization. The M4.5 paired
   C/Java showcase remains qualified on macOS only; M5 remains paused.
-- [ ] Remaining section 7 acceptance includes C/Java text metric parity at
-  1×/2×, asymmetric concave polygon interior parity, and live OS pointer
-  sequences for Quotes reversal/resize and Dashboard/Gallery responsive
-  controls. Fixture assertions cover deterministic model state, not the full
-  live-input and text-comparison requirements.
+- [ ] Live OS pointer sequences for Quotes reversal/resize and responsive
+  Dashboard/Gallery controls remain pending. The deterministic fixture checks
+  do not replace these runtime interactions. CUA could not attach to the
+  standalone demo, System Events rejected click injection, and Quartz events
+  produced no verifiable interaction on this host.
 
 ## Surprises & Discoveries
 
@@ -154,6 +160,9 @@ only for the old profile and later JVM/TCVM proof.
   transfer for the Linux build.
 - Leave Windows runtime qualification pending until a Windows runner is
   available or remote CI is separately authorized.
+- Do not treat deterministic model assertions as OS-driven pointer evidence.
+  Keep the live-input item open while this host's automation cannot attach to
+  the standalone SDL demo.
 - Use live side-by-side app-window recordings for the paired comparison clips,
   then crop and compose only the app surfaces. Do not reuse the ABI-1 expansion
   clips as ABI-2 evidence.
@@ -173,8 +182,8 @@ consumers, and the real-window BridgeSurfaceSmoke.
 Platform smoke evidence now covers macOS, Android, iOS, Web, and Linux; Linux
 Skia produced the expected deterministic hash. Registry slot concurrency and
 callback-exception preservation through injected cleanup failure are covered
-by BridgeSmoke. Windows runtime and the remaining text parity, concave fill,
-and live pointer acceptance cases remain pending. Both language fixtures now
+by BridgeSmoke. The new parity cases passed. Windows runtime and live pointer
+acceptance remain pending. Both language fixtures now
 verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
 Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
 model assertions; live paired showcase qualification remains macOS-only. M5

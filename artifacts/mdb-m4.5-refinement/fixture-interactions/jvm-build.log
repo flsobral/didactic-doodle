@@ -1,6 +1,6 @@
 portable projection contains 8 classes
 -- Magic Doodle Board: board=SDL2; magic=CPU; doodle=SKIA
--- Configuring done (0.5s)
+-- Configuring done (0.6s)
 -- Generating done (0.1s)
 -- Build files have been written to: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64
 [ 10%] Built target board_core
@@ -9,16 +9,16 @@ portable projection contains 8 classes
 [ 26%] Built target magic_core
 [ 30%] Built target magic_cpu_test
 [ 50%] Built target doodle_core
-[ 71%] Built target mdb_frame_failure
-[ 73%] Built target doodle_provider_stubs_test
-[ 73%] Built target doodle_provider_test
-[ 73%] Built target mdb_public_headers_c
-[ 73%] Built target doodle_recorder_test
+[ 76%] Built target doodle_provider_stubs_test
+[ 76%] Built target doodle_provider_test
+[ 76%] Built target mdb_frame_failure
+[ 76%] Built target mdb_public_headers_c
 [ 76%] Built target mdb_public_headers_cpp
+[ 76%] Built target doodle_recorder_test
 [ 80%] Built target doodle_renderer_skia
+[ 84%] Built target mdb_skia_resources
 [ 93%] Built target mdb_canvas_state
 [ 93%] Built target mdb_headless_skia
-[ 93%] Built target mdb_skia_resources
 [ 95%] Building C object CMakeFiles/mdb_jni.dir/bindings/native/mdb_session.c.o
 [ 97%] Building CXX object CMakeFiles/mdb_jni.dir/bindings/java/jni/mdb_jni.cpp.o
 [100%] Linking CXX shared library libmdb_jni.dylib
@@ -26,6 +26,6 @@ ld: warning: ignoring duplicate libraries: 'magic/libmagic_core.a'
 [100%] Built target mdb_jni
 JNI dependency paths are clean: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64/libmdb_jni.dylib
 packaged /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jvm/mdb-desktop.jar with variants: macos-arm64
-macos-arm64 sha256=f71659b7204c23a8a777785a9585bbd43830506c0888c86f3528c1ae0ce8f3e3 path=/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64/libmdb_jni.dylib
+macos-arm64 sha256=63e1a5b8cdfae73ef9d60de3c7e6ff832b7b73e1e5375e11fcb78e6e46c95be5 path=/Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jni-macos-arm64/libmdb_jni.dylib
 portable projection verified: 8 matching classes
 class digests: /Users/flsobral/repos/didactic-doodle-mdb-luna-m4.5-refinement/build/mdb-jvm/mdb-portable.sha256
