@@ -33,8 +33,8 @@
       "macos_arm64_sdl2_cpu_skia_archive_sha256": "2a6e55328bd453d6445a15e80f1ba37c6e604f9fccf6248e752b31ec55a9002b",
       "desktop_jar_sha256": "27eaab6dd2dd3737f26280fcb67a0e35f43a41797a95be3b41f01f760a2fb9df"
     },
-    "c_demo_sha256": "bc67e141e3697101f7e1df8bae564689974c88384dcab183ce6f5da23b4bc50a",
-    "java_demo_class_sha256": "cf468ea629564075af26bd0b31145024e4985545286878403761acfd309550ea"
+    "c_demo_sha256": "4d11e9d27735e865807ca5a552141547f8bcef292c0a77d16760105a9652fb7e",
+    "java_demo_class_sha256": "dc394e3cae95e9c64321b8e69292fe6e2c572103dae76e5bddae4f18edc831ce"
   },
   "inputs": [
     {
@@ -74,11 +74,11 @@
       },
       {
         "command": "./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture",
-        "result": "passed; Dashboard 0/10/16/20/30 targets; 6.36 -> 6.4 / 16 dashes"
+        "result": "passed; fixture values plus Quotes dismissal, focus, click-through blocking, opening midpoint, reversal and resized hit geometry; Dashboard red-band entry/fall, Mode continuity, paused history and responsive hit mapping; Gallery pause/resume phase, clip-off controls and morph endpoints"
       },
       {
         "command": "java -ea -cp build/mdb-m4.5-refinement/demo-classes:build/mdb-jvm/mdb-desktop.jar com.totalcross.mdb.demo.MdbDemos --verify-fixture",
-        "result": "passed; fixture and Dashboard targets"
+        "result": "passed; same deterministic Quotes, Dashboard, Gallery, and resized hit-geometry assertions as the C fixture verifier"
       },
       {
         "command": "C installed-package consumer build",
@@ -143,7 +143,7 @@
     ],
     "pending": [
       "Windows runtime qualification; no local Windows runner or VM was available, and remote CI was not run.",
-      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; save/restore and retained-surface isolation; C/Java text metric parity and polygon boundary cases; complete Quotes dismissal, reversal, focus, click-through, and resize interactions; Dashboard red-band/falling-value, responsive hit geometry, pause/history, and Mode continuity; Gallery freeze/resume phase and clip-off geometry.",
+      "Remaining section 7 acceptance: overlapping registry teardown/allocation stress; callback exception combined with cleanup failure; retained-surface isolation; C/Java text metric parity at 1x/2x; polygon concavity and capacity boundaries; live OS pointer sequences for Quotes reversal/resize and Dashboard/Gallery responsive controls. The current fixture assertions cover deterministic model behavior, not the complete live-input or text-comparison requirements.",
       "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
       "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
     ]
@@ -747,6 +747,14 @@
   },
   "source_commits": [
     {
+      "commit": "6eacc1ca6bd6b5c9ac178029a68437c3d133f6ee",
+      "subject": "docs(mdb): record M4.5 platform smoke evidence"
+    },
+    {
+      "commit": "91a4428fd3b039577b813869f67e92f6106a8545",
+      "subject": "test(demos): verify interaction models in both languages"
+    },
+    {
       "commit": "000f0776a6752a0f1f81891f6d1bcb6553f7ffdd",
       "subject": "test(mdb): cover image ownership and invalid UTF-8"
     },
@@ -827,7 +835,7 @@
       "subject": "docs(mdb): record M4.5 architecture and visual handoff"
     }
   ],
-  "review_source_head": "000f0776a6752a0f1f81891f6d1bcb6553f7ffdd",
+  "review_source_head": "91a4428fd3b039577b813869f67e92f6106a8545",
   "platform_smokes": [
     {
       "platform": "macOS 27.2.1 arm64",
@@ -918,6 +926,28 @@
         {
           "path": "artifacts/mdb-m4.5-refinement/platform-smokes/linux-arm64-headless-skia-runtime.log",
           "sha256": "179e29683c3a898c5c897b20d3fe849e9357edd72b08beebb24198fb190d8164"
+        }
+      ]
+    }
+  ],
+  "fixture_interaction_verification": [
+    {
+      "command": "./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture",
+      "result": "exit 0; passed deterministic demo-model interaction assertions",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/c-verify.log",
+          "sha256": "4644fa3e4162f2f2ac2141c6aaadf198bddf24266263ebe42868089fd6b0313b"
+        }
+      ]
+    },
+    {
+      "command": "java -ea -cp build/mdb-m4.5-refinement/demo-classes:build/mdb-jvm/mdb-desktop.jar com.totalcross.mdb.demo.MdbDemos --verify-fixture",
+      "result": "exit 0; passed the matching deterministic demo-model interaction assertions",
+      "evidence": [
+        {
+          "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/java-verify.log",
+          "sha256": "4644fa3e4162f2f2ac2141c6aaadf198bddf24266263ebe42868089fd6b0313b"
         }
       ]
     }

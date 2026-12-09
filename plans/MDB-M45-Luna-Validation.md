@@ -93,16 +93,22 @@ only for the old profile and later JVM/TCVM proof.
   rendering; Linux Ubuntu 22.04 arm64 HEADLESS/CPU/Skia with a deterministic
   pixel hash and CTest 13/13. Commands, artifacts, and hashes are in
   `artifacts/mdb-m4.5-refinement/platform-smokes/` and its manifest.
+- [x] Extended both C and Java `--verify-fixture` commands with deterministic
+  model-level Quotes, Dashboard, Gallery, and resized hit-geometry assertions.
+  Both passed; stdout logs are in
+  `artifacts/mdb-m4.5-refinement/fixture-interactions/`. These assertions call
+  the demo's actual state and target-selection functions, while OS-driven
+  pointer sequences remain separate visual/runtime evidence.
 - [ ] Windows runtime remains pending because this host has no Windows runner
   or VM. Remote CI was not run without separate authorization. The M4.5 paired
   C/Java showcase remains qualified on macOS only; M5 remains paused.
-- [ ] The remaining section 7 acceptance matrix is still open: overlapping
-  registry teardown/allocation stress, callback exception combined with
-  cleanup failure, save/restore and retained-surface isolation, C/Java text
-  metric parity and polygon boundary cases, full Quotes dismissal/reversal and
-  resize interactions, Dashboard red-band/falling-value and history behavior,
-  and Gallery freeze/resume plus clip-off geometry. These cases are not
-  represented by the current platform smoke runs.
+- [ ] Remaining section 7 acceptance includes overlapping registry
+  teardown/allocation stress, callback exception combined with cleanup
+  failure, retained-surface isolation, C/Java text metric parity, polygon
+  concavity and capacity boundaries, and live OS pointer sequences for Quotes
+  reversal/resize and Dashboard/Gallery responsive controls. The new fixture
+  assertions cover their deterministic model state, not the full live-input
+  and 1×/2× comparison requirements.
 
 ## Surprises & Discoveries
 
@@ -150,6 +156,8 @@ begin/draw/end failure cleanup, image ownership, malformed C UTF-8, fixture
 verifiers, installed C consumers, and the real-window BridgeSurfaceSmoke.
 Platform smoke evidence now covers macOS, Android, iOS, Web, and Linux; Linux
 Skia produced the expected deterministic hash. Windows runtime and the
-remaining section 7 acceptance cases remain pending. The paired M4.5 showcase
-is qualified on macOS only. M5 remains paused, and this checkpoint makes no
-cross-platform release claim.
+remaining section 7 acceptance cases remain pending. Both language fixtures
+now verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
+Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
+model assertions; live paired showcase qualification remains macOS-only. M5
+remains paused, and this checkpoint makes no cross-platform release claim.

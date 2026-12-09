@@ -135,6 +135,14 @@ and configure against that prefix, not the immutable M4 package:
       -DSDL2_DIR="$SDL2_ROOT/lib/cmake/SDL2" \
       -DDoodle_SKIA_ROOT="$SKIA_ROOT"
     cmake --build build/mdb-m4.5-refinement/demos-c --parallel
+    ./build/mdb-m4.5-refinement/demos-c/mdb_demo_c --verify-fixture
+
+The C fixture verifier checks the four 30-point quote series, pressure/dash
+thresholds, Quotes midpoint and backdrop opacity, outside/Escape/X dismissal,
+focus return, click-through blocking, mid-animation reversal, and resize hit
+geometry. It also checks Dashboard red-band entry/fall, Mode continuity,
+paused history and responsive controls, plus Gallery pause/resume phase,
+clip-off control geometry, and the square/circle morph endpoints.
 
 ## Reproduce the ABI-1 expansion C build from the M4 handoff
 
@@ -200,6 +208,9 @@ file in the M4 artifact directory.
     java -ea \
       -cp build/mdb-m4.5-dev/demo-classes:build/mdb-m4.5-dev/mdb-desktop-0.1.0-m4.5.2-dev.jar \
       com.totalcross.mdb.demo.MdbDemos --verify-fixture
+
+The Java fixture verifier runs the same state and hit-geometry assertions as
+the C verifier against the Java demo model.
 
 Run a scene with the Cocoa first-thread flag:
 
