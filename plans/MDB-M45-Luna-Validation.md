@@ -131,9 +131,16 @@ only for the old profile and later JVM/TCVM proof.
   MSVC 19.52 built the SDL3/CPU/Skia configuration; CTest passed 15/15,
   including `mdb_desktop_cpu` for three frames; the Windows release package was
   uploaded and its downloaded SHA-256 is recorded in the evidence manifest.
+- [x] The authorized Actions platform matrix passed on commit
+  `22c44d6b96b883674d195c1ad5dc670faef3593b`: Android API 24 arm64 static
+  consumer and API 36 target APK; iOS device and arm64 simulator static
+  consumers; Linux SDL3/CPU/Skia CTest 15/15 under Xvfb including
+  `mdb_desktop_cpu`; and macOS, Web, and Windows builds. Linux and Windows
+  release artifacts were uploaded. Run links and artifact digests are in the
+  evidence manifest.
 - [ ] Paired C/Java showcase qualification outside macOS remains pending.
-  Android, iOS, Web, Linux, and Windows records qualify framework/runtime
-  smokes, not the paired M4.5 showcase. M5 remains paused.
+  Android, iOS, Web, Linux, and Windows checks qualify framework consumers and
+  runtime smokes, not the paired M4.5 showcase. M5 remains paused.
 - [ ] Live OS pointer sequences for Quotes reversal/resize and responsive
   Dashboard/Gallery controls remain pending. The deterministic fixture checks
   do not replace these runtime interactions. CUA could not attach to the
@@ -174,8 +181,8 @@ only for the old profile and later JVM/TCVM proof.
 ## Decision Log
 
 - Keep the paired M4.5 showcase comparison on macOS arm64. Record Android,
-  iOS, Web, and Linux checks as separate framework smoke results; do not infer
-  the showcase or release matrix from those generic platform demos.
+  iOS, Web, Linux, and Windows checks as separate framework smoke results; do
+  not infer the showcase or release matrix from those platform demos.
 - Use Lima Ubuntu arm64 for the Linux HEADLESS / CPU / Skia deterministic
   render test. Keep the existing M2 checkout untouched and use a clean source
   transfer for the Linux build.
@@ -212,11 +219,15 @@ begin/draw/end failure cleanup, Canvas state isolation, image ownership,
 malformed C UTF-8, Java text/polygon boundaries, fixture verifiers, installed C
 consumers, and the real-window BridgeSurfaceSmoke.
 Platform smoke evidence now covers macOS, Android, iOS, Web, Linux, and
-Windows; Windows CTest passed 15/15 including the SDL3/CPU desktop runtime
-smoke, and Linux Skia produced the expected deterministic hash. Registry slot
-concurrency and callback-exception preservation through injected cleanup
-are covered by BridgeSmoke. The new parity cases passed. Live pointer acceptance
-and the paired showcase outside macOS remain pending. Both language fixtures now
+Windows. The authorized Actions matrix passed on commit
+`22c44d6b96b883674d195c1ad5dc670faef3593b`: Linux CTest 15/15 included the
+SDL3/CPU desktop smoke under Xvfb; Android API 24 arm64 consumer/APK, iOS device
+and simulator static consumers, macOS, Web, and Windows passed. Linux and
+Windows release artifacts were uploaded. Linux arm64 Skia also produced the
+expected deterministic hash. Registry slot concurrency and callback-exception
+preservation through injected cleanup are covered by BridgeSmoke. The new
+parity cases passed. Live pointer acceptance and the paired showcase outside
+macOS remain pending. Both language fixtures now
 verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
 Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
 model assertions; live paired showcase qualification remains macOS-only. M5

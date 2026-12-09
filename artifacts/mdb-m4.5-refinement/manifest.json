@@ -188,11 +188,50 @@
           }
         ],
         "release_package_sha256": "10bee3499a8b4bd00f26802039c5f1be10a1986906c450e9a8fb118f3c4c325a"
+      },
+      {
+        "command": "GitHub Actions build-android workflow run 48295143617",
+        "result": "Passed on commit 22c44d6b96b883674d195c1ad5dc670faef3593b: Android API 24 arm64 static consumer and API 36 target APK built; Android SDK setup and pinned NDK/toolchain installation succeeded.",
+        "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143617"
+      },
+      {
+        "command": "GitHub Actions build-ios workflow run 48295143655",
+        "result": "Passed on commit 22c44d6b96b883674d195c1ad5dc670faef3593b: iOS arm64 device static consumer (minimum iOS 13.0) and arm64 simulator static consumer (minimum iOS 14.0) both built and linked.",
+        "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143655"
+      },
+      {
+        "command": "GitHub Actions build-linux workflow run 48295143644",
+        "result": "Passed on commit 22c44d6b96b883674d195c1ad5dc670faef3593b: SDL3/CPU/Skia configured and built; CTest passed 15/15 including mdb_desktop_cpu under Xvfb; Linux release artifact uploaded.",
+        "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143644",
+        "release_artifact": {
+          "name": "release-linux.zip",
+          "download_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143644/artifacts/16278818761",
+          "workflow_artifact_id": 16278818761,
+          "workflow_artifact_sha256": "8c82f87b181a16ea8fb91b6b241a7f9897aa997f2bdb80e50133e62b93f59b9d",
+          "size_bytes": 67417
+        }
+      },
+      {
+        "command": "GitHub Actions build-windows workflow run 48295143696",
+        "result": "Passed on commit 22c44d6b96b883674d195c1ad5dc670faef3593b: MSVC build, CTest 15/15 including the three-frame mdb_desktop_cpu smoke, and Windows release artifact upload succeeded.",
+        "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143696",
+        "release_artifact": {
+          "name": "release-windows.zip",
+          "download_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143696/artifacts/16280925649",
+          "workflow_artifact_id": 16280925649,
+          "workflow_artifact_sha256": "338d29ba49ea2538c7fc801866937c2f9761fc2944823ad06952c31f532726c4",
+          "size_bytes": 114083
+        }
+      },
+      {
+        "command": "GitHub Actions build-macos and build-web workflows",
+        "result": "Passed on commit 22c44d6b96b883674d195c1ad5dc670faef3593b: macOS and Web build workflows completed successfully.",
+        "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143686 (macOS); https://github.com/flsobral/didactic-doodle/actions/runs/48295143552 (Web)"
       }
     ],
     "pending": [
       "Live OS pointer sequences remain open for Quotes reversal/resize and Dashboard/Gallery responsive controls. The new deterministic fixture assertions and OS-level app runtime are separate evidence; CUA could not attach to the standalone SDL demo, System Events rejected click injection, and Quartz events produced no verifiable interaction on this host.",
-      "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, and Linux records are framework demo smokes. Linux evidence is HEADLESS only, not SDL desktop.",
+      "Paired C/Java M4.5 showcase qualification outside macOS; Android, iOS, Web, Linux, and Windows Actions jobs validate platform consumers and framework/runtime smokes, not a paired C/Java showcase.",
       "TCVM proof remains reserved for the original M4 profile and later M4 proof step."
     ]
   },
@@ -929,7 +968,14 @@
           "path": "artifacts/mdb-m4.5-refinement/fixture-interactions/macos-installed-package.log",
           "sha256": "e5f9c4cc0c6bbec6618f22d7075d4a9e00abb238616d3abd201fe803e604ef90"
         }
-      ]
+      ],
+      "remote_ci": {
+        "workflow": "build-macos",
+        "run_id": 48295143686,
+        "commit": "22c44d6b96b883674d195c1ad5dc670faef3593b",
+        "result": "macOS build workflow passed.",
+        "url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143686"
+      }
     },
     {
       "platform": "Android API 36 arm64",
@@ -946,7 +992,14 @@
           "sha256": "d690ddf81b8c67223e7e5c60442f1b68889a36c915ef4bac587410b3c9914596"
         }
       ],
-      "apk_sha256": "197be9006096666678fba4b8e121cdcd00a42f595cba8ce7eb29a8fadd91a53b"
+      "apk_sha256": "197be9006096666678fba4b8e121cdcd00a42f595cba8ce7eb29a8fadd91a53b",
+      "remote_ci": {
+        "workflow": "build-android",
+        "run_id": 48295143617,
+        "commit": "22c44d6b96b883674d195c1ad5dc670faef3593b",
+        "result": "Android API 24 arm64 static consumer and API 36 target APK build passed.",
+        "url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143617"
+      }
     },
     {
       "platform": "iOS 27.2 simulator",
@@ -963,7 +1016,14 @@
           "sha256": "ba832f7af69eeaec3b61df5b1a3c4e9c0f4f959a64b0a40d66ff0f3bfd0a278a"
         }
       ],
-      "app_binary_sha256": "f3a3bba8f39a0fefac4316d21f7ae413916a6834d7514b3b8969332062581307"
+      "app_binary_sha256": "f3a3bba8f39a0fefac4316d21f7ae413916a6834d7514b3b8969332062581307",
+      "remote_ci": {
+        "workflow": "build-ios",
+        "run_id": 48295143655,
+        "commit": "22c44d6b96b883674d195c1ad5dc670faef3593b",
+        "result": "iOS device arm64 (minimum 13.0) and simulator arm64 (minimum 14.0) static consumers built and linked.",
+        "url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143655"
+      }
     },
     {
       "platform": "Web / Wasm32",
@@ -985,6 +1045,13 @@
         "javascript_sha256": "5fa8f09a582b329fd6c9b4ff9d122ef6b68fa24e4048ec9458e2940b12e44556",
         "wasm_sha256": "a7db6b155cb9817934363e2dd38ae58a2305c4b2cda1fd54d321c944323253d9",
         "data_sha256": "466989fd178ca6ed13641893b7003e5d6ec36e42c2a816dee71f87b775ea097f"
+      },
+      "remote_ci": {
+        "workflow": "build-web",
+        "run_id": 48295143552,
+        "commit": "22c44d6b96b883674d195c1ad5dc670faef3593b",
+        "result": "Web build workflow passed.",
+        "url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143552"
       }
     },
     {
@@ -1053,6 +1120,29 @@
         "package_size_bytes": 114087,
         "installed_file_count": 41,
         "installed_uncompressed_bytes": 407683
+      },
+      "remote_ci": {
+        "workflow": "build-windows",
+        "run_id": 48295143696,
+        "commit": "22c44d6b96b883674d195c1ad5dc670faef3593b",
+        "result": "CTest 15/15 including the three-frame SDL3/CPU desktop smoke; release artifact uploaded.",
+        "artifact_id": 16280925649,
+        "artifact_sha256": "338d29ba49ea2538c7fc801866937c2f9761fc2944823ad06952c31f532726c4",
+        "url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143696"
+      }
+    },
+    {
+      "platform": "GitHub Actions ubuntu-latest x64",
+      "combination": "SDL3 / CPU / Skia",
+      "command": ".github/workflows/build-linux.yml; workflow run 48295143644 at commit 22c44d6b96b883674d195c1ad5dc670faef3593b; SDL build directory nested below the pinned SDL source and CTest run under Xvfb.",
+      "result": "Passed: configured and built; CTest 15/15 including mdb_desktop_cpu (three-frame SDL desktop demo) under Xvfb; Linux release archive uploaded.",
+      "workflow_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143644",
+      "release_artifact": {
+        "name": "release-linux.zip",
+        "download_url": "https://github.com/flsobral/didactic-doodle/actions/runs/48295143644/artifacts/16278818761",
+        "workflow_artifact_id": 16278818761,
+        "workflow_artifact_sha256": "8c82f87b181a16ea8fb91b6b241a7f9897aa997f2bdb80e50133e62b93f59b9d",
+        "size_bytes": 67417
       }
     }
   ],
