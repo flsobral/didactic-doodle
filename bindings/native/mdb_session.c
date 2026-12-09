@@ -493,6 +493,25 @@ int mdb_native_test_frame_cleanup_failures(void) {
     return atomic_load_explicit(&mdb_test_frame_cleanup_failures,
                                 memory_order_acquire);
 }
+
+int mdb_native_test_registry_stress(uint32_t iterations) {
+    if (!iterations || iterations > 100000U) return -1;
+    for (uint32_t i = 0; i < iterations; ++i) {
+        MdbNativeSession *sentinel = (MdbNativeSession *)calloc(1, sizeof(*sentinel));
+        if (!sentinel) return -8;
+        const uint64_t token = mdb_slot_allocate(MDB_TOKEN_TYPE_SESSION, 0, sentinel);
+        if (!token) { free(sentinel); return -10; }
+        if (mdb_slot_lookup(token, MDB_TOKEN_TYPE_SESSION, 0) != sentinel) {
+            mdb_slot_release(token, MDB_TOKEN_TYPE_SESSION, 0);
+            free(sentinel);
+            return -9;
+        }
+        mdb_slot_release(token, MDB_TOKEN_TYPE_SESSION, 0);
+        free(sentinel);
+        if (mdb_slot_lookup(token, MDB_TOKEN_TYPE_SESSION, 0) != NULL) return -9;
+    }
+    return 0;
+}
 #endif
 
 int mdb_native_request_frame(uint64_t token) {

@@ -71,6 +71,7 @@ int mdb_native_test_post_resize(uint64_t session, uint32_t width,
 int mdb_native_test_fail_next_finish_metrics_query(void);
 int mdb_native_test_fail_next_frame_cleanup(void);
 int mdb_native_test_frame_cleanup_failures(void);
+int mdb_native_test_registry_stress(uint32_t iterations);
 #endif
 
 #ifdef __cplusplus

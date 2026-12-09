@@ -96,6 +96,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_frameC
     return mdb_native_test_frame_cleanup_failures();
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_NativeTestHooks_registryStress(
+    JNIEnv *, jclass, jint iterations) {
+    if (iterations < 0) return -1;
+    return mdb_native_test_registry_stress((uint32_t)iterations);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_totalcross_mdb_NativeTestHooks_failNextArrayWriteback(
     JNIEnv *env, jclass, jint kind) {
     if (kind != 1 && kind != 2) {

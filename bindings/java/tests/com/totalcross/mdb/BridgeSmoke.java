@@ -19,6 +19,7 @@ public final class BridgeSmoke {
         if (args.length != 2) throw new IllegalArgumentException("expected the desktop JAR and PNG fixture paths");
         byte[] png = Files.readAllBytes(Path.of(args[1]));
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
+        testRegistryAllocationStress();
         testOpenArgumentValidation();
         testArrayWritebackFailures(png);
         testFinishMetricsFailure();
@@ -67,6 +68,28 @@ public final class BridgeSmoke {
             MdbRuntime.open(0, 0, 240, "invalid");
             throw new AssertionError("zero-width window accepted");
         } catch (IllegalArgumentException expected) { }
+    }
+
+    private static void testRegistryAllocationStress() throws InterruptedException {
+        int threadCount = 8;
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        Thread[] workers = new Thread[threadCount];
+        for (int i = 0; i < threadCount; ++i) {
+            workers[i] = new Thread(() -> {
+                try {
+                    start.await();
+                    int status = NativeTestHooks.registryStress(2048);
+                    if (status != 0) throw new AssertionError("registry stress status " + status);
+                } catch (Throwable error) {
+                    failure.compareAndSet(null, error);
+                }
+            }, "mdb-registry-stress-" + i);
+            workers[i].start();
+        }
+        start.countDown();
+        for (Thread worker : workers) worker.join();
+        check(failure.get() == null, "concurrent registry allocate/release: " + failure.get());
     }
 
     private static void testOpenArgumentValidation() {

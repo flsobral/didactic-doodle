@@ -10,4 +10,5 @@ final class NativeTestHooks {
     static native int failNextFinishMetricsQuery();
     static native int failNextFrameCleanup();
     static native int frameCleanupFailures();
+    static native int registryStress(int iterations);
 }
