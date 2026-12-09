@@ -17,6 +17,7 @@ public final class BridgeSmoke {
         byte[] png = Files.readAllBytes(Path.of(args[1]));
         MdbRuntime.open(MdbSession.CAP_OWNED_WINDOW).close();
         testErrorsAndIdempotentClose();
+        testWeightedTextAndPolygon();
         testWrongThreadDoesNotConsumeFrame();
         testStaleGenerationConsumesFrame();
         testDrawExceptionCleanup();
@@ -57,6 +58,50 @@ public final class BridgeSmoke {
             MdbRuntime.open(0, 0, 240, "invalid");
             throw new AssertionError("zero-width window accepted");
         } catch (IllegalArgumentException expected) { }
+    }
+
+    private static void testWeightedTextAndPolygon() {
+        long caps = MdbSession.CAP_OWNED_WINDOW | MdbSession.CAP_CPU |
+            MdbSession.CAP_SKIA | MdbSession.CAP_WEIGHTED_TEXT |
+            MdbSession.CAP_FILL_POLYGON;
+        try (MdbSession session = MdbRuntime.open(caps)) {
+            check((session.capabilities() & (MdbSession.CAP_WEIGHTED_TEXT |
+                  MdbSession.CAP_FILL_POLYGON)) == (MdbSession.CAP_WEIGHTED_TEXT |
+                  MdbSession.CAP_FILL_POLYGON), "renderer extension capabilities");
+            float regular = session.measureText("Roboto", "Roboto", 28, 400);
+            float bold = session.measureText("Roboto", "Roboto", 28, 700);
+            check(regular > 0 && bold > 0 && Math.abs(regular-bold) > 0.1f,
+                  "regular and bold faces have distinct metrics");
+            try {
+                session.measureText("Roboto", "MDB Missing Face", 16, 700);
+                throw new AssertionError("missing family was substituted");
+            } catch (MdbException unavailable) {
+                check(unavailable.status() == -3, "missing font family status");
+            }
+            try {
+                session.measureText("Roboto", "Roboto", 16, 500);
+                throw new AssertionError("unsupported font weight accepted");
+            } catch (MdbException invalid) {
+                check(invalid.status() == -1, "invalid font weight status");
+            }
+            try (MdbFrame frame = session.acquireFrame()) {
+                frame.clear(0xff142743);
+                frame.drawText("Roboto Bold", 8, 28, "Roboto", 20, 700, 0xffffffff);
+                frame.fillPolygon(new float[]{99,99, 6,42, 48,42, 48,20, 22,20},
+                                  2, 4, 0xff83d5bf);
+                try {
+                    frame.fillPolygon(new float[]{0,0, 1,1, 2,2}, 5, 2, 0xffffffff);
+                    throw new AssertionError("invalid polygon slice accepted");
+                } catch (IllegalArgumentException expected) { }
+                try {
+                    frame.fillPolygon(new float[]{0,0, Float.NaN,1, 2,2}, 0, 3, 0xffffffff);
+                    throw new AssertionError("nonfinite polygon accepted");
+                } catch (MdbException invalid) {
+                    check(invalid.status() == -1, "nonfinite polygon status");
+                }
+                frame.present();
+            }
+        }
     }
 
     private static void testWrongThreadDoesNotConsumeFrame() throws InterruptedException {

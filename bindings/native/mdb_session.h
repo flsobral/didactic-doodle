@@ -4,6 +4,7 @@
 #define MDB_NATIVE_SESSION_H
 
 #include <stdint.h>
+#include <doodle/doodle_types.h>
 
 typedef struct MdbNativeSession MdbNativeSession;
 typedef int (*MdbNativeFrameCallback)(void *user_data);
@@ -54,6 +55,13 @@ int mdb_native_draw_label(uint64_t session, uint64_t frame, const char *utf8,
                           float x, float baseline_y, float size, uint32_t argb);
 int mdb_native_measure_text(uint64_t session, const char *utf8, float size,
                             float *out_advance);
+int mdb_native_draw_text_styled(uint64_t session, uint64_t frame,
+    const char *utf8, float x, float baseline_y, const char *family,
+    float size, uint32_t weight, uint32_t argb);
+int mdb_native_measure_text_styled(uint64_t session, const char *utf8,
+    const char *family, float size, uint32_t weight, float *out_advance);
+int mdb_native_fill_polygon(uint64_t session, uint64_t frame,
+    const DoodlePoint *points, uint32_t count, uint32_t argb);
 int mdb_native_close(uint64_t session);
 int mdb_native_run(uint64_t session, uint32_t max_frames,
                    MdbNativeFrameCallback callback, void *user_data);

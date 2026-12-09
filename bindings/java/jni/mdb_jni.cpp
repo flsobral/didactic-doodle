@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <new>
+#include <vector>
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -373,6 +375,62 @@ extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_m
     if (status) return status;
     env->SetFloatArrayRegion(output, 0, 1, &advance);
     return env->ExceptionCheck() ? -1 : 0;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_measureTextStyled(
+    JNIEnv *env, jclass, jlong session, jstring text, jstring family,
+    jfloat size, jint weight, jfloatArray output) {
+    if (!output || env->GetArrayLength(output) < 1) return -1;
+    char *utf8 = nullptr, *family_utf8 = nullptr;
+    int conversion = mdb_jni_string_utf8(env, text, &utf8);
+    if (conversion) return conversion;
+    conversion = mdb_jni_string_utf8(env, family, &family_utf8);
+    if (conversion) { free(utf8); return conversion; }
+    float advance = 0.0f;
+    const int status = mdb_native_measure_text_styled((uint64_t)session,
+        utf8, family_utf8, size, (uint32_t)weight, &advance);
+    free(utf8); free(family_utf8);
+    if (status) return status;
+    env->SetFloatArrayRegion(output, 0, 1, &advance);
+    return env->ExceptionCheck() ? -8 : 0;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_drawTextStyled(
+    JNIEnv *env, jclass, jlong session, jlong frame, jstring text, jfloat x,
+    jfloat baseline_y, jstring family, jfloat size, jint weight, jint argb) {
+    char *utf8 = nullptr, *family_utf8 = nullptr;
+    int conversion = mdb_jni_string_utf8(env, text, &utf8);
+    if (conversion) return conversion;
+    conversion = mdb_jni_string_utf8(env, family, &family_utf8);
+    if (conversion) { free(utf8); return conversion; }
+    const int status = mdb_native_draw_text_styled((uint64_t)session,
+        (uint64_t)frame, utf8, x, baseline_y, family_utf8, size,
+        (uint32_t)weight, (uint32_t)argb);
+    free(utf8); free(family_utf8);
+    return status;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_totalcross_mdb_Internal_00024Native_fillPolygon(
+    JNIEnv *env, jclass, jlong session, jlong frame, jfloatArray xy,
+    jint offset, jint point_count, jint argb) {
+    if (!xy || offset < 0 || point_count < 3 || point_count > 4096) return -1;
+    const jsize length = env->GetArrayLength(xy);
+    if (offset > length || point_count > (length - offset) / 2) return -1;
+    const jsize float_count = point_count * 2;
+    std::vector<jfloat> coordinates;
+    std::vector<DoodlePoint> points;
+    try {
+        coordinates.resize((size_t)float_count);
+        points.resize((size_t)point_count);
+    } catch (const std::bad_alloc &) {
+        return -8;
+    }
+    env->GetFloatArrayRegion(xy, offset, float_count, coordinates.data());
+    if (env->ExceptionCheck()) return -8;
+    for (jint i = 0; i < point_count; ++i)
+        points[(size_t)i] = {coordinates[(size_t)i * 2U], coordinates[(size_t)i * 2U + 1U]};
+    return mdb_native_fill_polygon((uint64_t)session, (uint64_t)frame,
+        points.data(), (uint32_t)point_count, (uint32_t)argb);
 }
 
 typedef struct MdbJniCallback {

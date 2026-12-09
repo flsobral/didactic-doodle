@@ -22,6 +22,10 @@
 #define MDB_CAP_TEXT 0x20ULL
 #define MDB_CAP_POINTER_INPUT 0x40ULL
 #define MDB_CAP_FRAME_DISCARD 0x80ULL
+#define MDB_CAP_WEIGHTED_TEXT 0x100ULL
+#define MDB_CAP_FILL_POLYGON 0x200ULL
+#define MDB_CAP_BASE (MDB_CAP_OWNED_WINDOW | MDB_CAP_CPU | MDB_CAP_SKIA | MDB_CAP_PNG_IMAGE | MDB_CAP_TEXT | MDB_CAP_POINTER_INPUT | MDB_CAP_FRAME_DISCARD)
+#define MDB_CAP_KNOWN (MDB_CAP_BASE | MDB_CAP_WEIGHTED_TEXT | MDB_CAP_FILL_POLYGON)
 #define MDB_TOKEN_SLOTS 1024U
 #define MDB_NATIVE_EVENT_CAPACITY 256U
 #define MDB_TOKEN_TYPE_SESSION 1U
@@ -62,6 +66,7 @@ struct MdbNativeSession {
     uint32_t event_count;
     uint32_t run_frame_count;
     uint32_t run_frame_limit;
+    uint64_t capabilities;
     MdbNativeFrameCallback frame_callback;
     void *frame_user_data;
     int callback_status;
@@ -333,9 +338,6 @@ int mdb_native_open(uint32_t bridge_abi, uint64_t required_caps,
 int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
                            uint32_t width, uint32_t height, const char *title,
                            uint64_t *out_token, uint64_t out_values[6]) {
-    const uint64_t capabilities = MDB_CAP_OWNED_WINDOW | MDB_CAP_CPU | MDB_CAP_SKIA |
-                                  MDB_CAP_PNG_IMAGE | MDB_CAP_TEXT | MDB_CAP_POINTER_INPUT |
-                                  MDB_CAP_FRAME_DISCARD;
     MdbNativeSession *session;
     BoardBackendConfig board_config;
     MagicConfig magic_config;
@@ -343,7 +345,7 @@ int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
     int result;
     if (bridge_abi != MDB_BRIDGE_ABI) return -2;
     if (!out_token || !out_values || !title || !title[0] || width<1U || height<1U || width>8192U || height>8192U) return -1;
-    if (required_caps & ~capabilities) return -3;
+    if (required_caps & ~MDB_CAP_KNOWN) return -3;
     session = (MdbNativeSession *)calloc(1, sizeof(*session));
     if (!session) return -8;
     session->owner_thread = mdb_thread_identity();
@@ -362,11 +364,17 @@ int mdb_native_open_window(uint32_t bridge_abi, uint64_t required_caps,
     result = mdb_doodle_status(doodle_renderer_create(doodle_skia_provider(), session->magic,
                                                        &doodle_config, &session->renderer));
     if (result != 0) goto failed;
+    session->capabilities = MDB_CAP_BASE;
+    if (doodle_renderer_capabilities(session->renderer) & DOODLE_RENDERER_CAP_WEIGHTED_TEXT)
+        session->capabilities |= MDB_CAP_WEIGHTED_TEXT;
+    if (doodle_renderer_capabilities(session->renderer) & DOODLE_RENDERER_CAP_FILL_POLYGON)
+        session->capabilities |= MDB_CAP_FILL_POLYGON;
+    if (required_caps & ~session->capabilities) { result = -3; goto failed; }
     session->token = mdb_slot_allocate(MDB_TOKEN_TYPE_SESSION, 0, session);
     if (!session->token) { result = -10; goto failed; }
     out_values[0] = session->token;
     out_values[1] = MDB_BRIDGE_ABI;
-    out_values[2] = capabilities;
+    out_values[2] = session->capabilities;
     out_values[3] = BOARD_ABI_VERSION;
     out_values[4] = MAGIC_ABI_VERSION;
     out_values[5] = DOODLE_ABI_VERSION;
@@ -720,6 +728,68 @@ int mdb_native_measure_text(uint64_t token, const char *utf8, float size,
     if (!result) *out_advance = metrics.advance;
     doodle_text_layout_release(layout);
     return result;
+}
+
+static int mdb_native_family_valid(const char *family) {
+    size_t length = 0;
+    if (!family) return 0;
+    while (length < 256U && family[length]) ++length;
+    return length > 0U && length <= 255U;
+}
+
+int mdb_native_draw_text_styled(uint64_t token, uint64_t frame_token,
+    const char *utf8, float x, float baseline_y, const char *family,
+    float size, uint32_t weight, uint32_t argb) {
+    MdbNativeSession *session;
+    MdbNativeFrame *frame;
+    DoodleTextLayout *layout = NULL;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!(session->capabilities & MDB_CAP_WEIGHTED_TEXT)) return -3;
+    if (!utf8 || !mdb_native_family_valid(family) || !isfinite(x) ||
+        !isfinite(baseline_y) || !isfinite(size) || size <= 0.0f ||
+        (weight != 400U && weight != 700U)) return -1;
+    result = mdb_doodle_status(doodle_text_layout_create_weighted(
+        session->renderer, utf8, (DoodleTextStyle){mdb_color(argb), size, family},
+        weight, &layout));
+    if (result) return result;
+    result = mdb_doodle_status(doodle_canvas_draw_text_layout(frame->canvas,
+        layout, x, baseline_y));
+    doodle_text_layout_release(layout);
+    return result;
+}
+
+int mdb_native_measure_text_styled(uint64_t token, const char *utf8,
+    const char *family, float size, uint32_t weight, float *out_advance) {
+    MdbNativeSession *session;
+    DoodleTextLayout *layout = NULL;
+    DoodleTextMetrics metrics = {sizeof(DoodleTextMetrics), DOODLE_ABI_VERSION};
+    int result = mdb_session_ready(token, &session);
+    if (result) return result;
+    if (!(session->capabilities & MDB_CAP_WEIGHTED_TEXT)) return -3;
+    if (!utf8 || !mdb_native_family_valid(family) || !isfinite(size) ||
+        size <= 0.0f || (weight != 400U && weight != 700U) || !out_advance)
+        return -1;
+    result = mdb_doodle_status(doodle_text_layout_create_weighted(
+        session->renderer, utf8, (DoodleTextStyle){mdb_color(0xffffffffU), size,
+        family}, weight, &layout));
+    if (result) return result;
+    result = mdb_doodle_status(doodle_text_layout_query_metrics(layout,
+        DOODLE_ABI_VERSION, &metrics));
+    if (!result) *out_advance = metrics.advance;
+    doodle_text_layout_release(layout);
+    return result;
+}
+
+int mdb_native_fill_polygon(uint64_t token, uint64_t frame_token,
+    const DoodlePoint *points, uint32_t count, uint32_t argb) {
+    MdbNativeSession *session;
+    MdbNativeFrame *frame;
+    int result = mdb_validate_frame(token, frame_token, &session, &frame);
+    if (result) return result;
+    if (!(session->capabilities & MDB_CAP_FILL_POLYGON)) return -3;
+    return mdb_doodle_status(doodle_canvas_fill_polygon(frame->canvas, points,
+        count, mdb_color(argb)));
 }
 
 int mdb_native_close(uint64_t token) {

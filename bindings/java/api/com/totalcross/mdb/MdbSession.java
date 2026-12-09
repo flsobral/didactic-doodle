@@ -5,6 +5,7 @@ package com.totalcross.mdb;
 import com.totalcross.mdb.Internal.Native;
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 public final class MdbSession implements AutoCloseable {
     public static final int BRIDGE_ABI_VERSION = 2;
@@ -16,6 +17,8 @@ public final class MdbSession implements AutoCloseable {
     public static final long CAP_TEXT = 0x20;
     public static final long CAP_POINTER_INPUT = 0x40;
     public static final long CAP_FRAME_DISCARD = 0x80;
+    public static final long CAP_WEIGHTED_TEXT = 0x100;
+    public static final long CAP_FILL_POLYGON = 0x200;
 
     private volatile long token;
     private final int bridgeAbi;
@@ -112,6 +115,14 @@ public final class MdbSession implements AutoCloseable {
 
     public void requestFrame() { check(Native.requestFrame(token()), "requestFrame"); }
 
+    public float measureText(String text, String family, float size, int weight) {
+        validateFamily(family);
+        float[] advance = new float[1];
+        check(Native.measureTextStyled(token(), text, family, size, weight, advance),
+              "measureTextStyled");
+        return advance[0];
+    }
+
     public MdbFrame acquireFrame() {
         long[] result = new long[3];
         check(Native.acquireFrame(token(), result), "acquireFrame");
@@ -157,5 +168,11 @@ public final class MdbSession implements AutoCloseable {
 
     static void check(int status, String operation) {
         if (status != 0) throw new MdbException(status, operation);
+    }
+
+    static void validateFamily(String family) {
+        if (family == null || family.isEmpty() || family.indexOf('\0') >= 0 ||
+            family.getBytes(StandardCharsets.UTF_8).length > 255)
+            throw new IllegalArgumentException("font family must contain 1..255 UTF-8 bytes without NUL");
     }
 }

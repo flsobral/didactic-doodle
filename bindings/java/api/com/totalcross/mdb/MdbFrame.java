@@ -61,6 +61,24 @@ public final class MdbFrame implements AutoCloseable {
                                            baselineY, size, argb), "drawLabel");
     }
 
+    public void drawText(String text, float x, float baselineY, String family,
+                         float size, int weight, int argb) {
+        ensureActive();
+        MdbSession.validateFamily(family);
+        MdbSession.check(Native.drawTextStyled(session.token(), token, text, x,
+            baselineY, family, size, weight, argb), "drawTextStyled");
+    }
+
+    public void fillPolygon(float[] xy, int offset, int pointCount, int argb) {
+        ensureActive();
+        if (xy == null) throw new NullPointerException("xy");
+        if (offset < 0 || offset > xy.length || pointCount < 3 || pointCount > 4096 ||
+            pointCount > (xy.length - offset) / 2)
+            throw new IllegalArgumentException("polygon slice must contain 3..4096 points");
+        MdbSession.check(Native.fillPolygon(session.token(), token, xy, offset,
+            pointCount, argb), "fillPolygon");
+    }
+
     public float measureText(String text, float size) {
         ensureActive();
         float[] advance = new float[1];

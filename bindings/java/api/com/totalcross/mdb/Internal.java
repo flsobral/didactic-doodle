@@ -37,6 +37,13 @@ final class Internal {
         static native int drawLabel(long session, long frame, String text, float x,
                                     float baselineY, float size, int argb);
         static native int measureText(long session, String text, float size, float[] advance);
+        static native int measureTextStyled(long session, String text, String family,
+                                            float size, int weight, float[] advance);
+        static native int drawTextStyled(long session, long frame, String text, float x,
+                                         float baselineY, String family, float size,
+                                         int weight, int argb);
+        static native int fillPolygon(long session, long frame, float[] xy, int offset,
+                                      int pointCount, int argb);
         static native int close(long session);
         static native int registerFont(String absolutePath);
 

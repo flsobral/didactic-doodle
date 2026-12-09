@@ -16,7 +16,8 @@ import java.util.Properties;
 
 final class NativeLoader {
     private static final String MANIFEST = "/META-INF/mdb/natives/manifest.properties";
-    private static final String FONT_SHA256 = "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95";
+    private static final String FONT_REGULAR_SHA256 = "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95";
+    private static final String FONT_BOLD_SHA256 = "7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86";
     private static boolean loaded;
     private static boolean fontRegistered;
 
@@ -78,19 +79,25 @@ final class NativeLoader {
     static synchronized void registerBundledFont() {
         if (fontRegistered) return;
         String variant = variant();
-        File directory = new File(new File(new File(System.getProperty("java.io.tmpdir"), "mdb-jni"), variant), "fonts-" + FONT_SHA256);
+        File directory = new File(new File(new File(System.getProperty("java.io.tmpdir"), "mdb-jni"), variant),
+            "fonts-" + FONT_REGULAR_SHA256.substring(0, 16) + "-" + FONT_BOLD_SHA256.substring(0, 16));
         try {
             if (!directory.isDirectory() && !directory.mkdirs())
                 throw new IOException("Cannot create " + directory);
-            File font = extractResource("/com/totalcross/mdb/Roboto-Regular.ttf",
-                "Roboto-Regular.ttf", FONT_SHA256, directory);
+            File regular = extractResource("/com/totalcross/mdb/Roboto-Regular.ttf",
+                "Roboto-Regular.ttf", FONT_REGULAR_SHA256, directory);
+            File bold = extractResource("/com/totalcross/mdb/Roboto-Bold.ttf",
+                "Roboto-Bold.ttf", FONT_BOLD_SHA256, directory);
             Class<?> declarations = Class.forName("com.totalcross.mdb.Internal$Native", true,
                                                    MdbRuntime.class.getClassLoader());
             java.lang.reflect.Method register = declarations.getDeclaredMethod("registerFont", String.class);
             register.setAccessible(true);
-            Object result = register.invoke(null, font.getAbsolutePath());
-            if (!(result instanceof Integer) || ((Integer)result).intValue() != 0)
-                throw new IllegalStateException("MDB bundled font registration failed: " + result);
+            Object regularResult = register.invoke(null, regular.getAbsolutePath());
+            if (!(regularResult instanceof Integer) || ((Integer)regularResult).intValue() != 0)
+                throw new IllegalStateException("MDB bundled Roboto Regular registration failed: " + regularResult);
+            Object boldResult = register.invoke(null, bold.getAbsolutePath());
+            if (!(boldResult instanceof Integer) || ((Integer)boldResult).intValue() != 0)
+                throw new IllegalStateException("MDB bundled Roboto Bold registration failed: " + boldResult);
             directory.setReadable(true, false);
             directory.setWritable(false, false);
             fontRegistered = true;
