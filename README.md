@@ -1,16 +1,30 @@
 # Magic Doodle Board
 
-## Maintainer
+## Examples
 
-Created and maintained by [Fabio Sobral](https://github.com/flsobral).
+### Quotes
 
-Copyright © 2026 Amalgam Solucoes em TI Ltda.
+The C11 and Java 17 recordings show product selection, animated detail sheets, and backdrop dismissal side by side.
 
-## License and contributions
+[![Side-by-side C11 and Java 17 Quotes demos showing product selection and animated detail sheets](artifacts/mdb-m4.5-refinement/readme-previews/quotes-c-java.gif)](artifacts/mdb-m4.5-refinement/videos/quotes-c-java.mp4)
 
-This project is licensed under LGPL-2.1-only; see [LICENSE](LICENSE). See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the required SPDX headers and local
-validation command.
+[Watch the Quotes C and Java recording (MP4)](artifacts/mdb-m4.5-refinement/videos/quotes-c-java.mp4).
+
+### Embedded Dashboard
+
+The C11 and Java 17 recordings compare the animated pressure gauges and history charts through pause, resume, and reset.
+
+[![Side-by-side C11 and Java 17 Embedded Dashboard demos with animated pressure gauges and history charts](artifacts/mdb-m4.5-refinement/readme-previews/dashboard-c-java.gif)](artifacts/mdb-m4.5-refinement/videos/dashboard-c-java.mp4)
+
+[Watch the Embedded Dashboard C and Java recording (MP4)](artifacts/mdb-m4.5-refinement/videos/dashboard-c-java.mp4).
+
+### Drawing Gallery
+
+The C11 and Java 17 recordings show the rotating square-to-circle morph alongside the clipping and image samples.
+
+[![Side-by-side C11 and Java 17 Drawing Gallery demos showing the rotating shape morph, clipping controls, and image samples](artifacts/mdb-m4.5-refinement/readme-previews/gallery-c-java.gif)](artifacts/mdb-m4.5-refinement/videos/gallery-c-java.mp4)
+
+[Watch the Drawing Gallery C and Java recording (MP4)](artifacts/mdb-m4.5-refinement/videos/gallery-c-java.mp4).
 
 Magic Doodle Board is a small, C-first, cross-platform runtime for 2D applications. It separates native application hosting, graphics context management, and Canvas 2D rendering into three independently built layers with stable public C APIs.
 
@@ -908,3 +922,15 @@ The detailed, incremental conversion is specified in [`plans/convert-to-magic-do
 ## Project status
 
 The architecture in this README is the target contract for the conversion from the current `didactic-doodle` layout. Skia is the only renderer expected to be complete at the start of the migration. Stub selections must remain honest and fail clearly until their implementation and tests exist.
+
+## Maintainer
+
+Created and maintained by [Fabio Sobral](https://github.com/flsobral).
+
+Copyright © 2026 Amalgam Solucoes em TI Ltda.
+
+## License and contributions
+
+This project is licensed under LGPL-2.1-only; see [LICENSE](LICENSE). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the required SPDX headers and local
+validation command.
