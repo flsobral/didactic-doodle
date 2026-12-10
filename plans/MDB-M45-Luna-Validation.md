@@ -141,11 +141,16 @@ only for the old profile and later JVM/TCVM proof.
 - [ ] Paired C/Java showcase qualification outside macOS remains pending.
   Android, iOS, Web, Linux, and Windows checks qualify framework consumers and
   runtime smokes, not the paired M4.5 showcase. M5 remains paused.
-- [ ] Live OS pointer sequences for Quotes reversal/resize and responsive
-  Dashboard/Gallery controls remain pending. The deterministic fixture checks
-  do not replace these runtime interactions. CUA could not attach to the
-  standalone demo, System Events rejected click injection, and Quartz events
-  produced no verifiable interaction on this host.
+- [x] Live macOS pointer checks completed in C and Java through an assisted
+  run. Fabio reported Quotes reversal and resized hit targets, Dashboard
+  Pause/Resume/Mode/Reset, and resized Gallery Pause/Resume all responded.
+  Gallery Clip toggled its label, but Fabio noticed no visible art difference;
+  leave the visual clipping adjustment for a separate task. The operator
+  report and window measurements are in
+  `artifacts/mdb-m4.5-refinement/live-pointer-validation/macos-2026-12-10.md`.
+  CUA could not attach to the standalone SDL processes and injected clicks did
+  not produce a verifiable scene transition; the model-level fixture checks
+  are not counted as OS-driven input evidence.
 
 ## Surprises & Discoveries
 
@@ -200,8 +205,12 @@ only for the old profile and later JVM/TCVM proof.
 - Run Linux CTest under Xvfb so the SDL desktop smoke can create a window on a
   hosted runner without a physical display.
 - Do not treat deterministic model assertions as OS-driven pointer evidence.
-  Keep the live-input item open while this host's automation cannot attach to
-  the standalone SDL demo.
+  When automation cannot attach to the standalone SDL demo, continue with an
+  assisted run and attribute reported outcomes to the operator. Keep cases
+  without an observed or operator-reported result pending.
+- Fabio's live Gallery check confirmed that the Clip label toggles after
+  resize, but he noticed no visible art difference. Record this interaction
+  result and leave any visual clipping adjustment to a separate task.
 - Use live side-by-side app-window recordings for the paired comparison clips,
   then crop and compose only the app surfaces. Do not reuse the ABI-1 expansion
   clips as ABI-2 evidence.
@@ -226,8 +235,10 @@ and simulator static consumers, macOS, Web, and Windows passed. Linux and
 Windows release artifacts were uploaded. Linux arm64 Skia also produced the
 expected deterministic hash. Registry slot concurrency and callback-exception
 preservation through injected cleanup are covered by BridgeSmoke. The new
-parity cases passed. Live pointer acceptance and the paired showcase outside
-macOS remain pending. Both language fixtures now
+parity cases passed. Fabio reported the live Quotes, Dashboard, and Gallery
+pointer checks passed in both languages. The Gallery Clip label toggled, but
+there was no noticeable art change; a visual adjustment remains separate. The
+paired showcase outside macOS remains pending. Both language fixtures now
 verify Quotes dismissal/reversal, Dashboard red-band/history/mode behavior,
 Gallery freeze/resume and clip geometry, and responsive hit mapping. These are
 model assertions; live paired showcase qualification remains macOS-only. M5
