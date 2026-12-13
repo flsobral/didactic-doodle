@@ -15,8 +15,12 @@ The C and Java demos should look like the approved artwork at their real window 
 
 - [x] (2026-12-13 20:55Z) Inspected history, preserved the dirty main checkout, created codex/mdb-m4.5-visual-fidelity from local refinement 4a06cd399ff8eed3fe074ff96733b225e8f29f32. No newer local descendant. Inspected all reference panels, 24 old captures, platform PNGs and sampled all three MP4s.
 - [x] (2026-12-13 20:57Z) Rebuilt the installed C consumer and packaged Java 17 profile. Both fixtures, projection, bridge tests and surface smoke passed.
-- [ ] Compare baseline to modular sources and measure the baseline.
-- [ ] Select and verify shared type, measurements, primitives and deterministic states.
+- [x] (2026-12-13 20:59Z) Recorded 13 baseline states per language and eight measurements with readback disabled (5f8d6a4).
+- [x] (2026-12-13 21:01Z) Tested three named Montserrat faces and Roboto in C and Java. Added the optional demo font bundle (3fc49db).
+- [x] (2026-12-13 21:03Z) Supervisor separated Java (d83e5b3), 13/13 PNGs identical.
+- [x] (2026-12-13 21:07Z) Luna structure 2e606a0 completed the C split. All 13 C frames identical. Combined diff -qr of baseline and build/split was empty.
+- [x] (2026-12-13 21:09Z) Supervisor verified shared type, outline geometry, bounded metrics/layout caches and timelines at 0bf5b72. Confirmed both fixtures, 14/14 headless tests.
+- [x] (2026-12-13 21:10Z) Assigned disjoint implementations after 0bf5b72. Local model list and explicit spawn parameters confirm gpt-6-luna, xhigh on all four workers.
 - [ ] Implement, review and correct Q1–8, D1–6, G1–8.
 - [ ] Compare both languages, capture stills and movies, run tests and reconcile the Editorial Report.
 
@@ -30,6 +34,8 @@ The older Quotes midpoint puts the fixed footer across the moving plot. The old 
 - Decision: Use the requested Gallery phase, sampled palette and Montserrat evaluation in place of older handoff suggestions. Keep the numeric data contract, scale and controls. Rationale: the current brief explicitly supersedes those visual choices. Date/Author: 2026-12-13 supervisor.
 - Decision: Use the logical-commits and validate-headers skills from the M2 depot checkout with this repository's scripts/check_copyright.py and LGPL headers. Rationale: depot-specific MIT headers conflict with this project's validator. Date/Author: 2026-12-13 supervisor.
 
+- Decision: Register each physical Montserrat variant under its own OFL derivative family, keeping glyph outlines intact. Rationale: the existing selector requests upright 400 or 700. Family selection exposes the intended italic and heavier shapes without any new API. Date/Author: 2026-12-13 supervisor.
+
 ## Context and Orientation
 
 From the repository root, examples/mdb-m4.5/demos/c/main.c and examples/mdb-m4.5/demos/java/com/totalcross/mdb/demo/MdbDemos.java drive the Board callback, acquire a Magic frame and draw with Doodle. Java uses the matched ABI-2 bridge (the interface shared by Java and native code). The former monoliths contain simulation, UI and fixture checks. Split by application while keeping host, measurements and timing shared. The installed consumer must find only package targets. Keep every previous artifact intact.
@@ -37,6 +43,10 @@ From the repository root, examples/mdb-m4.5/demos/c/main.c and examples/mdb-m4.5
 ## Measured visual specification and task ledger
 
 Coordinates are logical units, rectangles are x,y,width,height. Color values are sRGB, sampled as interior 7 by 7 medians. Text sizes are starting points. Compare visible ink and measured advances. Source images are plans/references/mdb-{quotes,dashboard,gallery}-mockup.png. The supervisor owns selection, shared code, integration, validation and all visual decisions. Each application owner handles both languages after the structural and typography gates. Tasks below are separate acceptance checks.
+
+Luna quotes owns Q1–8 in c/quotes.c, java/com/totalcross/mdb/demo/Quotes.java and assets/quotes-fixture.txt below examples/mdb-m4.5/demos. Luna dashboard owns D1–6 in c/dashboard.c and Dashboard.java. Luna gallery owns G1–8 in c/gallery.c, Gallery.java and the pixel landscape and generator. Each tests against the same installed prefix in separate build/worker-<scene> directories. The supervisor reviews frames, integrates commits on the same branch and owns all shared edits.
+
+The first typography review at 0bf5b72 rejected the temporary Soybeans collision (blocking, fit with a seven-unit gap), mixed gauge scale weights (significant, both Bold) and frontmost yellow plus hidden clipping (significant, restore measured layers). Those interim frames are preserved as foundations. The next gate is paired visual review per application.
 
 ### Quotes
 
@@ -81,6 +91,8 @@ Run both apps at 2x with matching clocks. Read the stills against each reference
 Use a fresh output directory for trials. Rerun scripts/m45/build.sh demos after source edits. Repeat the full build for library changes. Recover the original via a separate checkout of the starting hash. Never replace prior evidence directories.
 
 ## Artifacts and Notes
+
+Checkpoint 47e27d4 established the measured brief. The supervisor selected Bold for ordinary labels, ExtraBold for strong emphasis and ExtraBold Italic for Doodle after the actual render in type-study.png. At 50 units Quotes advanced 160.40 in Roboto and 189.15 in MDB Bold. At 62 Doodle advanced 195.29 in Roboto and 235.91 in MDB ExtraBoldItalic. C and Java agreed to two decimals in all 16 measurements. The structural worker runs gpt-6-luna with xhigh reasoning and owns the C extraction only.
 
 New evidence belongs only in artifacts/mdb-m4.5-visual-fidelity. Record revisions, rejected output and remaining tasks here.
 
