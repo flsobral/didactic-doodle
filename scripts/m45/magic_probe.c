@@ -26,7 +26,10 @@ MagicResult magic_context_begin_frame(MagicContext *context, MagicFrame **frame)
 MagicResult magic_context_end_frame(MagicContext *context, MagicFrame *frame) {
     uint64_t drawn = nanos();
     const char *path = getenv("MDB_PIXELS");
-    if (path) {
+    static unsigned tick;
+    ++tick;
+    const char *snapshot = getenv("MDB_SNAPSHOT");
+    if (path && (!snapshot || tick == strtoul(snapshot, NULL, 10))) {
         MagicCpuInterop cpu = {sizeof(cpu), MAGIC_ABI_VERSION};
         if (magic_frame_query_interop(frame, MAGIC_INTEROP_CPU, MAGIC_ABI_VERSION,
                                       &cpu, sizeof(cpu)) != MAGIC_OK) abort();

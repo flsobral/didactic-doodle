@@ -13,7 +13,8 @@ if [[ ${1:-} != demos ]]; then
     -DPNG_LIBRARY=/opt/homebrew/lib/libpng.a -DBOARD_BACKEND=SDL2 -DMAGIC_BACKEND=CPU \
     -DDOODLE_RENDERER=SKIA -DDOODLE_SKIA_ROOT="$skia" -DMDB_BUILD_JNI=ON \
     -DMDB_JNI_GENERATED_DIR="$PWD/build/mdb-jvm/generated" -DMDB_BUILD_TESTS=ON \
-    -DMDB_BUILD_EXAMPLES=OFF -DCMAKE_PROJECT_Magic_INCLUDE="$PWD/scripts/m45/probe.cmake"
+    -DMDB_BUILD_EXAMPLES=OFF -DCMAKE_PROJECT_Board_INCLUDE="$PWD/scripts/m45/input.cmake" \
+    -DCMAKE_PROJECT_Magic_INCLUDE="$PWD/scripts/m45/probe.cmake"
   cmake --build "$b/native" --parallel
   cmake --install "$b/native" --prefix "$b/install"
   mkdir -p "$b/resources/META-INF/mdb/display"
