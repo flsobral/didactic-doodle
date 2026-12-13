@@ -16,14 +16,17 @@ import java.util.List;
 public final class MdbDemos {
     static final int GALLERY=0, DASHBOARD=1, QUOTES=2;
     static final int NONE=0, G_CLIP=1, G_PAUSE=2, D_PAUSE=3, D_MODE=4, D_RESET=5, Q_BASE=20, Q_CLOSE=30, Q_BACKDROP=31;
-    static final int PAPER=0xFFF5F2EA, NAVY=0xFF203960, DARK=0xFF142743, MINT=0xFF83D5BF,
-        GOLD=0xFFF4C96D, CORAL=0xFFF1806A, WHITE=0xFFFFFFFF, PALE=0xFFE3EBF4, MUTED=0xFF8090A2,
+    static final int PAPER=0xFFF6F2E9, NAVY=0xFF203960, DARK=0xFF0E243D, MINT=0xFF7FD8BB,
+        GOLD=0xFFF9C960, CORAL=0xFFEC7964, WHITE=0xFFFFFFFF, PALE=0xFFE3EBF4, MUTED=0xFF8090A2,
         GREEN=0xFF14815D, RED=0xFFC84D3C, CARD=0xFFFFFCF5;
 
     static final class Product {
         final String name; final float[] points;
         Product(String name,float[] points){this.name=name;this.points=points;}
     }
+    static final int Q_MENU = 32, G_TAB = 40;
+    boolean menuOpen, keyboardFocus;
+    int galleryTab;
     final MdbSession session;
     final MdbImage image;
     final int scene;
@@ -116,6 +119,7 @@ public final class MdbDemos {
         if (sequence != null) {
             if (sequence.equals("dashboard") && scene == DASHBOARD) captureSequence = 1;
             else if (sequence.equals("quotes") && scene == QUOTES) captureSequence = 2;
+            else if (sequence.equals("gallery") && scene == GALLERY) captureSequence = 3;
             else throw new IllegalArgumentException("unsupported MDB_CAPTURE_SEQUENCE="+sequence+" for scene "+scene);
         }
         switch (state) {
@@ -123,6 +127,9 @@ public final class MdbDemos {
             case "quotes-coffee-mid" -> { focusedProduct=0; selectedProduct=0; sheetProgress=.75f; }
             case "quotes-coffee-open" -> { focusedProduct=0; selectedProduct=0; sheetProgress=1; }
             case "quotes-cocoa-open" -> { focusedProduct=1; selectedProduct=1; sheetProgress=1; }
+            case "quotes-corn-open" -> { focusedProduct=selectedProduct=2; sheetProgress=1; }
+            case "quotes-soybeans-open" -> { focusedProduct=selectedProduct=3; sheetProgress=1; }
+            case "dashboard-red" -> seconds=35;
             case "dashboard-33" -> seconds=33;
             case "dashboard-0" -> { seconds=0; paused=false; testMode=false; modeStart=0; modePressure=0; }
             case "dashboard-paused" -> { seconds=33; paused=true; }
@@ -130,7 +137,12 @@ public final class MdbDemos {
             case "gallery-0" -> seconds=0;
             case "gallery-1" -> seconds=1;
             case "gallery-2", "gallery-clip-off" -> seconds=2;
-            case "gallery-4" -> seconds=0;
+            case "gallery-4" -> seconds=4;
+            case "gallery-0.5" -> seconds=.5;
+            case "gallery-1.5" -> seconds=1.5;
+            case "gallery-2.5" -> seconds=2.5;
+            case "gallery-3" -> seconds=3;
+            case "gallery-3.5" -> seconds=3.5;
             default -> throw new IllegalArgumentException("unknown MDB_CAPTURE_STATE="+state);
         }
         if (state.equals("gallery-clip-off")) clipEnabled=false;
@@ -139,6 +151,7 @@ public final class MdbDemos {
         if(e.type==MdbEvent.QUIT){close();return;}
         if(e.type==MdbEvent.POINTER_MOVE||e.type==MdbEvent.POINTER_DOWN||e.type==MdbEvent.POINTER_UP){if (viewport.sx <= 0) {pressedTarget=NONE;return;} pointerX=(e.x-viewport.tx)/viewport.sx;pointerY=(e.y-viewport.ty)/viewport.sy;pointerValid=true;}
         if(e.type==MdbEvent.POINTER_DOWN&&e.button==1){
+            keyboardFocus=false;
             pressedTarget=targetAt(pointerX,pointerY,now);
             pressedPointer=e.pointerId;
         }
@@ -150,7 +163,13 @@ public final class MdbDemos {
             keyDown(e.keyCode,now);
         }
     }
-    void keyDown(int key,long now){if(key==27){if(scene==QUOTES&&quotesScene.sheetVisible()){focusedProduct=selectedProduct;quotesScene.requestSheet(false,now);}else close();return;}
+    void keyDown(int key,long now){
+        if (scene == QUOTES) {
+            keyboardFocus = true;
+            if (menuOpen && key == 27) { menuOpen=false; return; }
+            if (key == 13 || key == 32) menuOpen=false;
+        }
+        if(key==27){if(scene==QUOTES&&quotesScene.sheetVisible()){focusedProduct=selectedProduct;quotesScene.requestSheet(false,now);}else close();return;}
         if(scene==GALLERY&&(key=='c'||key=='C')){clipEnabled=!clipEnabled;return;}
         if((scene==GALLERY||scene==DASHBOARD)&&key==32){advanceClock(now);paused=!paused;return;}
         if(scene==DASHBOARD&&(key=='m'||key=='M')){dashboardScene.toggleMode(now);return;}
@@ -159,21 +178,32 @@ public final class MdbDemos {
         if(scene==QUOTES&&!quotesScene.sheetVisible()&&(key==40||key==1073741905)){focusedProduct=(focusedProduct+1)%4;return;}
         if(scene==QUOTES&&(key==13||key==32)&&!quotesScene.sheetVisible()){selectedProduct=focusedProduct;quotesScene.requestSheet(true,now);return;}
         if(scene==QUOTES&&key==13&&quotesScene.sheetVisible()){focusedProduct=selectedProduct;quotesScene.requestSheet(false,now);}}
-    void activate(int target,long now){switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->dashboardScene.toggleMode(now);case D_RESET->{dashboardScene.resetDashboard(now);}case Q_CLOSE,Q_BACKDROP->{focusedProduct=selectedProduct;quotesScene.requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;quotesScene.requestSheet(true,now);}}}}
+    void activate(int target,long now){
+        if (scene == GALLERY && target >= G_TAB && target < G_TAB+5) {
+            galleryTab = target-G_TAB;
+            return;
+        }
+        if (target == Q_MENU) { menuOpen = !menuOpen; return; }
+        if (target != NONE) menuOpen = false;
+        switch(target){case G_CLIP->clipEnabled=!clipEnabled;case G_PAUSE,D_PAUSE->{advanceClock(now);paused=!paused;}case D_MODE->dashboardScene.toggleMode(now);case D_RESET->{dashboardScene.resetDashboard(now);}case Q_CLOSE,Q_BACKDROP->{focusedProduct=selectedProduct;quotesScene.requestSheet(false,now);}default->{if(target>=Q_BASE&&target<Q_BASE+4){selectedProduct=target-Q_BASE;focusedProduct=selectedProduct;quotesScene.requestSheet(true,now);}}}}
     void advanceCaptureSequence(long now) {
         if (captureSequence == 0) return;
         if (captureSequenceStarted == 0) { captureSequenceStarted = now; return; }
         double elapsed=(now-captureSequenceStarted)/1_000_000_000.0;
-        if (captureSequence == 1) {
-            if (captureSequenceStep == 0 && elapsed >= 5.5) { activate(D_PAUSE,now); captureSequenceStep=1; }
-            else if (captureSequenceStep == 1 && elapsed >= 6.6) { activate(D_PAUSE,now); captureSequenceStep=2; }
-            else if (captureSequenceStep == 2 && elapsed >= 8.8) { activate(D_PAUSE,now); captureSequenceStep=3; }
-            else if (captureSequenceStep == 3 && elapsed >= 9.1) { activate(D_RESET,now); captureSequenceStep=4; }
-        } else if (captureSequence == 2) {
-            if (captureSequenceStep == 0 && elapsed >= 3.0) { activate(Q_BACKDROP,now); captureSequenceStep=1; }
-            else if (captureSequenceStep == 1 && elapsed >= 4.2) { activate(Q_BASE+1,now); captureSequenceStep=2; }
-        }
+        Cue[] sequence = TIMELINES[captureSequence];
+        if (captureSequenceStep < sequence.length && elapsed >= sequence[captureSequenceStep].at)
+            activate(sequence[captureSequenceStep++].target, now);
     }
+    private record Cue(double at, int target) {}
+    private static final Cue[][] TIMELINES = {
+        {},
+        {new Cue(3.8,D_PAUSE), new Cue(4.9,D_PAUSE), new Cue(6,D_MODE),
+         new Cue(8.9,D_MODE), new Cue(10,D_PAUSE), new Cue(10.6,D_RESET)},
+        {new Cue(1.2,Q_BASE), new Cue(3.6,Q_BACKDROP), new Cue(4.2,Q_BASE+1),
+         new Cue(6.4,Q_CLOSE), new Cue(7,Q_BASE+2), new Cue(8.7,Q_BACKDROP),
+         new Cue(9.3,Q_BASE+3), new Cue(11.2,Q_CLOSE)},
+        {new Cue(8.1,G_PAUSE), new Cue(8.6,G_CLIP), new Cue(10,G_CLIP), new Cue(10.5,G_PAUSE)}
+    };
     int targetAt(float x,float y,long now) {
         return switch (scene) {
             case GALLERY -> galleryScene.targetAt(x,y);
@@ -189,17 +219,67 @@ public final class MdbDemos {
     static void round(MdbFrame f,float x,float y,float w,float h,float r,int c){f.drawRoundRect(x,y,w,h,r,c);}
     static void circle(MdbFrame f,float x,float y,float r,int c){f.drawRoundRect(x-r,y-r,r*2,r*2,r,c);}
     static void line(MdbFrame f,float x1,float y1,float x2,float y2,float width,int c){f.drawLine(x1,y1,x2,y2,width,c);}
+    // Two closed contours joined by a retraced edge give an even-odd hollow ring.
+    static float[] ring(float w, float h, float radius, float stroke) {
+        float[] xy = new float[2 * (4 * 13 + 1) * 2];
+        int index = 0;
+        for (int side=0; side<2; ++side) {
+            int first = index;
+            float offset = side == 0 ? stroke/2 : -stroke/2;
+            float r = Math.max(0, radius+offset);
+            for (int corner=0; corner<4; ++corner) {
+                float cx = (corner==0 || corner==3 ? 1 : -1)*(w/2+offset-r);
+                float cy = (corner<2 ? 1 : -1)*(h/2+offset-r);
+                for (int i=0; i<=12; ++i) {
+                    double a = (corner*12+i)*Math.PI/24;
+                    xy[index++] = cx+r*(float)Math.cos(a);
+                    xy[index++] = cy+r*(float)Math.sin(a);
+                }
+            }
+            xy[index++] = xy[first];
+            xy[index++] = xy[first+1];
+        }
+        return xy;
+    }
+
     static void outlineRoundRect(MdbFrame f,float x,float y,float w,float h,
-                                         float r,float width,int c,int background){
-        float half=width*0.5f;
-        round(f,x-half,y-half,w+width,h+width,r+half,c);
-        round(f,x+half,y+half,w-width,h-width,Math.max(0,r-half),background);
+                                 float r,float width,int c,int ignored){
+        float[] shape = ring(w,h,r,width);
+        f.save();
+        f.translate(x+w/2,y+h/2);
+        f.fillPolygon(shape,0,shape.length/2,c);
+        f.restore();
     }
     static void label(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawLabel(s,x,baseline,size,c);}
     static void center(MdbFrame f,String s,float x,float baseline,float size,int c){label(f,s,x-f.measureText(s,size)/2,baseline,size,c);}
-    static void bold(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawText(s,x,baseline,"Roboto",size,700,c);}
-    void centerBold(MdbFrame f,String s,float x,float baseline,float size,int c){bold(f,s,x-session.measureText(s,"Roboto",size,700)/2,baseline,size,c);}
-    void boldRight(MdbFrame f,String s,float right,float baseline,float size,int c){bold(f,s,right-session.measureText(s,"Roboto",size,700),baseline,size,c);}
+    static final String BOLD="MDB Bold", HEAVY="MDB ExtraBold", ITALIC="MDB ExtraBoldItalic";
+    private record Metric(String text, String face, float size, float width) {}
+    private final Metric[] metrics = new Metric[128];
+    private int nextMetric;
+
+    float advance(String text, String face, float size) {
+        for (Metric entry : metrics) {
+            if (entry == null) break;
+            if (entry.size == size && entry.text.equals(text) && entry.face.equals(face)) return entry.width;
+        }
+        float width = session.measureText(text,face,size,700);
+        metrics[nextMetric] = new Metric(text,face,size,width);
+        nextMetric = (nextMetric+1) % metrics.length;
+        return width;
+    }
+
+    static void bold(MdbFrame f,String s,float x,float baseline,float size,int c){
+        f.drawText(s,x,baseline,BOLD,size,700,c);
+    }
+    static void heavy(MdbFrame f,String s,float x,float baseline,float size,int c){
+        f.drawText(s,x,baseline,HEAVY,size,700,c);
+    }
+    void centerBold(MdbFrame f,String s,float x,float baseline,float size,int c){
+        bold(f,s,x-advance(s,BOLD,size)/2,baseline,size,c);
+    }
+    void boldRight(MdbFrame f,String s,float right,float baseline,float size,int c){
+        bold(f,s,right-advance(s,BOLD,size),baseline,size,c);
+    }
 
     record Viewport(float sx,float sy,float tx,float ty){
         static Viewport fit(float w,float h,float dw,float dh){float s=Math.min(w/dw,h/dh);return new Viewport(s,s,(w-dw*s)/2,(h-dh*s)/2);}

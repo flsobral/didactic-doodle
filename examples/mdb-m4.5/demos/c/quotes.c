@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { QUOTE_TARGET_BASE=20,QUOTE_TARGET_CLOSE=30,QUOTE_TARGET_BACKDROP=31 };
+
 
 static void quotes_sheet_progress(MdbDemo *d,uint64_t now) {
     if(!d->sheet_animating) return;
@@ -187,8 +187,13 @@ void quotes_draw(MdbDemo *d,DoodleCanvas *c,uint64_t now) { quotes_draw_list(d,c
 int quotes_target_at(MdbDemo *d,float x,float y,uint64_t now){if(d->sheet_animating)quotes_sheet_progress(d,now);if(!demo_inside(x,y,0,0,432,768))return TARGET_NONE;if(quotes_sheet_is_visible(d)){float top=quotes_sheet_top(d->sheet_progress);if(y<top)return QUOTE_TARGET_BACKDROP;if(demo_inside(x,y,372,top+18,48,48))return QUOTE_TARGET_CLOSE;return TARGET_NONE;}for(int i=0;i<4;i++)if(demo_inside(x,y,12,quotes_row_y(i),408,94))return QUOTE_TARGET_BASE+i;return TARGET_NONE;}
 void quotes_activate(MdbDemo *d,int target,uint64_t now){if(target>=QUOTE_TARGET_BASE&&target<QUOTE_TARGET_BASE+4){d->selected_product=target-QUOTE_TARGET_BASE;d->focused_product=d->selected_product;quotes_sheet_request(d,1,now);}else if(target==QUOTE_TARGET_CLOSE||target==QUOTE_TARGET_BACKDROP){d->focused_product=d->selected_product;quotes_sheet_request(d,0,now);}}
 int quotes_key_down(MdbDemo *d,int key,uint64_t now){if(key==27){if(quotes_sheet_is_visible(d)){d->focused_product=d->selected_product;quotes_sheet_request(d,0,now);return 1;}return 0;}if(!quotes_sheet_is_visible(d)&&(key==38||key==1073741906)){d->focused_product=(d->focused_product+3)%4;return 1;}if(!quotes_sheet_is_visible(d)&&(key==40||key==1073741905)){d->focused_product=(d->focused_product+1)%4;return 1;}if((key==13||key==32)&&!quotes_sheet_is_visible(d)){d->selected_product=d->focused_product;quotes_sheet_request(d,1,now);return 1;}if(key==13&&quotes_sheet_is_visible(d)){d->focused_product=d->selected_product;quotes_sheet_request(d,0,now);return 1;}return 0;}
-int quotes_apply_capture_state(MdbDemo *d,const char *state){if(!strncmp(state,"quotes-",7)){if(!strcmp(state,"quotes-list")){d->focused_product=0;d->selected_product=-1;}else if(!strcmp(state,"quotes-coffee-mid")){d->focused_product=0;d->selected_product=0;d->sheet_progress=.75f;}else if(!strcmp(state,"quotes-coffee-open")){d->focused_product=0;d->selected_product=0;d->sheet_progress=1;}else if(!strcmp(state,"quotes-cocoa-open")){d->focused_product=1;d->selected_product=1;d->sheet_progress=1;}else return 0;return 1;}return 0;}
-void quotes_capture_action(MdbDemo *d,int action,uint64_t now){if(action==DEMO_CAPTURE_QUOTE_DISMISS)quotes_activate(d,QUOTE_TARGET_BACKDROP,now);else if(action==DEMO_CAPTURE_QUOTE_COCOA)quotes_activate(d,QUOTE_TARGET_BASE+1,now);}
+int quotes_apply_capture_state(MdbDemo *d,const char *state){
+    if (!strcmp(state,"quotes-corn-open") || !strcmp(state,"quotes-soybeans-open")) {
+        d->focused_product=d->selected_product=!strcmp(state,"quotes-corn-open") ? 2 : 3;
+        d->sheet_progress=1;
+        return 1;
+    }
+    if(!strncmp(state,"quotes-",7)){if(!strcmp(state,"quotes-list")){d->focused_product=0;d->selected_product=-1;}else if(!strcmp(state,"quotes-coffee-mid")){d->focused_product=0;d->selected_product=0;d->sheet_progress=.75f;}else if(!strcmp(state,"quotes-coffee-open")){d->focused_product=0;d->selected_product=0;d->sheet_progress=1;}else if(!strcmp(state,"quotes-cocoa-open")){d->focused_product=1;d->selected_product=1;d->sheet_progress=1;}else return 0;return 1;}return 0;}
 int quotes_verify_fixture(MdbDemo *d){const float finals[4]={1248.0f,542.3f,87.4f,136.8f};for(int i=0;i<4;i++)if(fabsf(d->products[i].points[29]-finals[i])>0.01f)return 0;return 1;}
 int quotes_verify(void) {
 #define CHECK(condition, message) do { if (!(condition)) { fprintf(stderr, "interaction verification failed: %s\n", message); return 0; } } while (0)

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { GALLERY_TARGET_CLIP=1, GALLERY_TARGET_PAUSE=2 };
+
 
 static float gallery_radius(double t) {
     const float phase=(float)fmod(t,4.0); float x;
@@ -64,7 +64,13 @@ void gallery_draw(MdbDemo *d,DoodleCanvas *c,uint64_t now) {
 int gallery_target_at(float x,float y){if(demo_inside(x,y,686,12,128,48))return GALLERY_TARGET_CLIP;if(demo_inside(x,y,826,12,108,48))return GALLERY_TARGET_PAUSE;return TARGET_NONE;}
 void gallery_activate(MdbDemo *d,int target,uint64_t now){if(target==GALLERY_TARGET_CLIP)d->clip_enabled=!d->clip_enabled;else if(target==GALLERY_TARGET_PAUSE){demo_advance_clock(d,now);d->paused=!d->paused;}}
 int gallery_key_down(MdbDemo *d,int key,uint64_t now){if(key=='c'||key=='C'){d->clip_enabled=!d->clip_enabled;return 1;}if(key==32){demo_advance_clock(d,now);d->paused=!d->paused;return 1;}return 0;}
-int gallery_apply_capture_state(MdbDemo *d,const char *state){if(!strncmp(state,"gallery-",8)){if(!strcmp(state,"gallery-0")||!strcmp(state,"gallery-4"))d->seconds=0;else if(!strcmp(state,"gallery-1"))d->seconds=1;else if(!strcmp(state,"gallery-2"))d->seconds=2;else if(!strcmp(state,"gallery-clip-off")){d->seconds=2;d->clip_enabled=0;}else return 0;return 1;}return 0;}
+int gallery_apply_capture_state(MdbDemo *d,const char *state){
+    const char *phases[]={"gallery-0","gallery-0.5","gallery-1","gallery-1.5","gallery-2",
+                          "gallery-2.5","gallery-3","gallery-3.5","gallery-4"};
+    for(int i=0;i<=8;++i) if (!strcmp(state,phases[i])) {d->seconds=i*0.5; return 1;}
+    if (!strcmp(state,"gallery-clip-off")) {d->seconds=2;d->clip_enabled=0;return 1;}
+    return 0;
+}
 int gallery_verify(void) {
 #define CHECK(condition, message) do { if (!(condition)) { fprintf(stderr, "interaction verification failed: %s\n", message); return 0; } } while (0)
     const uint64_t start = 1000000000ULL;

@@ -15,9 +15,11 @@
 enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
 enum { HISTORY_SAMPLES = 61 };
 enum { TARGET_NONE = 0 };
-enum { DEMO_CAPTURE_DASH_PAUSE=1, DEMO_CAPTURE_DASH_RESET=2, DEMO_CAPTURE_QUOTE_DISMISS=3, DEMO_CAPTURE_QUOTE_COCOA=4 };
-enum { PAPER = 0xFFF5F2EA, NAVY = 0xFF203960, NAVY_DARK = 0xFF142743,
-       MINT = 0xFF83D5BF, GOLD = 0xFFF4C96D, CORAL = 0xFFF1806A,
+enum { QUOTE_TARGET_BASE=20,QUOTE_TARGET_CLOSE=30,QUOTE_TARGET_BACKDROP=31 };
+enum { DASH_TARGET_PAUSE=1,DASH_TARGET_MODE=2,DASH_TARGET_RESET=3 };
+enum { GALLERY_TARGET_CLIP=1, GALLERY_TARGET_PAUSE=2 };
+enum { PAPER = 0xFFF6F2E9, NAVY = 0xFF203960, NAVY_DARK = 0xFF0E243D,
+       MINT = 0xFF7FD8BB, GOLD = 0xFFF9C960, CORAL = 0xFFEC7964,
        WHITE = 0xFFFFFFFF, PALE = 0xFFE3EBF4, INK = 0xFF203960,
        CARD = 0xFFFFFCF5, MUTED = 0xFF8090A2, GREEN = 0xFF14815D,
        RED = 0xFFC84D3C };
@@ -26,6 +28,8 @@ typedef struct MdbDemo {
     BoardBackend *backend; BoardApp *app; MagicContext *magic;
     DoodleRenderer *renderer; DoodleImage *image;
     int scene; int callback_error; int clip_enabled; int paused; int test_mode; int capture_freeze;
+    struct TextCache *text_cache;
+    int menu_open, keyboard_focus, gallery_tab;
     int frame_limit, frame_index;
     int capture_sequence; int capture_sequence_step;
     int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
@@ -62,7 +66,6 @@ int dashboard_target_at(float,float);
 void dashboard_activate(MdbDemo*,int,uint64_t);
 int dashboard_key_down(MdbDemo*,int,uint64_t);
 int dashboard_apply_capture_state(MdbDemo*,const char*);
-void dashboard_capture_action(MdbDemo*,int,uint64_t);
 int dashboard_verify_fixture(MdbDemo*);
 int dashboard_verify(void);
 void gallery_draw(MdbDemo*,DoodleCanvas*,uint64_t);
@@ -76,7 +79,6 @@ int quotes_target_at(MdbDemo*,float,float,uint64_t);
 void quotes_activate(MdbDemo*,int,uint64_t);
 int quotes_key_down(MdbDemo*,int,uint64_t);
 int quotes_apply_capture_state(MdbDemo*,const char*);
-void quotes_capture_action(MdbDemo*,int,uint64_t);
 int quotes_verify_fixture(MdbDemo*);
 int quotes_verify(void);
 int demo_scene_target_at(MdbDemo*,float,float,uint64_t);
@@ -84,6 +86,13 @@ void demo_scene_activate_target(MdbDemo*,int,uint64_t);
 int demo_scene_key_down(MdbDemo*,int,uint64_t);
 void demo_scene_draw(MdbDemo*,DoodleCanvas*,uint64_t);
 int demo_scene_apply_capture_state(MdbDemo*,const char*);
-void demo_scene_capture_action(MdbDemo*,int,uint64_t);
 int demo_scene_verify(void);
+#define BOLD "MDB Bold"
+#define HEAVY "MDB ExtraBold"
+#define ITALIC "MDB ExtraBoldItalic"
+enum { RING_POINTS=106, QUOTE_TARGET_MENU=32, GALLERY_TARGET_TAB=40 };
+void make_ring(DoodlePoint*,float,float,float,float);
+float face_advance(MdbDemo*,const char*,const char*,float);
+void face_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t,const char*);
+void heavy_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
 #endif

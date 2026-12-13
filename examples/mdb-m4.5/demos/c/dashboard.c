@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { DASH_TARGET_PAUSE=1,DASH_TARGET_MODE=2,DASH_TARGET_RESET=3 };
+
 
 static float dashboard_pressure_at(const MdbDemo *d,double t) {
     static const float normal[5]={3.2f,6.4f,9.2f,5.4f,1.8f};
@@ -121,8 +121,9 @@ void dashboard_draw(MdbDemo *d,DoodleCanvas *c) {
 int dashboard_target_at(float x,float y){if(demo_inside(x,y,12,398,252,68))return DASH_TARGET_PAUSE;if(demo_inside(x,y,274,398,252,68))return DASH_TARGET_MODE;if(demo_inside(x,y,536,398,252,68))return DASH_TARGET_RESET;return TARGET_NONE;}
 void dashboard_activate(MdbDemo *d,int target,uint64_t now){if(target==DASH_TARGET_PAUSE){demo_advance_clock(d,now);d->paused=!d->paused;}else if(target==DASH_TARGET_MODE)dashboard_toggle_mode(d,now);else if(target==DASH_TARGET_RESET)dashboard_reset(d,now);}
 int dashboard_key_down(MdbDemo *d,int key,uint64_t now){if(key==32||key=='m'||key=='M'||key=='r'||key=='R'){if(key==32){demo_advance_clock(d,now);d->paused=!d->paused;}else if(key=='m'||key=='M')dashboard_toggle_mode(d,now);else dashboard_reset(d,now);return 1;}return 0;}
-int dashboard_apply_capture_state(MdbDemo *d,const char *state){if(!strncmp(state,"dashboard-",10)){if(!strcmp(state,"dashboard-33"))d->seconds=33;else if(!strcmp(state,"dashboard-0")){d->seconds=0;d->paused=0;d->test_mode=0;d->mode_start=0;d->mode_pressure=0;}else if(!strcmp(state,"dashboard-paused")){d->seconds=33;d->paused=1;}else if(!strcmp(state,"dashboard-reset-paused")){d->seconds=0;d->paused=1;}else return 0;return 1;}return 0;}
-void dashboard_capture_action(MdbDemo *d,int action,uint64_t now){if(action==DEMO_CAPTURE_DASH_PAUSE)dashboard_activate(d,DASH_TARGET_PAUSE,now);else if(action==DEMO_CAPTURE_DASH_RESET)dashboard_activate(d,DASH_TARGET_RESET,now);}
+int dashboard_apply_capture_state(MdbDemo *d,const char *state){
+    if (!strcmp(state,"dashboard-red")) {d->seconds=35;return 1;}
+    if(!strncmp(state,"dashboard-",10)){if(!strcmp(state,"dashboard-33"))d->seconds=33;else if(!strcmp(state,"dashboard-0")){d->seconds=0;d->paused=0;d->test_mode=0;d->mode_start=0;d->mode_pressure=0;}else if(!strcmp(state,"dashboard-paused")){d->seconds=33;d->paused=1;}else if(!strcmp(state,"dashboard-reset-paused")){d->seconds=0;d->paused=1;}else return 0;return 1;}return 0;}
 int dashboard_verify_fixture(MdbDemo *d){const float expected[5]={0,4,6.4f,8,12};for(int i=0;i<5;i++){d->test_mode=1;float got=dashboard_pressure_at(d,0.65+2.0*i);int lit=dashboard_pressure_tenths(got)/4;int want=(int)(expected[i]*2.5f);if(fabsf(got-expected[i])>0.001f||lit!=want)return 0;}return dashboard_pressure_tenths(6.36f)==64&&dashboard_pressure_tenths(6.36f)/4==16;}
 int dashboard_verify(void) {
 #define CHECK(condition, message) do { if (!(condition)) { fprintf(stderr, "interaction verification failed: %s\n", message); return 0; } } while (0)

@@ -48,33 +48,108 @@ void centered(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,float baselin
         doodle_text_layout_release(layout);
     } else d->callback_error=1;
 }
-void weighted_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
-                           float baseline,float size,uint32_t col,uint32_t weight) {
-    DoodleTextLayout *layout=NULL;
-    DoodleResult result=doodle_text_layout_create_weighted(d->renderer,text,
-        (DoodleTextStyle){demo_color(col),size,"Roboto"},weight,&layout);
-    if(result!=DOODLE_OK){d->callback_error=1;return;}
-    result=doodle_canvas_draw_text_layout(c,layout,x,baseline);
-    if(result!=DOODLE_OK)d->callback_error=1;
-    doodle_text_layout_release(layout);
+/* Retain immutable Doodle layouts on this renderer only. */
+typedef struct TextEntry {
+    char text[80];
+    const char *face;
+    float size, advance;
+    uint32_t ink;
+    DoodleTextLayout *layout;
+} TextEntry;
+struct TextCache { TextEntry entries[128]; unsigned next; };
+
+static void release_text(MdbDemo *d) {
+    if (!d->text_cache) return;
+    for (unsigned i=0; i<128; ++i)
+        if (d->text_cache->entries[i].layout)
+            doodle_text_layout_release(d->text_cache->entries[i].layout);
+    free(d->text_cache);
 }
-void bold_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
-                       float baseline,float size,uint32_t col) {
-    weighted_label(d,c,text,x,baseline,size,col,700U);
-}
-float weighted_advance(MdbDemo *d,const char *text,float size,uint32_t weight) {
+
+static TextEntry *text_entry(MdbDemo *d,const char *text,const char *face,float size,uint32_t ink) {
+    if (!d->text_cache) d->text_cache=calloc(1,sizeof(*d->text_cache));
+    if (!d->text_cache || strlen(text)>=sizeof(d->text_cache->entries[0].text)) {
+        d->callback_error=1;
+        return NULL;
+    }
+    struct TextCache *cache=d->text_cache;
+    for (unsigned i=0; i<128; ++i) {
+        TextEntry *e=&cache->entries[i];
+        if (!e->layout) break;
+        if (e->size==size && e->ink==ink && !strcmp(e->face,face) && !strcmp(e->text,text))
+            return e;
+    }
     DoodleTextLayout *layout=NULL;
     DoodleTextMetrics metrics={sizeof(metrics),DOODLE_ABI_VERSION};
-    DoodleResult result=doodle_text_layout_create_weighted(d->renderer,text,
-        (DoodleTextStyle){demo_color(NAVY),size,"Roboto"},weight,&layout);
-    if(result==DOODLE_OK){result=doodle_text_layout_query_metrics(layout,DOODLE_ABI_VERSION,&metrics);doodle_text_layout_release(layout);}
-    if(result!=DOODLE_OK)d->callback_error=1;
-    return metrics.advance;
+    DoodleTextStyle style={demo_color(ink),size,face};
+    if (doodle_text_layout_create_weighted(d->renderer,text,style,700,&layout)!=DOODLE_OK ||
+        doodle_text_layout_query_metrics(layout,DOODLE_ABI_VERSION,&metrics)!=DOODLE_OK) {
+        if (layout) doodle_text_layout_release(layout);
+        d->callback_error=1;
+        return NULL;
+    }
+    TextEntry *e=&cache->entries[cache->next++ % 128];
+    if (e->layout) doodle_text_layout_release(e->layout);
+    strcpy(e->text,text);
+    e->face=face;
+    e->size=size;
+    e->ink=ink;
+    e->advance=metrics.advance;
+    e->layout=layout;
+    return e;
+}
+
+float face_advance(MdbDemo *d,const char *text,const char *face,float size) {
+    TextEntry *e=text_entry(d,text,face,size,NAVY);
+    return e ? e->advance : 0;
+}
+void face_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,float baseline,
+                float size,uint32_t col,const char *face) {
+    TextEntry *e=text_entry(d,text,face,size,col);
+    if (!e || doodle_canvas_draw_text_layout(c,e->layout,x,baseline)!=DOODLE_OK)
+        d->callback_error=1;
+}
+void bold_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
+                float baseline,float size,uint32_t col) {
+    face_label(d,c,text,x,baseline,size,col,BOLD);
+}
+void heavy_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
+                 float baseline,float size,uint32_t col) {
+    face_label(d,c,text,x,baseline,size,col,HEAVY);
+}
+void weighted_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
+                    float baseline,float size,uint32_t col,uint32_t weight) {
+    (void)weight;
+    bold_label(d,c,text,x,baseline,size,col);
+}
+float weighted_advance(MdbDemo *d,const char *text,float size,uint32_t weight) {
+    (void)weight;
+    return face_advance(d,text,BOLD,size);
 }
 void centered_bold(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,
-                          float baseline,float size,uint32_t col) {
-    bold_label(d,c,text,cx-weighted_advance(d,text,size,700U)*0.5f,baseline,size,col);
+                   float baseline,float size,uint32_t col) {
+    TextEntry *e=text_entry(d,text,BOLD,size,col);
+    if (!e || doodle_canvas_draw_text_layout(c,e->layout,cx-e->advance/2,baseline)!=DOODLE_OK)
+        d->callback_error=1;
 }
+
+// A retraced edge between two contours allows the interior to show through.
+void make_ring(DoodlePoint *points,float w,float h,float radius,float stroke) {
+    for (int side=0;side<2;++side) {
+        DoodlePoint *first=points;
+        float offset=side==0?stroke/2:-stroke/2, r=fmaxf(0,radius+offset);
+        for (int corner=0;corner<4;++corner) {
+            float cx=(corner==0||corner==3?1:-1)*(w/2+offset-r);
+            float cy=(corner<2?1:-1)*(h/2+offset-r);
+            for (int i=0;i<=12;++i) {
+                double a=(corner*12+i)*3.141592653589793/24;
+                *points++=(DoodlePoint){cx+r*(float)cos(a),cy+r*(float)sin(a)};
+            }
+        }
+        *points++=*first;
+    }
+}
+
 int demo_inside(float x,float y,float left,float top,float w,float h) {
     return x>=left && y>=top && x<=left+w && y<=top+h;
 }
@@ -110,12 +185,14 @@ static int load_quotes(MdbDemo *d,const char *path) {
     }
     fclose(f); return n==4;
 }
-static int register_roboto(const char *regular_path, const char *bold_path) {
+static int register_fonts(const char *assets) {
 #ifdef __APPLE__
-    const char *paths[2]={regular_path,bold_path};
-    for(int i=0;i<2;i++) {
+    const char *names[]={"Roboto-Regular","Roboto-Bold","MDB-Bold","MDB-ExtraBold","MDB-ExtraBoldItalic"};
+    for(size_t i=0;i<sizeof(names)/sizeof(names[0]);i++) {
+        char path[1024];
+        if (snprintf(path,sizeof(path),"%s/%s.ttf",assets,names[i]) >= (int)sizeof(path)) return 0;
         CFURLRef url=CFURLCreateFromFileSystemRepresentation(kCFAllocatorDefault,
-            (const UInt8*)paths[i],(CFIndex)strlen(paths[i]),false);
+            (const UInt8*)path,(CFIndex)strlen(path),false);
         if(!url)return 0;
         CFErrorRef error=NULL;
         Boolean registered=CTFontManagerRegisterFontsForURL(url,kCTFontManagerScopeProcess,&error);
@@ -124,7 +201,7 @@ static int register_roboto(const char *regular_path, const char *bold_path) {
     }
     return 1;
 #else
-    (void)regular_path;(void)bold_path;return 1;
+    (void)assets;return 1;
 #endif
 }
 
@@ -199,10 +276,7 @@ int demo_scene_apply_capture_state(MdbDemo *d,const char *state) {
     if(d->scene==SCENE_DASHBOARD)return dashboard_apply_capture_state(d,state);
     return quotes_apply_capture_state(d,state);
 }
-void demo_scene_capture_action(MdbDemo *d,int action,uint64_t now) {
-    if(d->scene==SCENE_DASHBOARD)dashboard_capture_action(d,action,now);
-    else if(d->scene==SCENE_QUOTES)quotes_capture_action(d,action,now);
-}
+
 int demo_scene_verify(void) {
     return gallery_verify()&&dashboard_verify()&&quotes_verify();
 }
@@ -222,6 +296,7 @@ static void on_event(void *data,const BoardEvent *e) {
     if (e->type == BOARD_EVENT_POINTER_CANCEL || e->type == BOARD_EVENT_FOCUS)
         d->pressed_target = TARGET_NONE;
     if (e->type == BOARD_EVENT_POINTER_DOWN && e->data.pointer.button == BOARD_POINTER_BUTTON_LEFT) {
+        d->keyboard_focus=0;
         d->pressed_target = demo_scene_target_at(d, d->pointer_x, d->pointer_y, e->timestamp_ns);
         d->pressed_pointer = e->data.pointer.pointer_id;
     }
@@ -229,6 +304,7 @@ static void on_event(void *data,const BoardEvent *e) {
         demo_scene_activate_target(d,t,e->timestamp_ns);
     }d->pressed_target=TARGET_NONE;}
     if(e->type==BOARD_EVENT_KEY_DOWN&&!e->data.key.repeat){int k=e->data.key.key;
+        d->keyboard_focus=1;
         if(k==27){if(!demo_scene_key_down(d,k,e->timestamp_ns))board_app_request_quit(d->app);}
         else (void)demo_scene_key_down(d,k,e->timestamp_ns);
     }
@@ -237,14 +313,21 @@ static void advance_capture_sequence(MdbDemo *d,uint64_t now) {
     if(!d||!d->capture_sequence)return;
     if(!d->capture_sequence_started_ns){d->capture_sequence_started_ns=now;return;}
     const double elapsed=(double)(now-d->capture_sequence_started_ns)/1000000000.0;
-    if(d->capture_sequence==1){
-        if(d->capture_sequence_step==0&&elapsed>=5.5){demo_scene_capture_action(d,DEMO_CAPTURE_DASH_PAUSE,now);d->capture_sequence_step=1;}
-        else if(d->capture_sequence_step==1&&elapsed>=6.6){demo_scene_capture_action(d,DEMO_CAPTURE_DASH_PAUSE,now);d->capture_sequence_step=2;}
-        else if(d->capture_sequence_step==2&&elapsed>=8.8){demo_scene_capture_action(d,DEMO_CAPTURE_DASH_PAUSE,now);d->capture_sequence_step=3;}
-        else if(d->capture_sequence_step==3&&elapsed>=9.1){demo_scene_capture_action(d,DEMO_CAPTURE_DASH_RESET,now);d->capture_sequence_step=4;}
-    }else if(d->capture_sequence==2){
-        if(d->capture_sequence_step==0&&elapsed>=3.0){demo_scene_capture_action(d,DEMO_CAPTURE_QUOTE_DISMISS,now);d->capture_sequence_step=1;}
-        else if(d->capture_sequence_step==1&&elapsed>=4.2){demo_scene_capture_action(d,DEMO_CAPTURE_QUOTE_COCOA,now);d->capture_sequence_step=2;}
+    // Seconds on the capture timeline. Dispatch the same actions as pointer input.
+    static const struct { double at; int target; } actions[][9] = {
+        {{0,0}},
+        {{3.8,DASH_TARGET_PAUSE},{4.9,DASH_TARGET_PAUSE},{6.0,DASH_TARGET_MODE},
+         {8.9,DASH_TARGET_MODE},{10.0,DASH_TARGET_PAUSE},{10.6,DASH_TARGET_RESET}},
+        {{1.2,QUOTE_TARGET_BASE},{3.6,QUOTE_TARGET_BACKDROP},{4.2,QUOTE_TARGET_BASE+1},
+         {6.4,QUOTE_TARGET_CLOSE},{7.0,QUOTE_TARGET_BASE+2},{8.7,QUOTE_TARGET_BACKDROP},
+         {9.3,QUOTE_TARGET_BASE+3},{11.2,QUOTE_TARGET_CLOSE}},
+        {{8.1,GALLERY_TARGET_PAUSE},{8.6,GALLERY_TARGET_CLIP},
+         {10.0,GALLERY_TARGET_CLIP},{10.5,GALLERY_TARGET_PAUSE}}
+    };
+    int seq=d->capture_sequence, step=d->capture_sequence_step;
+    if (actions[seq][step].target && elapsed >= actions[seq][step].at) {
+        demo_scene_activate_target(d,actions[seq][step].target,now);
+        d->capture_sequence_step++;
     }
 }
 static void on_frame(void *data,uint64_t now,double delta) {
@@ -286,6 +369,7 @@ static void apply_capture_state(MdbDemo *d) {
     const char *sequence=getenv("MDB_CAPTURE_SEQUENCE");
     if(sequence&&strcmp(sequence,"dashboard")==0&&d->scene==SCENE_DASHBOARD)d->capture_sequence=1;
     else if(sequence&&strcmp(sequence,"quotes")==0&&d->scene==SCENE_QUOTES)d->capture_sequence=2;
+    else if(sequence&&strcmp(sequence,"gallery")==0&&d->scene==SCENE_GALLERY)d->capture_sequence=3;
     else if(sequence){fprintf(stderr,"unsupported MDB_CAPTURE_SEQUENCE=%s for scene %d\n",sequence,d->scene);d->callback_error=1;}
     if(!demo_scene_apply_capture_state(d,state)){fprintf(stderr,"unknown MDB_CAPTURE_STATE=%s\n",state);d->callback_error=1;}
 }
@@ -299,7 +383,7 @@ int main(int argc,char **argv) {
     }
     if(argc<2||argc>3){fprintf(stderr,"usage: %s gallery|dashboard|quotes [assets-directory]\n       %s --verify-fixture\n",argv[0],argv[0]);return 2;}
     MdbDemo d={0};const char *assets=argc==3?argv[2]:"examples/mdb-m4.5/demos/assets";
-    char png_path[1024],font_path[1024],bold_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
+    char png_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
     if(strcmp(argv[1],"gallery")==0)d.scene=SCENE_GALLERY;else if(strcmp(argv[1],"dashboard")==0)d.scene=SCENE_DASHBOARD;else if(strcmp(argv[1],"quotes")==0)d.scene=SCENE_QUOTES;else{fprintf(stderr,"unknown demo: %s\n",argv[1]);return 2;}
     d.clip_enabled=1;d.selected_product=-1;d.focused_product=0;
     const char *limit = getenv("MDB_FRAME_LIMIT");
@@ -311,10 +395,10 @@ int main(int argc,char **argv) {
     }
     apply_capture_state(&d);
     if (d.callback_error) return 2;
-    (void)snprintf(png_path,sizeof(png_path),"%s/pixel-landscape.png",assets);(void)snprintf(font_path,sizeof(font_path),"%s/Roboto-Regular.ttf",assets);(void)snprintf(bold_path,sizeof(bold_path),"%s/Roboto-Bold.ttf",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
+    (void)snprintf(png_path,sizeof(png_path),"%s/pixel-landscape.png",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
     if(!read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
     if(!load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}
-    if(!register_roboto(font_path,bold_path)){fprintf(stderr,"Roboto font registration failed\n");goto done;}
+    if(!register_fonts(assets)){fprintf(stderr,"Display font registration failed\n");goto done;}
     BoardBackendConfig bc={sizeof(bc),BOARD_ABI_VERSION,BOARD_BACKEND_SDL2,"MDB demo C",(uint32_t)(d.scene==SCENE_GALLERY?960:(d.scene==SCENE_DASHBOARD?800:432)),(uint32_t)(d.scene==SCENE_GALLERY?600:(d.scene==SCENE_DASHBOARD?480:768)),1.0f,1U,BOARD_HOST_MODE_FULLSCREEN_OWNED};
     MagicConfig mc={sizeof(mc),MAGIC_ABI_VERSION,MAGIC_BACKEND_CPU,1U};DoodleRendererConfig dc={sizeof(dc),DOODLE_ABI_VERSION,0};
     if(board_backend_create(&bc,&d.backend)!=BOARD_OK||magic_context_create(board_backend_surface(d.backend),&mc,&d.magic)!=MAGIC_OK||doodle_renderer_create(doodle_skia_provider(),d.magic,&dc,&d.renderer)!=DOODLE_OK||doodle_image_create_png(d.renderer,png,png_size,&d.image)!=DOODLE_OK){fprintf(stderr,"MDB setup failed\n");goto done;}
@@ -326,5 +410,5 @@ int main(int argc,char **argv) {
     (void)snprintf(title,sizeof(title),"MDB %s · C",scene_name(d.scene));printf("%s — Esc exits\n",title);
     if(board_app_run(d.app)!=BOARD_OK||d.callback_error){fprintf(stderr,"MDB render failed\n");goto done;}code=0;
 done:
-    if(d.app)board_app_destroy(d.app);if(d.image)doodle_image_release(d.image);if(d.renderer)doodle_renderer_destroy(d.renderer);if(d.magic)magic_context_destroy(d.magic);if(d.backend)board_backend_destroy(d.backend);free(png);return code;
+    if(d.app)board_app_destroy(d.app);if(d.image)doodle_image_release(d.image);release_text(&d);if(d.renderer)doodle_renderer_destroy(d.renderer);if(d.magic)magic_context_destroy(d.magic);if(d.backend)board_backend_destroy(d.backend);free(png);return code;
 }
