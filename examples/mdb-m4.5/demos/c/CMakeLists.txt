@@ -13,7 +13,7 @@ find_package(Board CONFIG REQUIRED)
 find_package(Magic CONFIG REQUIRED)
 find_package(Doodle CONFIG REQUIRED)
 
-add_executable(mdb_demo_c main.c)
+add_executable(mdb_demo_c main.c gallery.c dashboard.c quotes.c)
 set_target_properties(mdb_demo_c PROPERTIES LINKER_LANGUAGE CXX)
 target_link_libraries(mdb_demo_c PRIVATE
   Board::Board Board::Sdl2 Magic::Magic Doodle::Doodle Doodle::Skia)
