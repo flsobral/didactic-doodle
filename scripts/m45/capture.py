@@ -14,6 +14,8 @@ OUT = Path("artifacts/mdb-m4.5-visual-fidelity")
 BASE = """quotes-list quotes-coffee-mid quotes-coffee-open quotes-cocoa-open
 dashboard-0 dashboard-33 dashboard-paused dashboard-reset-paused
 gallery-0 gallery-1 gallery-2 gallery-4 gallery-clip-off""".split()
+STATES = BASE + """quotes-corn-open quotes-soybeans-open dashboard-red
+gallery-0.5 gallery-1.5 gallery-2.5 gallery-3 gallery-3.5""".split()
 SIZES = {"quotes": (864, 1536), "dashboard": (1600, 960), "gallery": (1920, 1200)}
 
 
@@ -25,7 +27,7 @@ def command(lang, scene):
 
 
 def run(lang, state, count=1, **opts):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("MDB_CAPTURE_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MDB_")}
     env.update(MDB_CAPTURE_STATE=state, MDB_FRAME_LIMIT=str(count), **opts)
     proc = subprocess.run(command(lang, state.split("-")[0]), env=env,
                           capture_output=True, text=True, timeout=120)
@@ -49,7 +51,7 @@ def grab(lang, state, dest):
 if __name__ == "__main__":
     dest = Path(sys.argv[1])
     dest.mkdir(parents=True, exist_ok=True)
-    for state in sys.argv[2:] or BASE:
+    for state in sys.argv[2:] or STATES:
         print(state, flush=True)
         for lang in ("c", "java"):
             grab(lang, state, dest)

@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+SPDX-License-Identifier: LGPL-2.1-only
+-->
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.5 · Visual review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#112944;font:16px/1.45 system-ui,sans-serif}
+header{background:#102944;color:white;padding:30px max(4vw,20px) 24px}
+b{font-weight:700}header small{letter-spacing:2px;text-transform:uppercase;color:#7ce2be}
+h1{font-size:clamp(27px,4vw,48px);line-height:1.12;letter-spacing:-1.4px;margin:10px 0}
+header p{margin:0;color:#c7d8e4}main{margin:auto;max-width:1850px;padding:22px max(3vw,16px) 50px}
+nav,.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,select{cursor:pointer;padding:10px 15px;background:white;border:1px solid #c8d1cf;border-radius:10px;color:inherit;font:inherit;font-weight:600}
+button[aria-pressed=true]{background:#173756;color:white;border-color:#173756}
+button:hover,select:hover{border-color:#159876}
+.toolbar{margin:18px 0;justify-content:space-between}label{font-weight:600;font-size:14px}select{margin-left:6px;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#grid.portrait{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0;min-width:0}figcaption{font-size:14px;font-weight:650;padding:0 0 6px}figcaption span{font-weight:400;color:#5c6d78}
+canvas,img{display:block;width:100%;height:auto}canvas{background:#dde3e2;cursor:zoom-in}
+#grid canvas,#inspect canvas,details img{border-radius:6px;box-shadow:0 1px 7px #182f4420}
+#note{margin:14px 0 24px;max-width:90ch}h2{font-size:22px;letter-spacing:-.5px;margin:0 0 8px}
+#inspect{margin-top:28px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:28px;align-items:start;border-top:1px solid #c2cccb;padding-top:24px}
+#inspect canvas{max-height:78vh;width:auto;max-width:100%;margin:auto}
+#inspect label{display:block;margin-top:14px}input{width:100%;accent-color:#138560}
+#stats{font-variant-numeric:tabular-nums;font-size:14px;color:#425d6d}
+details{margin-top:20px;border-top:1px solid #c2cccb;padding:14px 0}summary{font-weight:650;cursor:pointer}details img{margin:18px auto;max-width:1200px}
+dialog{border:0;padding:8px;border-radius:10px;max-width:98vw;max-height:98vh}
+dialog::backdrop{background:#071526c9}dialog button{position:sticky;top:0;float:right}
+dialog img{width:auto;max-width:90vw;max-height:86vh}footer{margin-top:24px;font-size:14px;color:#526573}
+@media(max-width:900px){#grid.portrait{grid-template-columns:repeat(2,minmax(0,1fr))}#inspect{grid-template-columns:1fr}}
+@media(max-width:600px){#grid:not(.portrait){grid-template-columns:1fr}button{font-size:14px}}
+</style>
+<header><small>Magic Doodle Board &nbsp; / &nbsp; M4.5</small>
+<h1>Visual fidelity review</h1>
+<p>macOS arm64 &nbsp;·&nbsp; SDL2 / CPU / Skia &nbsp;·&nbsp; C11 and Java 17 &nbsp;·&nbsp; 2× backing pixels</p></header>
+<main>
+<nav aria-label="Application"><button data-app="quotes">Quotes</button><button data-app="dashboard">Embedded Dashboard</button><button data-app="gallery">Drawing Gallery</button></nav>
+<div class="toolbar"><label>Rendered state <select id="state"></select></label><label>Region <select id="area"></select></label></div>
+<section id="grid"></section><p id="note"></p>
+<section id="inspect"><div>
+<h2>Inspect the same region</h2>
+<p>Drag to reveal the current C render on the left. Select a comparison on the right. Click any panel to enlarge it.</p>
+<label>Compare with <select id="against"><option value="1">Previous C</option><option value="0">Reference</option><option value="3">Current Java</option><option value="4">C / Java difference ×4</option><option value="5">Previous Java</option></select></label>
+<label>Reveal C <input type="range" min="0" max="100" value="50" id="split"></label>
+<p id="stats"></p></div><canvas id="slide" tabindex="0" aria-label="Comparison slider image"></canvas></section>
+<details><summary>Original reference at its native aspect ratio</summary><img id="original" alt="Uncropped design reference"></details>
+<details><summary>Typeface trials in Doodle</summary><p>Roboto Bold and three Montserrat faces, with identical text sizes in every row. The display font families preserve the original outlines.</p><img id="study" alt="Doodle typeface study"></details>
+<footer>All images are embedded. The previous column uses the nearest available baseline state and identifies it by name. Resized views retain the full window. The dashboard reference is fitted uniformly with navy padding. The Quotes panels are separated before scaling. Synthetic inputs pass through the SDL event queue.</footer>
+</main>
+<dialog id="zoom"><button onclick="this.parentNode.close()">Close</button><img id="large" alt="Enlarged comparison"></dialog>
+<script>
+const images=/*PIXELS*/, stats=/*STATS*/;
+const config={
+quotes:{size:[432,768],start:'list',prior:'list',note:'The sheet settles at 15% of the window. Prices, extremes and both percentage periods come from the same fictional series. Inspect Soybeans clearance, the grooves and seeds, the gradient, and the moving footer.',areas:{'Identity':[12,10,408,170],'Cards':[8,190,416,427],'Soybeans':[8,506,416,112],'Price and badge':[10,165,412,158],'Chart':[12,354,408,218],'Statistics':[8,574,416,110]}},
+dashboard:{size:[800,480],start:'33',prior:'33',note:'At 33 seconds the pressure reads 6.4 bar. Ten mint and six amber marks are active. The rolling trace follows the 500 ms samples. Startup and paused reset leave the history empty.',areas:{'Gauge':[20,55,368,330],'Telemetry':[400,62,395,167],'History':[399,230,396,148],'Controls':[4,390,792,86]}},
+gallery:{size:[960,600],start:'0',prior:'0',note:'The yellow figure rotates behind the overlays. Compare phase 2 with Clip off at the same phase. The white and gold contours have transparent interiors. Navigation and the two action buttons sit outside the artboard.',areas:{'Header':[16,0,928,80],'Lettering':[40,95,276,332],'Overlaps':[300,90,364,345],'Landscape':[676,102,170,170],'Clip aperture':[667,172,277,274],'Cards':[22,451,916,141]}}
+};
+const $=id=>document.getElementById(id), grid=$('grid'),state=$('state'),area=$('area');
+let app,version=0,panels=[];
+function options(el,keys){el.replaceChildren(...keys.map(k=>new Option(k.replaceAll('-',' '),k)))}
+function select(name){
+ app=name;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===app));
+ const prefix='screenshots/c-'+app+'-';
+ options(state,Object.keys(images).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})));
+ state.value=config[app].start;options(area,['Full view',...Object.keys(config[app].areas)]);$('original').src=images[app];refresh();
+}
+function openPanel(canvas){$('large').src=canvas.toDataURL();$('zoom').showModal()}
+function wire(c){c.tabIndex=0;c.onclick=()=>openPanel(c);c.onkeydown=e=>{if(e.key==='Enter')openPanel(c)}}
+function draw(source,rect,sz){
+ const c=document.createElement('canvas'); c.width=sz[0]*2;c.height=sz[1]*2;
+ const ctx=c.getContext('2d');ctx.fillStyle=app==='dashboard'?'#0e243d':'#f7f0e9';ctx.fillRect(0,0,c.width,c.height);
+ let [x,y,w,h]=rect||[0,0,source.width,source.height],scale=Math.min(c.width/w,c.height/h);
+ ctx.drawImage(source,x,y,w,h,(c.width-w*scale)/2,(c.height-h*scale)/2,w*scale,h*scale);return c;
+}
+async function refresh(){
+ const v=++version, conf=config[app], id=app+'-'+state.value, prev='baseline/c-';
+ let old=images[prev+id]?id:app+'-'+conf.prior;
+ if(app==='quotes'&&!images[prev+id]&&/open|resized|reversing|selected|consumed/.test(id))old='quotes-coffee-open';
+ if(id==='dashboard-cleared')old='dashboard-reset-paused';
+ if(app==='gallery'&&!images[prev+id]&&/^\d/.test(state.value)){
+   const t=Number(state.value);
+   const nearest=[0,1,2,4].sort((a,b)=>Math.abs(t-a)-Math.abs(t-b))[0];
+   old='gallery-'+nearest;
+ }
+ let keys=[app,prev+old,'screenshots/c-'+id,'screenshots/java-'+id,'baseline/java-'+old];
+ const all=await Promise.all(keys.map(async k=>{const im=new Image();im.src=images[k];await im.decode();return im}));
+ if(v!==version)return;
+ const dims=conf.size, detail=app==='quotes'&&/open|mid|resized|reversing|selected|consumed/.test(id);
+ const panel=app==='quotes'?(detail?[684,37,612,1106]:[33,37,614,1106]):null;
+ const full=all.map((im,i)=>draw(im,i===0?panel:null,dims));
+ const crop=conf.areas[area.value],region=crop||[0,0,...dims];
+ panels=full.map(im=>draw(im,region.map(x=>x*2),region.slice(2)));
+ grid.className=region[3]>region[2]*1.1?'portrait':'';
+ grid.replaceChildren();
+ const names=['Approved reference','Previous C','Current C','Current Java'];
+ panels.slice(0,4).forEach((c,i)=>{
+  let fig=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=names[i];
+  if(i===1){let sub=document.createElement('span');sub.textContent=' · '+old;cap.append(sub)}
+  wire(c);fig.append(cap,c);grid.append(fig);
+ });
+ $('note').textContent=conf.note;
+ let st=stats[id],label=st.changed.toLocaleString('en')+' of '+st.pixels.toLocaleString('en')+' pixels differ across the full renders. '+st.above16.toLocaleString('en')+' differ by more than 16 levels in any RGB channel.';
+ if(app==='gallery')label+=' Clip reveals '+stats['c-aperture'].exposed.toLocaleString('en')+' changed pixels inside the aperture at 2 s, including '+stats['c-aperture'].bands.toLocaleString('en')+' band pixels. Controls are excluded.';
+ $('stats').textContent=label;
+ slide();
+}
+function slide(){
+ if(!panels.length)return;
+ let c=$('slide'),ctx=c.getContext('2d'),p=panels[2],k=Number($('against').value);
+ c.width=p.width;c.height=p.height;let cut=Math.round(c.width*$('split').value/100);
+ if(k===4){
+  ctx.drawImage(p,0,0);let a=ctx.getImageData(0,0,c.width,c.height),b=panels[3].getContext('2d').getImageData(0,0,c.width,c.height);
+  for(let i=0;i<a.data.length;i++)if(i%4!==3)a.data[i]=Math.abs(a.data[i]-b.data[i])*4;
+  ctx.putImageData(a,0,0);
+ }else ctx.drawImage(panels[k===5?4:k],0,0);
+ if(cut>0)ctx.drawImage(p,0,0,cut,c.height,0,0,cut,c.height);
+ if(cut>0&&cut<c.width){ctx.fillStyle='#00b68a';ctx.fillRect(cut-1,0,3,c.height)}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.app));
+$('split').oninput=slide;$('against').onchange=slide;state.onchange=area.onchange=refresh;
+wire($('slide'));$('study').src=images.study;select('quotes');
+</script></html>
