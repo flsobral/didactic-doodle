@@ -13,8 +13,7 @@ These M4.5 demos run in C11 and Java 17. We recorded both versions on macOS arm6
 Scan seven-day price trends for four fictional products. Open Coffee to follow the animated sheet from the list to its 30-day chart, high and low.
 
 <p align="center">
-  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/screenshots/c-quotes-list.png" width="42%" alt="Quotes list with four prices and seven-day trends"></a>
-  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/screenshots/c-quotes-coffee-open.png" width="42%" alt="Coffee detail sheet with a 30-day price chart"></a>
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/readme-previews/quotes.gif" width="432" alt="Quotes opens the Coffee price chart and returns to the product list"></a>
 </p>
 
 [Watch Quotes (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4)
@@ -23,7 +22,7 @@ Scan seven-day price trends for four fictional products. Open Coffee to follow t
 
 Follow simulated pressure on a segmented gauge and a rolling 30-second chart. Pause the readings, switch modes or reset the history.
 
-[![Embedded Dashboard at 6.4 bar with a full 30 seconds of pressure history](artifacts/mdb-m4.5-visual-fidelity/screenshots/c-dashboard-33.png)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4)
+[![Embedded Dashboard showing the pressure gauge and history as readings change](artifacts/mdb-m4.5-visual-fidelity/readme-previews/dashboard.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4)
 
 [Watch Embedded Dashboard (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4)
 
@@ -31,7 +30,7 @@ Follow simulated pressure on a segmented gauge and a rolling 30-second chart. Pa
 
 Watch a yellow circle turn into a square behind translucent shapes and open outlines. Toggle Clip to reveal the hidden bands on the right.
 
-[![Drawing Gallery at the start of the cycle with a yellow circle behind overlapping shapes](artifacts/mdb-m4.5-visual-fidelity/screenshots/c-gallery-0.png)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4)
+[![Drawing Gallery animates a yellow circle into a square and reveals clipped color bands](artifacts/mdb-m4.5-visual-fidelity/readme-previews/gallery.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4)
 
 [Watch Drawing Gallery (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4)
 
