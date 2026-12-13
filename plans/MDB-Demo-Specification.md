@@ -8,17 +8,17 @@ Deliver three independently runnable scenes in **C and Java**. The C examples co
 
 **Project language.** English is the default for project communication and authored material, including specifications, documentation, READMEs, examples, visible UI strings, captions, validation reports, code comments, and commit messages. Use English (US) number formatting for the demos. Preserve the original text of external licenses and quoted source material.
 
-Keep the approved palette of ivory `#F5F2EA`, navy `#203960`, mint `#83D5BF`, gold `#F4C96D`, and coral `#F1806A`. Use dark navy `#142743` for the embedded dashboard and the existing licensed Roboto font in both implementations. Record platform-specific font fallback if the current API cannot resolve the same font.
+Use the [measured visual specification](MDB-M45-Visual-Fidelity.md#measured-visual-specification-and-task-ledger) and the original mockups under references/. Quotes uses warm paper `#F7F0E9` and navy `#091538`. Dashboard uses deep navy `#0E243D`, mint, gold and coral. Gallery uses ivory `#F6F2E9` and navy `#203960`. Select bundled Montserrat Bold, ExtraBold and ExtraBold Italic by their MDB family names in the ABI-2 demo profile.
 
 Use logical units. Fit the layout with a uniform scale and center it when the window aspect ratio differs. Convert input coordinates through the inverse of the same scale and offset. Preserve state and avoid stretching graphics or clipping controls during resize. Measure the portrait sheet and interaction targets within the application viewport, excluding the native window frame.
 
 ## 2. Drawing gallery
 
-**960 × 600 logical units, landscape 16:10.** Keep the approved gallery composition. A navy artboard shows filled and outlined shapes, transparency, Roboto text, a small PNG enlarged using nearest-neighbor sampling, and intentional rectangular clipping. A lower strip contains small examples of shapes, clipping, and image rendering.
+**960 × 600 logical units, landscape 16:10.** Keep the approved gallery composition. A navy artboard shows filled and outlined shapes, transparency, stacked display text, a small PNG enlarged using nearest-neighbor sampling, and intentional rectangular clipping. A lower strip contains small examples of shapes, clipping, and image rendering.
 
-- Replace the static rotated shape with one centered shape that rotates continuously while morphing from a square to a rounded square to a circle, then returns in reverse. Keep the rest of the approved composition, including the headline, PNG, and clipped artwork.
-- Use a four-second loop. At seconds 0, 1, 2, 3, and 4, the corner radius is 0%, 22%, 50%, 22%, and 0% of the side. Interpolate smoothly and make one rotation per cycle. Keep the center fixed and ensure that the end matches the start.
-- Provide equivalent controls in both versions for toggling clipping and pausing or resuming the animation. Keep controls and surrounding text outside the clip. Show the difference between changing the shape and clipping the canvas. Keep decorative parts of the concept out of the control set unless they perform an action.
+- Rotate the yellow figure behind the translucent coral and hollow outlines. Keep all of those shapes visible throughout the cycle. Keep the rest of the approved composition, including the headline, PNG, and clipped artwork.
+- Use a four-second loop. At seconds 0, 1, 2, 3, and 4, the corner radius is 50%, 22%, 0%, 22%, and 50% of the side. Interpolate smoothly and make one rotation per cycle. Keep the center fixed and ensure that the end matches the start.
+- Provide equivalent controls in both versions for toggling clipping and pausing or resuming the animation. Keep controls and surrounding text outside the clip. Use the five tabs to highlight demonstrations. Disable Clip to reveal bands past x=873 on the right. Keep decorative parts of the concept out of the control set unless they perform an action.
 
 ## 3. Embedded Dashboard
 
@@ -43,7 +43,7 @@ Use logical units. Fit the layout with a uniform scale and center it when the wi
 **Detail sheet.** Activating an item slides a full-width panel upward from the bottom. The final top is at **15% of the usable height** and the panel covers **85%**. Round the top corners to 24 logical units, with a soft external shadow. An overlay darkens the visible list without moving it. The panel displays the product, closing price, change, a `Last 30 days` chart, labeled `Low`, `High`, and `Change` values, and a close button. Calculate prices, extremes, and percentage changes from the fixture, separately for the seven-day and 30-day periods. Percentages in the mockup are illustrative.
 
 - **Motion.** Open in 280 ms with deceleration and close in 220 ms with acceleration. Fade the backdrop to approximately 42% opacity when open. Track closed, opening, open, and closing states. A close request during opening reverses from the current position.
-- **Events.** Tap or click a row to open. Keep keyboard focus navigation and Enter activation. Clicking the dimmed area, pressing Esc, or activating the close button requests dismissal. A click inside the chart or sheet stays inside it. Consume the dismiss gesture and restore focus to the original row so it cannot activate the list underneath.
+- **Events.** Tap or click a row to open, or choose a product in the top-right menu. Show keyboard focus only when using the keyboard. Keep keyboard focus navigation and Enter activation. Clicking the dimmed area, pressing Esc, or activating the close button requests dismissal. A click inside the chart or sheet stays inside it. Consume the dismiss gesture and restore focus to the original row so it cannot activate the list underneath.
 - **Acceptance.** Capture the list and the open Coffee sheet in both languages. In the video, open Coffee, let the sheet settle, close through the dimmed area, and open a second product whose chart is visibly different.
 
 ## 5. Public API and compatibility
