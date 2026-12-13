@@ -1,0 +1,17 @@
+{
+  "quotes": {
+    "frames": 360,
+    "max_mean_luma_delta": 0.2166280864197531,
+    "worst_frame": 127
+  },
+  "dashboard": {
+    "frames": 360,
+    "max_mean_luma_delta": 0.050144675925925926,
+    "worst_frame": 190
+  },
+  "gallery": {
+    "frames": 360,
+    "max_mean_luma_delta": 0.06491666666666666,
+    "worst_frame": 213
+  }
+}
