@@ -24,7 +24,10 @@ The C and Java demos should look like the approved artwork at their real window 
 - [x] (2026-12-13 21:18Z) Ran framework matrix and inspected all eight platform screenshots. See platform-smokes/README.md for commands and first-attempt Metal delay. The existing M4 evidence remains unchanged.
 - [x] (2026-12-13 21:21Z) Supervisor added live SDL2 input and resize verification (b2cf21b), validated host resource isolation and rejected seven malformed fixtures per language (a9129fc).
 - [x] (2026-12-13 21:22Z) Personally reviewed Dashboard 33/red and Gallery 0/2 pairs. Returned bounded D3/D4 and G1/G3/G4/G7 corrections to the same Luna workers. Saved these first attempts in rejected/.
-- [ ] Implement, review and correct Q1–8, D1–6, G1–8.
+- [x] (2026-12-13 21:25Z) Reviewed initial and second Quotes attempts, four C states and then six states with paired list and sheet. Returned Q3, Q5 and Q7 changes. See rejected/c-quotes-*.png and rejected/gradient.
+- [x] (2026-12-13 21:28Z) Signed off the corrected Dashboard artwork at a3273cf. Rechecked the joined pressure outline and zero history. Added a separate uninstrumented profile and rejection checks (78ef669).
+- [x] (2026-12-13 21:30Z) Reviewed all 10 paired Dashboard states including live SDL resize, keys, mode changes and paused reset. Reviewed interim C Gallery 0/2 and clipping and returned the white center and gold strokes for correction.
+- [ ] Reinspect corrected Q1–8, G1–8. Run integrated checks, footage and measurement.
 - [ ] Compare both languages, capture stills and movies, run tests and reconcile the Editorial Report.
 
 ## Surprises & Discoveries
@@ -33,6 +36,8 @@ The older Quotes midpoint puts the fixed footer across the moving plot. The old 
 
 Interpolating the deterministic pressure trace with an unconstrained cubic made small false extrema on plateaus (significant). Clamp each interval to its actual sample range and lift the small units beside the readings (minor polish). The first Gallery pass drew two yellow shapes and erased the gold contour (blocking). Retain one morph at (458,218), restore the white center, correct title, sector and stripe geometry. The real 22 °C and 18% at t33 differ intentionally from illustrative 74 °C and 62%.
 
+The first Quotes list fixed the collision but kept generic illustrations, weakly differentiated prices, navy sparklines and alternating daily jumps (significant). The next attempt corrected the data, typography and silhouettes. At 2× the gradient had dark horizontal bands (blocking). A floor/ceil pair overpainted one logical row per boundary. Use a common boundary and divisors of the plot height. Align kernels to the cob in local coordinates. The Gallery second C attempt removed the extra figure but its white outline center was offset by (64,64) and the two gold strokes were absent (significant). The ring helper already uses centered coordinates.
+
 ## Decision Log
 
 - Decision: Use a separate Release build with producer API observation at Magic begin and end. Rationale: capture the actual pixels after Doodle completes and before presentation, without private renderer access or changes to deployed libraries. Time separately without readback. Date/Author: 2026-12-13 supervisor.
@@ -40,6 +45,8 @@ Interpolating the deterministic pressure trace with an unconstrained cubic made 
 - Decision: Use the logical-commits and validate-headers skills from the M2 depot checkout with this repository's scripts/check_copyright.py and LGPL headers. Rationale: depot-specific MIT headers conflict with this project's validator. Date/Author: 2026-12-13 supervisor.
 
 - Decision: Register each physical Montserrat variant under its own OFL derivative family, keeping glyph outlines intact. Rationale: the existing selector requests upright 400 or 700. Family selection exposes the intended italic and heavier shapes without any new API. Date/Author: 2026-12-13 supervisor.
+
+- Decision: Compare delivered input ticks in addition to scheduling the events. Rationale: the initial Dashboard Space event requested at tick 3 repeatedly arrived at tick 4 on this host. The matched runs use ticks 2 and 14, with rejection and bounded retries for late deliveries. Date/Author: 2026-12-13 supervisor.
 
 ## Context and Orientation
 
@@ -112,6 +119,8 @@ The original macOS profile is reproducible. Visual acceptance remains open.
 ## Editorial Report
 
 Reconcile the final observations after both language runs and all corrections.
+
+Revision 3 records rejected fills, corrected history and observed SDL delivery behavior.
 
 Revision 2 records the scoped rejections and additional platform results.
 
