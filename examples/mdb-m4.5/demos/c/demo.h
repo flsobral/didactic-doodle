@@ -13,82 +13,125 @@
 #include <stdint.h>
 
 enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
+
 enum { HISTORY_SAMPLES = 61 };
+
 enum { TARGET_NONE = 0 };
-enum { QUOTE_TARGET_BASE=20,QUOTE_TARGET_CLOSE=30,QUOTE_TARGET_BACKDROP=31 };
-enum { DASH_TARGET_PAUSE=1,DASH_TARGET_MODE=2,DASH_TARGET_RESET=3 };
-enum { GALLERY_TARGET_CLIP=1, GALLERY_TARGET_PAUSE=2 };
-enum { PAPER = 0xFFF6F2E9, NAVY = 0xFF203960, NAVY_DARK = 0xFF0E243D,
-       MINT = 0xFF7FD8BB, GOLD = 0xFFF9C960, CORAL = 0xFFEC7964,
-       WHITE = 0xFFFFFFFF, PALE = 0xFFE3EBF4, INK = 0xFF203960,
-       CARD = 0xFFFFFCF5, MUTED = 0xFF8090A2, GREEN = 0xFF14815D,
-       RED = 0xFFC84D3C };
-typedef struct MdbProduct { char name[24]; float points[30]; } MdbProduct;
+
+enum { QUOTE_TARGET_BASE = 20, QUOTE_TARGET_CLOSE = 30, QUOTE_TARGET_BACKDROP = 31 };
+
+enum { DASH_TARGET_PAUSE = 1, DASH_TARGET_MODE = 2, DASH_TARGET_RESET = 3 };
+
+enum { GALLERY_TARGET_CLIP = 1, GALLERY_TARGET_PAUSE = 2 };
+
+enum {
+    PAPER = 0xFFF6F2E9,
+    NAVY = 0xFF203960,
+    NAVY_DARK = 0xFF0E243D,
+    MINT = 0xFF7FD8BB,
+    GOLD = 0xFFF9C960,
+    CORAL = 0xFFEC7964,
+    WHITE = 0xFFFFFFFF,
+    PALE = 0xFFE3EBF4,
+    INK = 0xFF203960,
+    CARD = 0xFFFFFCF5,
+    MUTED = 0xFF8090A2,
+    GREEN = 0xFF14815D,
+    RED = 0xFFC84D3C
+};
+
+typedef struct MdbProduct {
+    char name[24];
+    float points[30];
+} MdbProduct;
+
 typedef struct MdbDemo {
-    BoardBackend *backend; BoardApp *app; MagicContext *magic;
-    DoodleRenderer *renderer; DoodleImage *image;
-    int scene; int callback_error; int clip_enabled; int paused; int test_mode; int capture_freeze;
+    BoardBackend *backend;
+    BoardApp *app;
+    MagicContext *magic;
+    DoodleRenderer *renderer;
+    DoodleImage *image;
+    int scene;
+    int callback_error;
+    int clip_enabled;
+    int paused;
+    int test_mode;
+    int capture_freeze;
     struct TextCache *text_cache;
     int menu_open, keyboard_focus, gallery_tab;
     int frame_limit, frame_index;
-    int capture_sequence; int capture_sequence_step;
-    int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
-    float pointer_x, pointer_y; int pointer_valid;
-    double seconds; uint64_t last_timestamp_ns, capture_sequence_started_ns;
+    int capture_sequence;
+    int capture_sequence_step;
+    int pressed_target;
+    uint32_t pressed_pointer;
+    int focused_product;
+    int selected_product;
+    float pointer_x, pointer_y;
+    int pointer_valid;
+    double seconds;
+    uint64_t last_timestamp_ns, capture_sequence_started_ns;
     double mode_start;
     float mode_pressure;
     float history[HISTORY_SAMPLES];
     uint64_t last_sample;
-    float sheet_from, sheet_target, sheet_progress; uint64_t sheet_started_ns;
-    uint64_t sheet_duration_ns; int sheet_animating;
+    float sheet_from, sheet_target, sheet_progress;
+    uint64_t sheet_started_ns;
+    uint64_t sheet_duration_ns;
+    int sheet_animating;
     MdbProduct products[4];
 } MdbDemo;
-typedef struct DemoViewport { float scale, offset_x, offset_y; } DemoViewport;
+
+typedef struct DemoViewport {
+    float scale, offset_x, offset_y;
+} DemoViewport;
+
 DoodleColor demo_color(uint32_t value);
-void rect(DoodleCanvas*,float,float,float,float,uint32_t);
-void round_rect(DoodleCanvas*,float,float,float,float,float,uint32_t);
-void line(DoodleCanvas*,float,float,float,float,float,uint32_t);
-void circle(DoodleCanvas*,float,float,float,uint32_t);
-void bold_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
-void centered_bold(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
-int demo_inside(float,float,float,float,float,float);
+void rect(DoodleCanvas *, float, float, float, float, uint32_t);
+void round_rect(DoodleCanvas *, float, float, float, float, float, uint32_t);
+void line(DoodleCanvas *, float, float, float, float, float, uint32_t);
+void circle(DoodleCanvas *, float, float, float, uint32_t);
+void bold_label(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t);
+void centered_bold(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t);
+int demo_inside(float, float, float, float, float, float);
 float demo_ease(float);
-DemoViewport demo_viewport_fit(float,float,float,float);
-void demo_viewport_to_design(const DemoViewport*,float*,float*);
-void demo_advance_clock(MdbDemo*,uint64_t);
-void dashboard_sample_pressure(MdbDemo*);
-void dashboard_draw(MdbDemo*,DoodleCanvas*);
-int dashboard_target_at(float,float);
-void dashboard_activate(MdbDemo*,int,uint64_t);
-int dashboard_key_down(MdbDemo*,int,uint64_t);
-int dashboard_apply_capture_state(MdbDemo*,const char*);
-int dashboard_verify_fixture(MdbDemo*);
+DemoViewport demo_viewport_fit(float, float, float, float);
+void demo_viewport_to_design(const DemoViewport *, float *, float *);
+void demo_advance_clock(MdbDemo *, uint64_t);
+void dashboard_sample_pressure(MdbDemo *);
+void dashboard_draw(MdbDemo *, DoodleCanvas *);
+int dashboard_target_at(float, float);
+void dashboard_activate(MdbDemo *, int, uint64_t);
+int dashboard_key_down(MdbDemo *, int, uint64_t);
+int dashboard_apply_capture_state(MdbDemo *, const char *);
+int dashboard_verify_fixture(MdbDemo *);
 int dashboard_verify(void);
-void gallery_draw(MdbDemo*,DoodleCanvas*,uint64_t);
-int gallery_target_at(float,float);
-void gallery_activate(MdbDemo*,int,uint64_t);
-int gallery_key_down(MdbDemo*,int,uint64_t);
-int gallery_apply_capture_state(MdbDemo*,const char*);
+void gallery_draw(MdbDemo *, DoodleCanvas *, uint64_t);
+int gallery_target_at(float, float);
+void gallery_activate(MdbDemo *, int, uint64_t);
+int gallery_key_down(MdbDemo *, int, uint64_t);
+int gallery_apply_capture_state(MdbDemo *, const char *);
 int gallery_verify(void);
-void quotes_draw(MdbDemo*,DoodleCanvas*,uint64_t);
-int quotes_target_at(MdbDemo*,float,float,uint64_t);
-void quotes_activate(MdbDemo*,int,uint64_t);
-int quotes_key_down(MdbDemo*,int,uint64_t);
-int quotes_apply_capture_state(MdbDemo*,const char*);
-int quotes_verify_fixture(MdbDemo*);
+void quotes_draw(MdbDemo *, DoodleCanvas *, uint64_t);
+int quotes_target_at(MdbDemo *, float, float, uint64_t);
+void quotes_activate(MdbDemo *, int, uint64_t);
+int quotes_key_down(MdbDemo *, int, uint64_t);
+int quotes_apply_capture_state(MdbDemo *, const char *);
+int quotes_verify_fixture(MdbDemo *);
 int quotes_verify(void);
-int demo_scene_target_at(MdbDemo*,float,float,uint64_t);
-void demo_scene_activate_target(MdbDemo*,int,uint64_t);
-int demo_scene_key_down(MdbDemo*,int,uint64_t);
-void demo_scene_draw(MdbDemo*,DoodleCanvas*,uint64_t);
-int demo_scene_apply_capture_state(MdbDemo*,const char*);
+int demo_scene_target_at(MdbDemo *, float, float, uint64_t);
+void demo_scene_activate_target(MdbDemo *, int, uint64_t);
+int demo_scene_key_down(MdbDemo *, int, uint64_t);
+void demo_scene_draw(MdbDemo *, DoodleCanvas *, uint64_t);
+int demo_scene_apply_capture_state(MdbDemo *, const char *);
 int demo_scene_verify(void);
 #define BOLD "MDB Bold"
 #define HEAVY "MDB ExtraBold"
 #define ITALIC "MDB ExtraBoldItalic"
-enum { RING_POINTS=106, QUOTE_TARGET_MENU=32, GALLERY_TARGET_TAB=40 };
-void make_ring(DoodlePoint*,float,float,float,float);
-float face_advance(MdbDemo*,const char*,const char*,float);
-void face_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t,const char*);
-void heavy_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
+
+enum { RING_POINTS = 106, QUOTE_TARGET_MENU = 32, GALLERY_TARGET_TAB = 40 };
+
+void make_ring(DoodlePoint *, float, float, float, float);
+float face_advance(MdbDemo *, const char *, const char *, float);
+void face_label(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t, const char *);
+void heavy_label(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t);
 #endif
