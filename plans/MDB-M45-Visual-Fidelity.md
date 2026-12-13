@@ -33,6 +33,7 @@ The C and Java demos should look like the approved artwork at their real window 
 - [x] (2026-12-13 21:40Z) Supervisor 95b239a cached the Dashboard chart between samples. A new sample or Reset invalidates both paths. Verified 20 identical Dashboard PNGs and repeated the macOS standard suites.
 - [x] (2026-12-13 21:42Z) Reviewed 42 state pairs and 6 videos. Confirmed the cached Dashboard videos are byte-identical. Checked offline list, chart, gauge history and overlapping figure panels in Edge.
 - [x] (2026-12-13 21:44Z) Verified 46 input digests, 161 evidence digests and README links. Reconciled the Editorial Report, accepted intentional differences and closed the ledger.
+- [x] (2026-12-13 22:17Z) Audited the 27 commits through 2976407 after independent approval. Updated the [showcase](../README.md#examples) and reproduction guide in 49c135a. Verified the offline report from Git, the paired stills, recordings and checksums before branch publication.
 
 ## Surprises & Discoveries
 
@@ -58,6 +59,8 @@ Difference crops isolated the Dashboard mismatch to the mode label, despite the 
 
 - Decision: Keep text measurements and geometry within the existing interfaces. Rationale: per-face registration, cached polygon contours, rotated rectangular clips and shared-boundary gradient strips cover the measured needs. No public API request or fourth rendering layer is needed. Date/Author: 2026-12-13 supervisor.
 - Decision: Cache history geometry between samples. Rationale: the first follow-up exposed unnecessary repeated curve evaluations and a higher Java median. Reuse fixed arrays, add invalidation tests and retain both sets of measurements. Date/Author: 2026-12-13 supervisor.
+
+The owner subsequently authorized publishing the complete Visual Fidelity branch to origin. Keep the approved rendering, original measurements and historical evidence intact. This authorization covers the branch alone. M5 remains paused.
 
 ## Context and Orientation
 
@@ -108,7 +111,7 @@ Milestone A establishes the probe, records stills and timings and isolates scene
 
 ## Concrete Steps
 
-Use macOS arm64, JDK 17, CMake, ffmpeg, Python with Pillow and NumPy. From the root run
+Use macOS arm64, JDK 17, CMake, ffmpeg and Python with Pillow and NumPy. Set MDB_SDL2_ROOT and MDB_SDL2_SKIA_ROOT as shown in the [demo guide](../examples/mdb-m4.5/demos/README.md#run-on-macos-arm64). From the root run
 
     bash scripts/build-mdb-jvm-macos-arm64.sh
     bash scripts/test-mdb-jvm.sh
@@ -130,7 +133,7 @@ Use macOS arm64, JDK 17, CMake, ffmpeg, Python with Pillow and NumPy. From the r
 
 Use Python 3.10 or later in a virtual environment with Pillow and NumPy. Use a 2× backing display. For an earlier baseline, use 5f8d6a4 with its own scripts and run python3 scripts/m45/measure.py before. Run all scripts from the repository root. For individual state lists, scaling and paths, see examples/mdb-m4.5/demos/README.md. The historical outputs are separate.
 
-The scripts default to /Users/flsobral/repos/didactic-doodle-mdb-luna-m2/.cache/mdb-luna-m2 with sdl2/macos/arm64 and skia-158dc9d7-r8-macos-arm64. Override MDB_SDL2_ROOT (parent of macos) and MDB_SDL2_SKIA_ROOT for other checkouts. Build products live under build/m45-macos-arm64-sdl2-cpu-skia as c/mdb_demo_c, classes and demo.jar. Expect both fixture lines ending in passed.
+Build products live under build/m45-macos-arm64-sdl2-cpu-skia as c/mdb_demo_c, classes and demo.jar. Expect both fixture lines ending in passed.
 
 ## Validation and Acceptance
 
@@ -152,7 +155,7 @@ The opt-in scripts/m45/probe.cmake observes magic_context_begin_frame and magic_
 
 ## Outcomes & Retrospective
 
-All three applications are ready for a local presentation on the validated macOS profile. All 22 task groups have passed visual and behavioral review. The supervisor accepted each application after corrections. No blocking or significant visual discrepancy remains. M5 is paused. No merge, publication or remote action occurred.
+All three applications are ready for a local presentation on the validated macOS profile. All 22 task groups have passed visual and behavioral review. The supervisor accepted each application after corrections. No blocking or significant visual discrepancy remains. M5 is paused. The implementation phase ended locally at 2976407. The subsequent publication audit found all deliverables tracked. Only the evidence README needed a new digest.
 
 The central lesson came from the Gallery. The old yellow shape hid the intersections that made the drawing useful. Moving one morph behind the outlines and testing the actual colors through their interiors restored the composition. The clip test also had to distinguish revealed artwork from a change of background. A full-image similarity score would have missed both problems.
 
@@ -210,6 +213,8 @@ Start with the Gallery control that changed its label while revealing almost not
 
 ### Claims Requiring Human Review
 
-Verify font licensing and required notices before external distribution. Review claims of fidelity, usability and physical-device performance separately. The screenshots support a desktop demonstration. Synthetic telemetry cannot establish equipment accuracy or suitability for operational use. No external publication was requested.
+Verify font licensing and required notices before external distribution. Review claims of fidelity, usability and physical-device performance separately. The screenshots support a desktop demonstration. Synthetic telemetry cannot establish equipment accuracy or suitability for operational use. The independent visual approval and authorization to publish this branch do not extend the tested platform coverage.
 
 Revision 1 established measurements before delegation. Revision 2 added the early rejections and platform results. Revision 3 recorded the fill problem, history fix and SDL delivery observation. Revision 4 on 13 December 2026 reconciles implementation, corrections, final visual decisions, measured trade-offs, artifact locations and the Editorial Report.
+
+Revision 5 on 13 December 2026 records the publication audit. The 46 input hashes and 161 evidence hashes matched the manifest. The audit checked 26 baseline PNGs, 42 final pairs, all three sets of raw measurements and all six videos with ffprobe. Opening index.html alone in Edge reproduced the Coffee chart, Dashboard history and Gallery overlaps. This documentation update required no new build, benchmark or visual qualification.
