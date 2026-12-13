@@ -14,7 +14,7 @@
 
 enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
 
-enum { HISTORY_SAMPLES = 61 };
+enum { HISTORY_SAMPLES = 61, HISTORY_POINTS = (HISTORY_SAMPLES - 1) * 4 + 1 };
 
 enum { TARGET_NONE = 0 };
 
@@ -74,6 +74,8 @@ typedef struct MdbDemo {
     float mode_pressure;
     float history[HISTORY_SAMPLES];
     uint64_t last_sample;
+    DoodlePoint chart_area[HISTORY_POINTS + 2], chart_stroke[HISTORY_POINTS * 2];
+    int chart_count;
     float sheet_from, sheet_target, sheet_progress;
     uint64_t sheet_started_ns;
     uint64_t sheet_duration_ns;

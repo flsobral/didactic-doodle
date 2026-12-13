@@ -25,6 +25,7 @@ final class Dashboard {
     }
 
     private final MdbDemos d;
+    private int chartCount;
     private final float[] chartArea = new float[((HISTORY_SAMPLES - 1) * 4 + 3) * 2];
     private final float[] chartStroke = new float[((HISTORY_SAMPLES - 1) * 4 + 1) * 4];
     private final float[] pressureWidths = new float[PRESSURE_TEXT.length];
@@ -54,6 +55,8 @@ final class Dashboard {
 
     void samplePressure() {
         long current = (long)(d.seconds * 2);
+        if (current <= d.lastSample) return;
+        chartCount = 0;
         if (current - d.lastSample >= HISTORY_SAMPLES)
             d.lastSample = current - HISTORY_SAMPLES;
         while (d.lastSample < current) {
@@ -75,6 +78,7 @@ final class Dashboard {
         d.modeStart = 0;
         d.modePressure = 0;
         d.lastSample = 0;
+        chartCount = 0;
         java.util.Arrays.fill(d.history, 0);
     }
 
@@ -172,11 +176,9 @@ final class Dashboard {
         return Math.min(high, Math.max(low, catmullRom(p0, p1, p2, p3, t)));
     }
 
-    private void drawHistory(MdbFrame f) {
+    private void buildHistory() {
         long last = d.lastSample;
         long first = Math.max(0, last - (HISTORY_SAMPLES - 1));
-        f.save();
-        f.clipRect(422, 277, 348, 78);
         int points = 0;
         chartArea[points++] = 422;
         chartArea[points++] = 355;
@@ -197,7 +199,7 @@ final class Dashboard {
         chartArea[points++] = 422 + (last - first) * 348.0f / 60;
         chartArea[points++] = 355;
 
-        if (points >= 6) f.fillPolygon(chartArea, 0, points / 2, DASH_AREA);
+        chartCount = points / 2;
         int curveCount = points / 2 - 2;
         for (int i = 0; i < curveCount; i++) {
             int at = (i + 1) * 2;
@@ -214,7 +216,15 @@ final class Dashboard {
             chartStroke[opposite] = chartArea[at] - nx;
             chartStroke[opposite + 1] = chartArea[at + 1] - ny;
         }
-        if (curveCount >= 2) f.fillPolygon(chartStroke, 0, curveCount * 2, DASH_MINT);
+    }
+
+    private void drawHistory(MdbFrame f) {
+        if (d.lastSample == 0) return;
+        if (chartCount == 0) buildHistory();
+        f.save();
+        f.clipRect(422, 277, 348, 78);
+        f.fillPolygon(chartArea, 0, chartCount, DASH_AREA);
+        f.fillPolygon(chartStroke, 0, (chartCount - 2) * 2, DASH_MINT);
         f.restore();
     }
 
@@ -315,6 +325,9 @@ final class Dashboard {
         history.advanceClock(start);
         history.advanceClock(31_000_000_000L);
         require(Math.abs(history.seconds - 30) < .001, "Dashboard clock advances to history window");
+        history.dashboardScene.buildHistory();
+        require(history.dashboardScene.chartCount == (HISTORY_SAMPLES - 1)*4 + 3,
+                "Complete history geometry");
         float[] savedHistory = history.history.clone();
         history.paused = true;
         history.advanceClock(32_000_000_000L);
@@ -326,11 +339,14 @@ final class Dashboard {
         require(!history.paused && Math.abs(history.seconds - 30.5) < .001,
                 "Resume continues dashboard time");
 
+        require(history.dashboardScene.chartCount == 0, "A new sample invalidates the trace");
+        history.dashboardScene.buildHistory();
         history.paused = true;
         history.testMode = true;
         history.dashboardScene.resetDashboard(33_000_000_000L);
         require(history.paused && history.testMode && history.seconds == 0 && history.lastSample == 0,
                 "Reset clears paused history while preserving mode");
+        require(history.dashboardScene.chartCount == 0, "Reset invalidates the trace");
         for (float sample : history.history)
             require(sample == 0, "Reset clears every history sample");
         history.advanceClock(34_000_000_000L);

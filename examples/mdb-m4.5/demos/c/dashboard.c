@@ -34,6 +34,8 @@ static float dashboard_pressure_at(const MdbDemo *d, double t) {
 
 void dashboard_sample_pressure(MdbDemo *d) {
     const uint64_t current = (uint64_t)(d->seconds * 2.0);
+    if (current <= d->last_sample) return;
+    d->chart_count = 0;
     if (current - d->last_sample >= HISTORY_SAMPLES)
         d->last_sample = current - HISTORY_SAMPLES;
     while (d->last_sample < current) {
@@ -55,6 +57,7 @@ static void dashboard_reset(MdbDemo *d, uint64_t now) {
     d->mode_start = 0;
     d->mode_pressure = 0;
     d->last_sample = 0;
+    d->chart_count = 0;
     memset(d->history, 0, sizeof(d->history));
 }
 
@@ -174,17 +177,12 @@ static DoodlePoint dashboard_chart_point(float sample, float pressure) {
                          355.0f - pressure * 6.5f};
 }
 
-static void dashboard_draw_history(MdbDemo *d, DoodleCanvas *c) {
+static void dashboard_build_history(MdbDemo *d) {
     const uint64_t last = d->last_sample;
     const uint64_t first = last >= HISTORY_SAMPLES - 1 ?
                            last - (HISTORY_SAMPLES - 1) : 0;
-    enum { CURVE_POINTS = (HISTORY_SAMPLES - 1) * 4 + 1 };
-    DoodlePoint area[CURVE_POINTS + 2];
-    DoodlePoint stroke[CURVE_POINTS * 2];
+    DoodlePoint *area = d->chart_area, *stroke = d->chart_stroke;
     int count = 0;
-
-    doodle_canvas_save(c);
-    doodle_canvas_clip_rect(c, (DoodleRect){422.0f, 277.0f, 348.0f, 78.0f});
     area[count++] = (DoodlePoint){422.0f, 355.0f};
 
     DoodlePoint point = dashboard_chart_point(0.0f, dashboard_history_value(d, first));
@@ -206,9 +204,7 @@ static void dashboard_draw_history(MdbDemo *d, DoodleCanvas *c) {
     area[count++] = (DoodlePoint){422.0f + (float)(last - first) * 348.0f / 60.0f,
                                    355.0f};
 
-    if (count >= 3 && doodle_canvas_fill_polygon(c, area, (uint32_t)count,
-                                                  demo_color(DASH_AREA)) != DOODLE_OK)
-        d->callback_error = 1;
+    d->chart_count = count;
     const int curve_count = count - 2;
     for (int i = 0; i < curve_count; ++i) {
         const DoodlePoint point = area[i + 1];
@@ -222,8 +218,17 @@ static void dashboard_draw_history(MdbDemo *d, DoodleCanvas *c) {
         stroke[i] = (DoodlePoint){point.x + nx, point.y + ny};
         stroke[curve_count * 2 - 1 - i] = (DoodlePoint){point.x - nx, point.y - ny};
     }
-    if (curve_count >= 2 &&
-        doodle_canvas_fill_polygon(c, stroke, (uint32_t)(curve_count * 2),
+}
+
+// Rebuild only on a new 500 ms sample. Resize changes the canvas transform.
+static void dashboard_draw_history(MdbDemo *d, DoodleCanvas *c) {
+    if (d->last_sample == 0) return;
+    if (!d->chart_count) dashboard_build_history(d);
+    doodle_canvas_save(c);
+    doodle_canvas_clip_rect(c, (DoodleRect){422.0f, 277.0f, 348.0f, 78.0f});
+    const uint32_t count = (uint32_t)d->chart_count;
+    if (doodle_canvas_fill_polygon(c, d->chart_area, count, demo_color(DASH_AREA)) != DOODLE_OK ||
+        doodle_canvas_fill_polygon(c, d->chart_stroke, (count - 2) * 2,
                                    demo_color(DASH_MINT)) != DOODLE_OK)
         d->callback_error = 1;
     doodle_canvas_restore(c);
@@ -403,6 +408,8 @@ int dashboard_verify(void) {
     demo_advance_clock(&history, start);
     demo_advance_clock(&history, 31000000000ULL);
     CHECK(fabs(history.seconds - 30.0) < 0.001, "Dashboard clock advances to history window");
+    dashboard_build_history(&history);
+    CHECK(history.chart_count == HISTORY_POINTS + 2, "Complete history geometry");
     float saved_history[HISTORY_SAMPLES];
     memcpy(saved_history, history.history, sizeof(saved_history));
     history.paused = 1;
@@ -415,11 +422,13 @@ int dashboard_verify(void) {
     CHECK(!history.paused && fabs(history.seconds - 30.5) < 0.001,
           "Resume continues dashboard time");
 
+    CHECK(!history.chart_count, "A new sample invalidates the trace");
+    dashboard_build_history(&history);
     history.paused = 1;
     history.test_mode = 1;
     dashboard_activate(&history, DASH_TARGET_RESET, 33000000000ULL);
     CHECK(history.paused && history.test_mode && history.seconds == 0 &&
-          history.last_sample == 0,
+          history.last_sample == 0 && !history.chart_count,
           "Reset clears paused history while preserving mode");
     for (int i = 0; i < HISTORY_SAMPLES; ++i)
         CHECK(history.history[i] == 0, "Reset clears every history sample");
