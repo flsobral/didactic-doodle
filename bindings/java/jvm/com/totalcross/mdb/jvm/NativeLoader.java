@@ -100,9 +100,32 @@ final class NativeLoader {
                 throw new IllegalStateException("MDB bundled Roboto Bold registration failed: " + boldResult);
             directory.setReadable(true, false);
             directory.setWritable(false, false);
+            registerDisplayFonts(register, directory.getParentFile());
             fontRegistered = true;
         } catch (ReflectiveOperationException | IOException error) {
-            throw new IllegalStateException("Cannot register the bundled Roboto font", error);
+            throw new IllegalStateException("Cannot register bundled fonts", error);
+        }
+    }
+
+    // Only the standalone demo package carries these optional resources.
+    // Each physical face is registered as its own family under ABI 2.
+    private static void registerDisplayFonts(java.lang.reflect.Method register, File root)
+            throws IOException, ReflectiveOperationException {
+        String prefix = "/META-INF/mdb/display/";
+        if (NativeLoader.class.getResource(prefix + "MDB-Bold.ttf") == null) return;
+        String[][] faces = {
+            {"MDB-Bold.ttf", "e3dba9b69390b57241d43dcc49df72f07ed151f0ce29c720a851a52d9bc507c0"},
+            {"MDB-ExtraBold.ttf", "979f8ed66e5ca0682869e6f19baf282938d5a1da56766afd82ef05533fa63c80"},
+            {"MDB-ExtraBoldItalic.ttf", "252e53bdcf4f007da20f83672385f803193a6663a10a2e3925b881aacc40eb5d"}
+        };
+        for (String[] face : faces) {
+            File directory = new File(root, "font-" + face[1].substring(0, 16));
+            if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
+                throw new IOException("Cannot create " + directory);
+            File file = extractResource(prefix + face[0], face[0], face[1], directory);
+            if (!Integer.valueOf(0).equals(register.invoke(null, file.getAbsolutePath())))
+                throw new IllegalStateException("Cannot register " + face[0]);
+            directory.setWritable(false, false);
         }
     }
 

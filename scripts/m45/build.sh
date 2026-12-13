@@ -16,8 +16,12 @@ if [[ ${1:-} != demos ]]; then
     -DMDB_BUILD_EXAMPLES=OFF -DCMAKE_PROJECT_Magic_INCLUDE="$PWD/scripts/m45/probe.cmake"
   cmake --build "$b/native" --parallel
   cmake --install "$b/native" --prefix "$b/install"
+  mkdir -p "$b/resources/META-INF/mdb/display"
+  cp -R bindings/java/resources/. "$b/resources/"
+  cp "$src"/assets/{MDB-*.ttf,Montserrat-OFL.txt} "$b/resources/META-INF/mdb/display/"
+  (cd "$src/assets" && shasum -a 256 -c display.sha256)
   python3 scripts/package-mdb-jvm-jar.py --classes build/mdb-jvm/classes \
-    --resources bindings/java/resources --implementation-version 0.1.0-m4.5.2-dev \
+    --resources "$b/resources" --implementation-version 0.1.0-m4.5.2-dev \
     --bridge-abi 2 --output "$b/demo.jar" --native "macos-arm64=$b/native/libmdb_jni.dylib"
   cmake -S "$src/c" -B "$b/c" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$b/install;$sdl" \
     -DSDL2_DIR="$sdl/lib/cmake/SDL2" -DDoodle_SKIA_ROOT="$skia"
