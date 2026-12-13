@@ -50,8 +50,6 @@ void round_rect(DoodleCanvas*,float,float,float,float,float,uint32_t);
 void line(DoodleCanvas*,float,float,float,float,float,uint32_t);
 void circle(DoodleCanvas*,float,float,float,uint32_t);
 void label(DoodleCanvas*,const char*,float,float,float,uint32_t);
-void centered(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
-void weighted_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t,uint32_t);
 void bold_label(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);
 float weighted_advance(MdbDemo*,const char*,float,uint32_t);
 void centered_bold(MdbDemo*,DoodleCanvas*,const char*,float,float,float,uint32_t);

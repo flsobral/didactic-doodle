@@ -36,16 +36,6 @@ void circle(DoodleCanvas *c,float x,float y,float r,uint32_t col) {
 void label(DoodleCanvas *c,const char *text,float x,float baseline,float size,uint32_t col) {
     doodle_canvas_draw_text(c,text,x,baseline,(DoodleTextStyle){demo_color(col),size,"Roboto"});
 }
-void centered(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,float baseline,float size,uint32_t col) {
-    DoodleTextLayout *layout=NULL; DoodleTextMetrics m={0};
-    m.struct_size=sizeof(m); m.abi_version=DOODLE_ABI_VERSION;
-    if (doodle_text_layout_create(d->renderer,text,(DoodleTextStyle){demo_color(col),size,"Roboto"},&layout)==DOODLE_OK) {
-        if(doodle_text_layout_query_metrics(layout,DOODLE_ABI_VERSION,&m)==DOODLE_OK)
-            (void)doodle_canvas_draw_text_layout(c,layout,cx-m.advance*0.5f,baseline);
-        else d->callback_error=1;
-        doodle_text_layout_release(layout);
-    } else d->callback_error=1;
-}
 /* Retain immutable Doodle layouts on this renderer only. */
 typedef struct TextEntry {
     char text[80];
@@ -115,11 +105,6 @@ void heavy_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
                  float baseline,float size,uint32_t col) {
     face_label(d,c,text,x,baseline,size,col,HEAVY);
 }
-void weighted_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
-                    float baseline,float size,uint32_t col,uint32_t weight) {
-    (void)weight;
-    bold_label(d,c,text,x,baseline,size,col);
-}
 float weighted_advance(MdbDemo *d,const char *text,float size,uint32_t weight) {
     (void)weight;
     return face_advance(d,text,BOLD,size);
@@ -181,7 +166,7 @@ static int load_quotes(MdbDemo *d,const char *path) {
         for (int i=0; i<30; ++i) {
             char *end=NULL;
             float value=strtof(sep,&end);
-            if (end==sep || !isfinite(value) || value<=0 || *end!=(i==29?'\0':',')) goto invalid;
+            if (end==sep || !isfinite(value) || value<=0 || value>=1000000 || *end!=(i==29?'\0':',')) goto invalid;
             d->products[n].points[i]=value;
             sep=end+1;
         }
@@ -255,7 +240,9 @@ int demo_scene_verify(void) {
 
 static void on_event(void *data,const BoardEvent *e) {
     MdbDemo *d=(MdbDemo*)data;if(!d||!e)return;
-    if(e->type==BOARD_EVENT_RESIZE||e->type==BOARD_EVENT_SCALE_CHANGED){if(magic_context_resize(d->magic,e->data.resize.width,e->data.resize.height,e->data.resize.scale)!=MAGIC_OK){d->callback_error=1;board_app_request_quit(d->app);}return;}
+    if(e->type==BOARD_EVENT_RESIZE||e->type==BOARD_EVENT_SCALE_CHANGED){
+        if (!e->data.resize.width || !e->data.resize.height || e->data.resize.scale<=0) return;
+        if(magic_context_resize(d->magic,e->data.resize.width,e->data.resize.height,e->data.resize.scale)!=MAGIC_OK){d->callback_error=1;board_app_request_quit(d->app);}return;}
     if(e->type==BOARD_EVENT_POINTER_MOVE||e->type==BOARD_EVENT_POINTER_DOWN||e->type==BOARD_EVENT_POINTER_UP){
         BoardSurfaceMetrics m={sizeof(m),BOARD_ABI_VERSION};float sw=960,sh=600;
         if(board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)==BOARD_OK){sw=m.logical_width;sh=m.logical_height;}

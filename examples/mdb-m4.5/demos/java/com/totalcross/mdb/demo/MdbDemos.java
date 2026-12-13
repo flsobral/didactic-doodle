@@ -44,9 +44,9 @@ public final class MdbDemos {
     long lastTimestamp,sheetStarted,sheetDuration,captureSequenceStarted;
 
     MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;
-        this.quotesScene=new Quotes(this);
-        this.dashboardScene=new Dashboard(this);
-        this.galleryScene=new Gallery(this);
+        this.quotesScene = scene == QUOTES ? new Quotes(this) : null;
+        this.dashboardScene = scene == DASHBOARD ? new Dashboard(this) : null;
+        this.galleryScene = scene == GALLERY ? new Gallery(this) : null;
     }
 
     static void require(boolean condition,String message){if(!condition)throw new AssertionError("interaction verification failed: "+message);}
@@ -74,6 +74,11 @@ public final class MdbDemos {
         if(args.length<1||args.length>2){System.err.println("usage: MdbDemos gallery|dashboard|quotes [assets-directory]");System.exit(2);}
         int scene=switch(args[0]){case "gallery"->GALLERY;case "dashboard"->DASHBOARD;case "quotes"->QUOTES;default->throw new IllegalArgumentException("unknown scene: "+args[0]);};
         Path assets=Path.of(args.length==2?args[1]:"examples/mdb-m4.5/demos/assets");
+        for (String face : new String[]{"Bold", "ExtraBold", "ExtraBoldItalic"}) {
+            String path = "/META-INF/mdb/display/MDB-" + face + ".ttf";
+            if (MdbDemos.class.getResource(path) == null)
+                throw new IllegalStateException("Missing " + path + ". Build demo.jar with scripts/m45/build.sh standard");
+        }
         byte[] png=scene==GALLERY ? Files.readAllBytes(assets.resolve("pixel-landscape.png")) : null;
         Product[] products=scene==QUOTES ? readFixture(assets.resolve("quotes-fixture.txt")) : new Product[0];
         int width=scene==GALLERY?960:(scene==DASHBOARD?800:432),height=scene==GALLERY?600:(scene==DASHBOARD?480:768);
@@ -102,7 +107,7 @@ public final class MdbDemos {
             String[] values=fields[1].split(",",-1);if(values.length!=30)throw new IllegalArgumentException("quote series must contain 30 values");
             float[] points=new float[30];for (int i=0; i<30; i++) {
                 points[i]=Float.parseFloat(values[i]);
-                if (!Float.isFinite(points[i]) || points[i]<=0) throw new IllegalArgumentException("invalid price");
+                if (!Float.isFinite(points[i]) || points[i]<=0 || points[i]>=1_000_000) throw new IllegalArgumentException("invalid price");
             }
             result[n++]=new Product(fields[0],points);}
         if(n!=4)throw new IllegalArgumentException("quote fixture needs four products");return result;
@@ -258,16 +263,7 @@ public final class MdbDemos {
         return xy;
     }
 
-    static void outlineRoundRect(MdbFrame f,float x,float y,float w,float h,
-                                 float r,float width,int c,int ignored){
-        float[] shape = ring(w,h,r,width);
-        f.save();
-        f.translate(x+w/2,y+h/2);
-        f.fillPolygon(shape,0,shape.length/2,c);
-        f.restore();
-    }
     static void label(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawLabel(s,x,baseline,size,c);}
-    static void center(MdbFrame f,String s,float x,float baseline,float size,int c){label(f,s,x-f.measureText(s,size)/2,baseline,size,c);}
     static final String BOLD="MDB Bold", HEAVY="MDB ExtraBold", ITALIC="MDB ExtraBoldItalic";
     private record Metric(String text, String face, float size, float width) {}
     private final Metric[] metrics = new Metric[128];

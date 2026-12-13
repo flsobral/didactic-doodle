@@ -8,13 +8,23 @@ sdl=${MDB_SDL2_ROOT:-"$dep/sdl2"}/macos/arm64
 skia=${MDB_SDL2_SKIA_ROOT:-"$dep/skia-158dc9d7-r8-macos-arm64"}
 b="$PWD/build/m45-macos-arm64-sdl2-cpu-skia"
 src=examples/mdb-m4.5/demos
+case ${1:-capture} in
+  capture|demos)
+    extra=(-DCMAKE_PROJECT_Board_INCLUDE="$PWD/scripts/m45/input.cmake"
+           -DCMAKE_PROJECT_Magic_INCLUDE="$PWD/scripts/m45/probe.cmake")
+    ;;
+  standard)
+    b="$b-standard"
+    extra=(-DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
+    ;;
+  *) echo "usage: $0 [standard|capture|demos]" >&2; exit 2 ;;
+esac
 if [[ ${1:-} != demos ]]; then
   cmake -S . -B "$b/native" -DCMAKE_BUILD_TYPE=Release -DSDL2_DIR="$sdl/lib/cmake/SDL2" \
     -DPNG_LIBRARY=/opt/homebrew/lib/libpng.a -DBOARD_BACKEND=SDL2 -DMAGIC_BACKEND=CPU \
     -DDOODLE_RENDERER=SKIA -DDOODLE_SKIA_ROOT="$skia" -DMDB_BUILD_JNI=ON \
     -DMDB_JNI_GENERATED_DIR="$PWD/build/mdb-jvm/generated" -DMDB_BUILD_TESTS=ON \
-    -DMDB_BUILD_EXAMPLES=OFF -DCMAKE_PROJECT_Board_INCLUDE="$PWD/scripts/m45/input.cmake" \
-    -DCMAKE_PROJECT_Magic_INCLUDE="$PWD/scripts/m45/probe.cmake"
+    -DMDB_BUILD_EXAMPLES=OFF "${extra[@]}"
   cmake --build "$b/native" --parallel
   cmake --install "$b/native" --prefix "$b/install"
   mkdir -p "$b/resources/META-INF/mdb/display"
