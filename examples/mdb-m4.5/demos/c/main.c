@@ -1,7 +1,6 @@
 /* SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda. */
 /* SPDX-License-Identifier: LGPL-2.1-only */
 #include "demo.h"
-#include <board/board_app.h>
 
 #include <math.h>
 #include <stdint.h>
@@ -12,7 +11,6 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreText/CoreText.h>
 #endif
-
 
 DoodleColor demo_color(uint32_t value) {
     return (DoodleColor){((value >> 16U) & 255U) / 255.0f,
@@ -173,17 +171,29 @@ static int load_quotes(MdbDemo *d,const char *path) {
     static const char *names[4]={"Coffee","Cocoa","Corn","Soybeans"};
     FILE *f=fopen(path,"r"); char row[2048]; int n=0;
     if(!f) return 0;
-    while(fgets(row,sizeof(row),f) && n<4) {
-        char *sep,*value,*save=NULL; int count=0;
-        if(row[0]=='#'||row[0]=='\n') continue;
-        row[strcspn(row,"\r\n")]=0; sep=strchr(row,'|'); if(!sep) {fclose(f);return 0;}
-        *sep++=0; if(strcmp(row,names[n])!=0) {fclose(f);return 0;}
-        value=strtok_r(sep,",",&save);
-        while(value && count<30) { d->products[n].points[count++]=strtof(value,NULL); value=strtok_r(NULL,",",&save); }
-        if(count!=30||value) {fclose(f);return 0;}
-        (void)snprintf(d->products[n].name,sizeof(d->products[n].name),"%s",row); ++n;
+    while (fgets(row,sizeof(row),f)) {
+        if (row[0]=='#'||row[0]=='\n'||row[0]=='\r') continue;
+        row[strcspn(row,"\r\n")]=0;
+        char *sep=strchr(row,'|');
+        if (!sep || n>=4) goto invalid;
+        *sep++=0;
+        if (strcmp(row,names[n])!=0) goto invalid;
+        for (int i=0; i<30; ++i) {
+            char *end=NULL;
+            float value=strtof(sep,&end);
+            if (end==sep || !isfinite(value) || value<=0 || *end!=(i==29?'\0':',')) goto invalid;
+            d->products[n].points[i]=value;
+            sep=end+1;
+        }
+        strcpy(d->products[n].name,names[n]);
+        ++n;
     }
-    fclose(f); return n==4;
+    int ok=n==4 && !ferror(f);
+    fclose(f);
+    return ok;
+invalid:
+    fclose(f);
+    return 0;
 }
 static int register_fonts(const char *assets) {
 #ifdef __APPLE__
@@ -212,44 +222,6 @@ void demo_advance_clock(MdbDemo *d,uint64_t now) {
     if(d->scene==SCENE_DASHBOARD)dashboard_sample_pressure(d);
 }
 float demo_ease(float x) { return x*x*(3.0f-2.0f*x); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 int demo_scene_target_at(MdbDemo *d,float x,float y,uint64_t now) {
     if(d->scene==SCENE_GALLERY)return gallery_target_at(x,y);
@@ -334,14 +306,21 @@ static void on_frame(void *data,uint64_t now,double delta) {
     MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;
     if (d->frame_limit) now = 1000000000ULL + (uint64_t)d->frame_index * 1000000000ULL / 30;
     demo_advance_clock(d,now);advance_capture_sequence(d,now);
+    BoardSurfaceMetrics m={sizeof(m),BOARD_ABI_VERSION};
+    if (board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)!=BOARD_OK) {
+        d->callback_error=1;
+        board_app_request_quit(d->app);
+        return;
+    }
+    float sw=m.logical_width, sh=m.logical_height, surface_scale=m.scale;
+    if (sw<=0 || sh<=0 || surface_scale<=0) return;
     MagicFrame *mf=NULL;DoodleCanvas *c=NULL;
     if(magic_context_begin_frame(d->magic,&mf)!=MAGIC_OK||!mf){d->callback_error=1;board_app_request_quit(d->app);return;}
     if(doodle_renderer_begin_frame(d->renderer,mf,&c)!=DOODLE_OK||!c){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
-    BoardSurfaceMetrics m={sizeof(m),BOARD_ABI_VERSION};float sw=960,sh=600,surface_scale=1;
-    if(board_surface_query_metrics(board_backend_surface(d->backend),BOARD_ABI_VERSION,&m)==BOARD_OK&&m.logical_width>0&&m.logical_height>0){sw=m.logical_width;sh=m.logical_height;surface_scale=m.scale>0?m.scale:1;}
     float design_w=d->scene==SCENE_GALLERY?960:(d->scene==SCENE_DASHBOARD?800:432);
     float design_h=d->scene==SCENE_GALLERY?600:(d->scene==SCENE_DASHBOARD?480:768);
-    float fit=fminf(sw/design_w,sh/design_h);float ox=(sw-design_w*fit)*0.5f,oy=(sh-design_h*fit)*0.5f;
+    DemoViewport viewport=demo_viewport_fit(sw,sh,design_w,design_h);
+    float fit=viewport.scale, ox=viewport.offset_x, oy=viewport.offset_y;
     doodle_canvas_clear(c,demo_color(d->scene==SCENE_DASHBOARD?NAVY_DARK:PAPER));doodle_canvas_save(c);
     doodle_canvas_translate(c,ox*surface_scale,oy*surface_scale);doodle_canvas_scale(c,fit*surface_scale,fit*surface_scale);
     doodle_canvas_clip_rect(c,(DoodleRect){0,0,design_w,design_h});
@@ -396,18 +375,19 @@ int main(int argc,char **argv) {
     apply_capture_state(&d);
     if (d.callback_error) return 2;
     (void)snprintf(png_path,sizeof(png_path),"%s/pixel-landscape.png",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
-    if(!read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
-    if(!load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}
+    if(d.scene==SCENE_GALLERY && !read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
+    if(d.scene==SCENE_QUOTES && !load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}
     if(!register_fonts(assets)){fprintf(stderr,"Display font registration failed\n");goto done;}
-    BoardBackendConfig bc={sizeof(bc),BOARD_ABI_VERSION,BOARD_BACKEND_SDL2,"MDB demo C",(uint32_t)(d.scene==SCENE_GALLERY?960:(d.scene==SCENE_DASHBOARD?800:432)),(uint32_t)(d.scene==SCENE_GALLERY?600:(d.scene==SCENE_DASHBOARD?480:768)),1.0f,1U,BOARD_HOST_MODE_FULLSCREEN_OWNED};
+    (void)snprintf(title,sizeof(title),"MDB %s · C",scene_name(d.scene));
+    BoardBackendConfig bc={sizeof(bc),BOARD_ABI_VERSION,BOARD_BACKEND_SDL2,title,(uint32_t)(d.scene==SCENE_GALLERY?960:(d.scene==SCENE_DASHBOARD?800:432)),(uint32_t)(d.scene==SCENE_GALLERY?600:(d.scene==SCENE_DASHBOARD?480:768)),1.0f,1U,BOARD_HOST_MODE_FULLSCREEN_OWNED};
     MagicConfig mc={sizeof(mc),MAGIC_ABI_VERSION,MAGIC_BACKEND_CPU,1U};DoodleRendererConfig dc={sizeof(dc),DOODLE_ABI_VERSION,0};
-    if(board_backend_create(&bc,&d.backend)!=BOARD_OK||magic_context_create(board_backend_surface(d.backend),&mc,&d.magic)!=MAGIC_OK||doodle_renderer_create(doodle_skia_provider(),d.magic,&dc,&d.renderer)!=DOODLE_OK||doodle_image_create_png(d.renderer,png,png_size,&d.image)!=DOODLE_OK){fprintf(stderr,"MDB setup failed\n");goto done;}
+    if(board_backend_create(&bc,&d.backend)!=BOARD_OK||magic_context_create(board_backend_surface(d.backend),&mc,&d.magic)!=MAGIC_OK||doodle_renderer_create(doodle_skia_provider(),d.magic,&dc,&d.renderer)!=DOODLE_OK||(png && doodle_image_create_png(d.renderer,png,png_size,&d.image)!=DOODLE_OK)){fprintf(stderr,"MDB setup failed\n");goto done;}
     if((doodle_renderer_capabilities(d.renderer)&(DOODLE_RENDERER_CAP_WEIGHTED_TEXT|DOODLE_RENDERER_CAP_FILL_POLYGON))!=(DOODLE_RENDERER_CAP_WEIGHTED_TEXT|DOODLE_RENDERER_CAP_FILL_POLYGON)){fprintf(stderr,"Skia provider lacks M4.5 refinement capabilities\n");goto done;}
     free(png);png=NULL;
     BoardAppCallbacks callbacks={0};callbacks.struct_size=sizeof(callbacks);callbacks.abi_version=BOARD_ABI_VERSION;callbacks.on_event=on_event;callbacks.on_frame=on_frame;
     BoardAppConfig ac={0};ac.struct_size=sizeof(ac);ac.abi_version=BOARD_ABI_VERSION;ac.backend=d.backend;ac.callbacks=callbacks;ac.user_data=&d;
     if(board_app_create(&ac,&d.app)!=BOARD_OK||board_app_start(d.app)!=BOARD_OK){fprintf(stderr,"Board app start failed\n");goto done;}
-    (void)snprintf(title,sizeof(title),"MDB %s · C",scene_name(d.scene));printf("%s — Esc exits\n",title);
+    printf("%s — Esc exits\n",title);
     if(board_app_run(d.app)!=BOARD_OK||d.callback_error){fprintf(stderr,"MDB render failed\n");goto done;}code=0;
 done:
     if(d.app)board_app_destroy(d.app);if(d.image)doodle_image_release(d.image);release_text(&d);if(d.renderer)doodle_renderer_destroy(d.renderer);if(d.magic)magic_context_destroy(d.magic);if(d.backend)board_backend_destroy(d.backend);free(png);return code;

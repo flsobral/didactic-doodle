@@ -43,12 +43,16 @@ public final class MdbDemos {
     long lastSample;
     long lastTimestamp,sheetStarted,sheetDuration,captureSequenceStarted;
 
-    MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;}
+    MdbDemos(MdbSession session,MdbImage image,int scene,Product[] products){this.session=session;this.image=image;this.scene=scene;this.products=products;
+        this.quotesScene=new Quotes(this);
+        this.dashboardScene=new Dashboard(this);
+        this.galleryScene=new Gallery(this);
+    }
 
     static void require(boolean condition,String message){if(!condition)throw new AssertionError("interaction verification failed: "+message);}
-    final Quotes quotesScene = new Quotes(this);
-    final Dashboard dashboardScene = new Dashboard(this);
-    final Gallery galleryScene = new Gallery(this);
+    final Quotes quotesScene;
+    final Dashboard dashboardScene;
+    final Gallery galleryScene;
 
     static void verifyInteractions(Product[] products){
         Quotes.verify(products);
@@ -70,13 +74,14 @@ public final class MdbDemos {
         if(args.length<1||args.length>2){System.err.println("usage: MdbDemos gallery|dashboard|quotes [assets-directory]");System.exit(2);}
         int scene=switch(args[0]){case "gallery"->GALLERY;case "dashboard"->DASHBOARD;case "quotes"->QUOTES;default->throw new IllegalArgumentException("unknown scene: "+args[0]);};
         Path assets=Path.of(args.length==2?args[1]:"examples/mdb-m4.5/demos/assets");
-        byte[] png=Files.readAllBytes(assets.resolve("pixel-landscape.png")); Product[] products=readFixture(assets.resolve("quotes-fixture.txt"));
+        byte[] png=scene==GALLERY ? Files.readAllBytes(assets.resolve("pixel-landscape.png")) : null;
+        Product[] products=scene==QUOTES ? readFixture(assets.resolve("quotes-fixture.txt")) : new Product[0];
         int width=scene==GALLERY?960:(scene==DASHBOARD?800:432),height=scene==GALLERY?600:(scene==DASHBOARD?480:768);
         String title="MDB "+(scene==GALLERY?"Drawing Gallery":scene==DASHBOARD?"Embedded Dashboard":"Quotes")+" · Java";
         long caps=MdbSession.CAP_OWNED_WINDOW|MdbSession.CAP_CPU|MdbSession.CAP_SKIA|MdbSession.CAP_PNG_IMAGE|
             MdbSession.CAP_TEXT|MdbSession.CAP_POINTER_INPUT|MdbSession.CAP_FRAME_DISCARD|
             MdbSession.CAP_WEIGHTED_TEXT|MdbSession.CAP_FILL_POLYGON;
-        try(MdbSession session=MdbRuntime.open(caps,width,height,title);MdbImage image=session.createPngImage(png,0,png.length)){
+        try(MdbSession session=MdbRuntime.open(caps,width,height,title);MdbImage image=png==null ? null : session.createPngImage(png,0,png.length)){
             MdbDemos demo=new MdbDemos(session,image,scene,products);
             demo.applyCaptureState(System.getenv("MDB_CAPTURE_STATE"));
             System.out.printf("MDB Java %s %dx%d; Esc exits%n",args[0],width,height);
@@ -91,10 +96,15 @@ public final class MdbDemos {
     }
 
     private static Product[] readFixture(Path file)throws Exception{
+        String[] names={"Coffee","Cocoa","Corn","Soybeans"};
         List<String> rows=Files.readAllLines(file);Product[] result=new Product[4];int n=0;
-        for(String row:rows){if(row.isBlank()||row.startsWith("#"))continue;String[] fields=row.split("\\|",-1);if(fields.length!=2||n>=4)throw new IllegalArgumentException("invalid quote fixture row");
+        for(String row:rows){if(row.isBlank()||row.startsWith("#"))continue;String[] fields=row.split("\\|",-1);if(fields.length!=2||n>=4||!names[n].equals(fields[0]))throw new IllegalArgumentException("invalid quote fixture row");
             String[] values=fields[1].split(",",-1);if(values.length!=30)throw new IllegalArgumentException("quote series must contain 30 values");
-            float[] points=new float[30];for(int i=0;i<30;i++)points[i]=Float.parseFloat(values[i]);result[n++]=new Product(fields[0],points);}
+            float[] points=new float[30];for (int i=0; i<30; i++) {
+                points[i]=Float.parseFloat(values[i]);
+                if (!Float.isFinite(points[i]) || points[i]<=0) throw new IllegalArgumentException("invalid price");
+            }
+            result[n++]=new Product(fields[0],points);}
         if(n!=4)throw new IllegalArgumentException("quote fixture needs four products");return result;
     }
 
@@ -114,6 +124,12 @@ public final class MdbDemos {
     void advanceClock(long now){if(lastTimestamp!=0&&now>=lastTimestamp&&!paused&&!captureFreeze)seconds+=(now-lastTimestamp)/1_000_000_000.0;lastTimestamp=now;if(scene==DASHBOARD)dashboardScene.samplePressure();}
     void applyCaptureState(String state) {
         if (state == null) return;
+        String prefix = switch (scene) {
+            case GALLERY -> "gallery-";
+            case DASHBOARD -> "dashboard-";
+            default -> "quotes-";
+        };
+        if (!state.startsWith(prefix)) throw new IllegalArgumentException("capture state for wrong scene");
         captureFreeze = !"1".equals(System.getenv("MDB_CAPTURE_LIVE"));
         String sequence = System.getenv("MDB_CAPTURE_SEQUENCE");
         if (sequence != null) {
@@ -211,7 +227,7 @@ public final class MdbDemos {
             default -> quotesScene.targetAt(x,y,now);
         };
     }
-    void close(){if(closed)return;image.close();session.close();closed=true;}
+    void close(){if(closed)return;if(image!=null)image.close();session.close();closed=true;}
     static boolean inside(float x,float y,float l,float t,float w,float h){return x>=l&&y>=t&&x<=l+w&&y<=t+h;}
 
     static float ease(float x){return x*x*(3-2*x);}
