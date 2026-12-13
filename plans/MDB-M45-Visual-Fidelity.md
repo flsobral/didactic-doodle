@@ -21,12 +21,17 @@ The C and Java demos should look like the approved artwork at their real window 
 - [x] (2026-12-13 21:07Z) Luna structure 2e606a0 completed the C split. All 13 C frames identical. Combined diff -qr of baseline and build/split was empty.
 - [x] (2026-12-13 21:09Z) Supervisor verified shared type, outline geometry, bounded metrics/layout caches and timelines at 0bf5b72. Confirmed both fixtures, 14/14 headless tests.
 - [x] (2026-12-13 21:10Z) Assigned disjoint implementations after 0bf5b72. Local model list and explicit spawn parameters confirm gpt-6-luna, xhigh on all four workers.
+- [x] (2026-12-13 21:18Z) Ran framework matrix and inspected all eight platform screenshots. See platform-smokes/README.md for commands and first-attempt Metal delay. The existing M4 evidence remains unchanged.
+- [x] (2026-12-13 21:21Z) Supervisor added live SDL2 input and resize verification (b2cf21b), validated host resource isolation and rejected seven malformed fixtures per language (a9129fc).
+- [x] (2026-12-13 21:22Z) Personally reviewed Dashboard 33/red and Gallery 0/2 pairs. Returned bounded D3/D4 and G1/G3/G4/G7 corrections to the same Luna workers. Saved these first attempts in rejected/.
 - [ ] Implement, review and correct Q1–8, D1–6, G1–8.
 - [ ] Compare both languages, capture stills and movies, run tests and reconcile the Editorial Report.
 
 ## Surprises & Discoveries
 
 The older Quotes midpoint puts the fixed footer across the moving plot. The old Gallery Clip toggle hardly changes the artwork. Old Dashboard video frames show different instantaneous pressures across languages. Capture against the frame index to avoid launch skew.
+
+Interpolating the deterministic pressure trace with an unconstrained cubic made small false extrema on plateaus (significant). Clamp each interval to its actual sample range and lift the small units beside the readings (minor polish). The first Gallery pass drew two yellow shapes and erased the gold contour (blocking). Retain one morph at (458,218), restore the white center, correct title, sector and stripe geometry. The real 22 °C and 18% at t33 differ intentionally from illustrative 74 °C and 62%.
 
 ## Decision Log
 
@@ -107,5 +112,7 @@ The original macOS profile is reproducible. Visual acceptance remains open.
 ## Editorial Report
 
 Reconcile the final observations after both language runs and all corrections.
+
+Revision 2 records the scoped rejections and additional platform results.
 
 Revision 1 records baseline observations and measured targets before implementation.
