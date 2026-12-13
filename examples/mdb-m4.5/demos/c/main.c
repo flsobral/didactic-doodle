@@ -35,6 +35,7 @@ typedef struct MdbDemo {
     BoardBackend *backend; BoardApp *app; MagicContext *magic;
     DoodleRenderer *renderer; DoodleImage *image;
     int scene; int callback_error; int clip_enabled; int paused; int test_mode; int capture_freeze;
+    int frame_limit, frame_index;
     int capture_sequence; int capture_sequence_step;
     int pressed_target; uint32_t pressed_pointer; int focused_product; int selected_product;
     float pointer_x, pointer_y; int pointer_valid;
@@ -568,7 +569,9 @@ static void advance_capture_sequence(MdbDemo *d,uint64_t now) {
     }
 }
 static void on_frame(void *data,uint64_t now,double delta) {
-    MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;advance_clock(d,now);advance_capture_sequence(d,now);
+    MdbDemo *d=(MdbDemo*)data;(void)delta;if(!d||!d->app)return;
+    if (d->frame_limit) now = 1000000000ULL + (uint64_t)d->frame_index * 1000000000ULL / 30;
+    advance_clock(d,now);advance_capture_sequence(d,now);
     MagicFrame *mf=NULL;DoodleCanvas *c=NULL;
     if(magic_context_begin_frame(d->magic,&mf)!=MAGIC_OK||!mf){d->callback_error=1;board_app_request_quit(d->app);return;}
     if(doodle_renderer_begin_frame(d->renderer,mf,&c)!=DOODLE_OK||!c){(void)magic_context_discard_frame(d->magic,mf);d->callback_error=1;board_app_request_quit(d->app);return;}
@@ -593,6 +596,7 @@ static void on_frame(void *data,uint64_t now,double delta) {
         d->callback_error = 1;
         board_app_request_quit(d->app);
     }
+    if (d->frame_limit && ++d->frame_index >= d->frame_limit) board_app_request_quit(d->app);
 }
 static const char *scene_name(int scene){return scene==SCENE_GALLERY?"Drawing Gallery":(scene==SCENE_DASHBOARD?"Embedded Dashboard":"Quotes");}
 static void apply_capture_state(MdbDemo *d) {
@@ -714,7 +718,15 @@ int main(int argc,char **argv) {
     char png_path[1024],font_path[1024],bold_path[1024],fixture_path[1024],title[96];uint8_t *png=NULL;uint64_t png_size=0;int code=1;
     if(strcmp(argv[1],"gallery")==0)d.scene=SCENE_GALLERY;else if(strcmp(argv[1],"dashboard")==0)d.scene=SCENE_DASHBOARD;else if(strcmp(argv[1],"quotes")==0)d.scene=SCENE_QUOTES;else{fprintf(stderr,"unknown demo: %s\n",argv[1]);return 2;}
     d.clip_enabled=1;d.selected_product=-1;d.focused_product=0;
+    const char *limit = getenv("MDB_FRAME_LIMIT");
+    if (limit) {
+        char *end = NULL;
+        long count = strtol(limit, &end, 10);
+        if (*end || count < 1 || count > 1000000) return 2;
+        d.frame_limit = (int)count;
+    }
     apply_capture_state(&d);
+    if (d.callback_error) return 2;
     (void)snprintf(png_path,sizeof(png_path),"%s/pixel-landscape.png",assets);(void)snprintf(font_path,sizeof(font_path),"%s/Roboto-Regular.ttf",assets);(void)snprintf(bold_path,sizeof(bold_path),"%s/Roboto-Bold.ttf",assets);(void)snprintf(fixture_path,sizeof(fixture_path),"%s/quotes-fixture.txt",assets);
     if(!read_file(png_path,&png,&png_size)){fprintf(stderr,"cannot read %s\n",png_path);goto done;}
     if(!load_quotes(&d,fixture_path)){fprintf(stderr,"cannot load 4x30 quote fixture: %s\n",fixture_path);goto done;}

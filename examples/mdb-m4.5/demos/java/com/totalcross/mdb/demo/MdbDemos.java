@@ -29,6 +29,7 @@ public final class MdbDemos {
     private final int scene;
     private final Product[] products;
     private boolean closed, clipEnabled=true, paused, testMode, pointerValid, sheetAnimating, captureFreeze;
+    private int frameLimit, frameIndex;
     private int captureSequence, captureSequenceStep;
     private int pressedTarget, pressedPointer, heldKey, focusedProduct, selectedProduct=-1;
     private float pointerX,pointerY,sheetProgress,sheetFrom,sheetTarget;
@@ -138,7 +139,13 @@ public final class MdbDemos {
             MdbDemos demo=new MdbDemos(session,image,scene,products);
             demo.applyCaptureState(System.getenv("MDB_CAPTURE_STATE"));
             System.out.printf("MDB Java %s %dx%d; Esc exits%n",args[0],width,height);
-            session.runFrames(Integer.MAX_VALUE,demo::frame);
+            String limit = System.getenv("MDB_FRAME_LIMIT");
+            if (limit != null) {
+                demo.frameLimit = Integer.parseInt(limit);
+                if (demo.frameLimit < 1 || demo.frameLimit > 1_000_000)
+                    throw new IllegalArgumentException("invalid MDB_FRAME_LIMIT");
+            }
+            session.runFrames(limit == null ? Integer.MAX_VALUE : demo.frameLimit,demo::frame);
         }
     }
 
@@ -150,7 +157,7 @@ public final class MdbDemos {
         if(n!=4)throw new IllegalArgumentException("quote fixture needs four products");return result;
     }
 
-    private void frame(){if(closed)return;long now=System.nanoTime();advanceClock(now);advanceCaptureSequence(now);SurfaceMetrics m=session.surfaceMetrics();Viewport input=Viewport.fit(m.logicalWidth(),m.logicalHeight(),designWidth(),designHeight());
+    private void frame(){if(closed)return;long now=frameLimit==0 ? System.nanoTime() : 1_000_000_000L + frameIndex++ * 1_000_000_000L / 30;advanceClock(now);advanceCaptureSequence(now);SurfaceMetrics m=session.surfaceMetrics();Viewport input=Viewport.fit(m.logicalWidth(),m.logicalHeight(),designWidth(),designHeight());
         for(MdbEvent e:session.drainEvents(64)){handle(e,input,now);if(closed)return;}
         if (input.sx <= 0 || m.scale() <= 0) return;
         Viewport pixels=input.pixels(m.scale());
