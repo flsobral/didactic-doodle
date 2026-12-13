@@ -24,18 +24,8 @@ final class Gallery {
         annularBand(188, 32), annularBand(144, 32), annularBand(100, 32)
     };
     private static final int[] BAND_COLORS = {MINT, GOLD, CORAL};
-    private static final float[] MINT_SECTOR = {
-        503, 317, 617, 288, 623, 307, 621, 326, 614, 344, 603, 360,
-        588, 373, 570, 382, 552, 387, 535, 389, 516, 387, 503, 317
-    };
-    private static final float[] CIRCLE_STRIPES = circleStripes();
-    private static final float[] CLIPPED_SHAPE = {
-        515, 506, 593, 506, 587.96f, 506.5f, 583.08f, 507.78f,
-        578.5f, 509.89f, 574.35f, 512.78f, 570.79f, 516.36f,
-        567.89f, 520.5f, 565.75f, 525.08f, 564.1f, 529.95f,
-        564, 535, 593, 535, 593, 566, 515, 566
-    };
-    private static final float[][] CLIPPED_STRIPES = clippedStripes();
+    private static final float[] MINT_SECTOR = sector();
+    private static final float[] CLIPPED_SHAPE = cutout();
     private static final float[] SHAPES_TRIANGLE = {177, 560, 205, 506, 233, 560};
     private static final float[] CENTRAL_TRIANGLE = {314, 417, 362, 335, 392, 394};
     private static final float[][] DASHED_ARC = dashedArc();
@@ -94,60 +84,32 @@ final class Gallery {
         return points;
     }
 
-    private static float[] circleStripes() {
-        float[] points = new float[5 * 4];
-        float n = (float)(1 / Math.sqrt(2));
-        for (int stripe = -2; stripe <= 2; stripe++) {
-            float offset = stripe * 13.5f;
-            float half = (float)Math.sqrt(35 * 35 - offset * offset) - 3.2f;
-            float x = 438 + n * offset, y = 539 + n * offset;
-            int i = (stripe + 2) * 4;
-            points[i] = x - n * half;
-            points[i + 1] = y + n * half;
-            points[i + 2] = x + n * half;
-            points[i + 3] = y - n * half;
+    private static float[] sector() {
+        float[] xy = new float[42*2];
+        xy[0] = 503;
+        xy[1] = 317;
+        for (int i=0; i<=40; ++i) {
+            double angle = Math.toRadians(-11 + 113.0*i/40);
+            xy[2+i*2] = (float)(534 + 85*Math.cos(angle));
+            xy[3+i*2] = (float)(304 + 85*Math.sin(angle));
         }
-        return points;
+        return xy;
     }
 
-    private static float[][] clippedStripes() {
-        float nx = (float)(1 / Math.sqrt(2)), ny = nx, tx = nx, ty = -nx;
-        float cx = 554, cy = 536;
-        float[][] result = new float[7][];
-        float[] values = new float[16];
-        for (int stripe = -3; stripe <= 3; stripe++) {
-            float offset = stripe * 11;
-            int intersections = 0;
-            int vertices = CLIPPED_SHAPE.length / 2;
-            for (int i = 0; i < vertices; i++) {
-                int j = (i + 1) % vertices;
-                float ax = CLIPPED_SHAPE[i * 2], ay = CLIPPED_SHAPE[i * 2 + 1];
-                float bx = CLIPPED_SHAPE[j * 2], by = CLIPPED_SHAPE[j * 2 + 1];
-                float ua = (ax - cx) * nx + (ay - cy) * ny;
-                float ub = (bx - cx) * nx + (by - cy) * ny;
-                if ((ua <= offset && ub > offset) || (ub <= offset && ua > offset)) {
-                    float t = (offset - ua) / (ub - ua);
-                    float x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
-                    values[intersections++] = (x - cx) * tx + (y - cy) * ty;
-                }
-            }
-            for (int i = 0; i < intersections; i++)
-                for (int j = i + 1; j < intersections; j++)
-                    if (values[j] < values[i]) { float swap = values[i]; values[i] = values[j]; values[j] = swap; }
-            int pairs = intersections / 2;
-            float[] segments = new float[pairs * 4];
-            int out = 0;
-            for (int i = 0; i + 1 < intersections; i += 2) {
-                float from = values[i] + 3, to = values[i + 1] - 3;
-                if (to <= from) continue;
-                segments[out++] = cx + nx * offset + tx * from;
-                segments[out++] = cy + ny * offset + ty * from;
-                segments[out++] = cx + nx * offset + tx * to;
-                segments[out++] = cy + ny * offset + ty * to;
-            }
-            result[stripe + 3] = out == segments.length ? segments : java.util.Arrays.copyOf(segments, out);
+    private static float[] cutout() {
+        float[] xy = new float[28*2];
+        xy[0] = 515;
+        xy[1] = 499;
+        for (int i=0; i<=24; ++i) {
+            double angle = i*Math.PI/48;
+            xy[2+i*2] = (float)(606 - 31*Math.cos(angle));
+            xy[3+i*2] = (float)(499 + 31*Math.sin(angle));
         }
-        return result;
+        xy[52] = 606;
+        xy[53] = 563;
+        xy[54] = 515;
+        xy[55] = 563;
+        return xy;
     }
 
     private static float[][] dashedArc() {
@@ -190,18 +152,27 @@ final class Gallery {
     }
 
     private void drawStripes(MdbFrame f) {
-        circle(f, 438, 539, 35, MINT);
-        for (int i = 0; i < 5; i++) {
-            int p = i * 4;
-            line(f, CIRCLE_STRIPES[p], CIRCLE_STRIPES[p + 1],
-                CIRCLE_STRIPES[p + 2], CIRCLE_STRIPES[p + 3], 6.4f,
-                d.galleryTab == 3 ? 0xFFFFF2DB : CARD);
+        // Define each band in rotated space, then draw the actual silhouette.
+        circle(f, 448, 531, 35.5f, WHITE);
+        f.fillPolygon(CLIPPED_SHAPE, 0, CLIPPED_SHAPE.length/2, WHITE);
+        for (int i=-3; i<=3; ++i) {
+            f.save();
+            f.translate(448, 531);
+            f.rotate(45);
+            f.clipRect(i*13-3.25f, -40, 6.5f, 80);
+            circle(f, 0, 0, 35.5f, 0xFF39B89D);
+            f.restore();
         }
-        f.fillPolygon(CLIPPED_SHAPE, 0, CLIPPED_SHAPE.length / 2, NAVY);
-        for (float[] stripe : CLIPPED_STRIPES)
-            for (int i = 0; i < stripe.length; i += 4)
-                line(f, stripe[i], stripe[i + 1], stripe[i + 2], stripe[i + 3], 6,
-                    d.galleryTab == 3 ? 0xFFFFF2DB : CARD);
+        for (int i=-5; i<=5; ++i) {
+            f.save();
+            f.translate(560, 531);
+            f.rotate(45);
+            f.clipRect(i*11.5f-3, -60, 6, 120);
+            f.rotate(-45);
+            f.translate(-560, -531);
+            f.fillPolygon(CLIPPED_SHAPE, 0, CLIPPED_SHAPE.length/2, NAVY);
+            f.restore();
+        }
     }
 
     void drawGallery(MdbFrame f) {

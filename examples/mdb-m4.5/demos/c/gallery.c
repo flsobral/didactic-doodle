@@ -9,10 +9,9 @@ enum {
     GALLERY_TAB_COUNT = 5,
     GALLERY_ARC_STEPS = 48,
     GALLERY_ARC_POINTS = (GALLERY_ARC_STEPS + 1) * 2,
-    GALLERY_SECTOR_POINTS = 12,
+    GALLERY_SECTOR_POINTS = 42,
     GALLERY_DASH_COUNT = 20,
-    GALLERY_CIRCLE_STRIPE_COUNT = 5,
-    GALLERY_CLIPPED_STRIPE_COUNT = 7
+    GALLERY_CUTOUT_POINTS = 28
 };
 
 static const float gallery_tab_centers[GALLERY_TAB_COUNT] = {79, 185, 288, 397, 490};
@@ -35,20 +34,11 @@ static DoodlePoint transform_focus_ring[RING_POINTS];
 static DoodlePoint annular_bands[3][GALLERY_ARC_POINTS];
 static DoodlePoint mint_sector[GALLERY_SECTOR_POINTS];
 static DoodlePoint dashed_arc_segments[GALLERY_DASH_COUNT][2];
-static DoodlePoint circle_stripe_segments[GALLERY_CIRCLE_STRIPE_COUNT][2];
-static DoodlePoint clipped_stripe_segments[GALLERY_CLIPPED_STRIPE_COUNT][4];
-static int clipped_stripe_segment_counts[GALLERY_CLIPPED_STRIPE_COUNT];
+static DoodlePoint clipped_shape[GALLERY_CUTOUT_POINTS];
 
 static const float card_x[3] = {26, 363, 660};
 static const float card_y = 461;
 static const float card_w[3] = {316, 275, 274};
-static const DoodlePoint clipped_shape[] = {
-    {515, 506}, {593, 506}, {587.96f, 506.50f}, {583.08f, 507.78f},
-    {578.50f, 509.89f}, {574.35f, 512.78f}, {570.79f, 516.36f},
-    {567.89f, 520.50f}, {565.75f, 525.08f}, {564.10f, 529.95f},
-    {564, 535}, {593, 535}, {593, 566}, {515, 566}
-};
-
 static float gallery_smooth(float x) {
     return x*x*(3.0f-2.0f*x);
 }
@@ -77,28 +67,35 @@ static void gallery_initialize_geometry(void) {
     for (int band = 0; band < 3; ++band) {
         const float inner_radius = outer_radius[band] - 32.0f;
         for (int i = 0; i <= GALLERY_ARC_STEPS; ++i) {
-            const float angle = (float)(3.14159265358979323846 +
+            const double angle = (3.14159265358979323846 +
                 3.14159265358979323846 * (double)i / GALLERY_ARC_STEPS);
             const int reverse = GALLERY_ARC_STEPS - i;
-            const float reverse_angle = (float)(3.14159265358979323846 +
+            const double reverse_angle = (3.14159265358979323846 +
                 3.14159265358979323846 * (double)reverse / GALLERY_ARC_STEPS);
             annular_bands[band][i] = (DoodlePoint){
-                864.0f + cosf(angle) * outer_radius[band],
-                474.0f + sinf(angle) * outer_radius[band]
+                864.0f + (float)cos(angle) * outer_radius[band],
+                474.0f + (float)sin(angle) * outer_radius[band]
             };
             annular_bands[band][GALLERY_ARC_STEPS + 1 + i] = (DoodlePoint){
-                864.0f + cosf(reverse_angle) * inner_radius,
-                474.0f + sinf(reverse_angle) * inner_radius
+                864.0f + (float)cos(reverse_angle) * inner_radius,
+                474.0f + (float)sin(reverse_angle) * inner_radius
             };
         }
     }
 
-    static const DoodlePoint sector[GALLERY_SECTOR_POINTS] = {
-        {503, 317}, {617, 288}, {623, 307}, {621, 326}, {614, 344},
-        {603, 360}, {588, 373}, {570, 382}, {552, 387}, {535, 389},
-        {516, 387}, {503, 317}
-    };
-    memcpy(mint_sector, sector, sizeof(sector));
+    mint_sector[0] = (DoodlePoint){503,317};
+    for (int i=0; i<=40; ++i) {
+        double angle = (-11.0 + 113.0 * i / 40) * 3.141592653589793 / 180;
+        mint_sector[1+i] = (DoodlePoint){534 + 85*cos(angle), 304 + 85*sin(angle)};
+    }
+    // A rectangular sample with a quarter-circle removed at its top right.
+    clipped_shape[0] = (DoodlePoint){515,499};
+    for (int i=0; i<=24; ++i) {
+        double angle = i * 3.141592653589793 / 48;
+        clipped_shape[i+1] = (DoodlePoint){606 - 31*cos(angle), 499 + 31*sin(angle)};
+    }
+    clipped_shape[26] = (DoodlePoint){606,563};
+    clipped_shape[27] = (DoodlePoint){515,563};
 
     for (int i = 0; i < GALLERY_DASH_COUNT; ++i) {
         const float start = (-33.0f + 8.7f * (float)i) * 0.01745329251994329577f;
@@ -108,51 +105,6 @@ static void gallery_initialize_geometry(void) {
         dashed_arc_segments[i][1] = (DoodlePoint){533 + cosf(end) * 123, 283 + sinf(end) * 123};
     }
 
-    const float normal = 0.7071067811865475f;
-    for (int stripe = -2; stripe <= 2; ++stripe) {
-        const float offset = stripe * 13.5f;
-        const float half = sqrtf(35*35 - offset*offset) - 3.2f;
-        const float x = 438 + normal * offset, y = 539 + normal * offset;
-        const int index = stripe + 2;
-        circle_stripe_segments[index][0] = (DoodlePoint){x - normal*half, y + normal*half};
-        circle_stripe_segments[index][1] = (DoodlePoint){x + normal*half, y - normal*half};
-    }
-
-    const int shape_count = (int)(sizeof(clipped_shape) / sizeof(clipped_shape[0]));
-    float values[16];
-    for (int stripe = -3; stripe <= 3; ++stripe) {
-        const float offset = stripe * 11.0f;
-        int intersections = 0;
-        for (int i = 0; i < shape_count; ++i) {
-            const DoodlePoint a = clipped_shape[i];
-            const DoodlePoint b = clipped_shape[(i + 1) % shape_count];
-            const float ua = (a.x - 554) * normal + (a.y - 536) * normal;
-            const float ub = (b.x - 554) * normal + (b.y - 536) * normal;
-            if ((ua <= offset && ub > offset) || (ub <= offset && ua > offset)) {
-                const float t = (offset - ua) / (ub - ua);
-                const float x = a.x + (b.x - a.x) * t;
-                const float y = a.y + (b.y - a.y) * t;
-                values[intersections++] = (x - 554) * normal - (y - 536) * normal;
-            }
-        }
-        for (int i = 0; i < intersections; ++i)
-            for (int j = i + 1; j < intersections; ++j)
-                if (values[j] < values[i]) {
-                    const float swap = values[i]; values[i] = values[j]; values[j] = swap;
-                }
-        const int slot = stripe + 3;
-        for (int i = 0; i + 1 < intersections; i += 2) {
-            const float from = values[i] + 3.0f, to = values[i + 1] - 3.0f;
-            if (to <= from) continue;
-            const int segment = clipped_stripe_segment_counts[slot]++;
-            clipped_stripe_segments[slot][segment*2] = (DoodlePoint){
-                554 + normal*offset + normal*from, 536 + normal*offset - normal*from
-            };
-            clipped_stripe_segments[slot][segment*2+1] = (DoodlePoint){
-                554 + normal*offset + normal*to, 536 + normal*offset - normal*to
-            };
-        }
-    }
     gallery_geometry_ready = 1;
 }
 
@@ -200,27 +152,29 @@ static void gallery_draw_arc(DoodleCanvas *c) {
              dashed_arc_segments[i][1].x, dashed_arc_segments[i][1].y, 3.5f, PAPER);
 }
 
-static void gallery_draw_circle_stripes(MdbDemo *d, DoodleCanvas *c) {
-    const float cx = 438, cy = 539, radius = 35;
-    circle(c, cx, cy, radius, MINT);
-    for (int i = 0; i < GALLERY_CIRCLE_STRIPE_COUNT; ++i)
-        line(c, circle_stripe_segments[i][0].x, circle_stripe_segments[i][0].y,
-             circle_stripe_segments[i][1].x, circle_stripe_segments[i][1].y, 6.4f,
-             d->gallery_tab == 3 ? 0xFFFFF2DB : CARD);
-}
-
-static void gallery_draw_polygon_stripes(MdbDemo *d, DoodleCanvas *c) {
-    const int count = (int)(sizeof(clipped_shape) / sizeof(clipped_shape[0]));
-    doodle_canvas_save(c);
-    gallery_polygon(d, c, clipped_shape, (uint32_t)count, NAVY);
-    for (int stripe = 0; stripe < GALLERY_CLIPPED_STRIPE_COUNT; ++stripe)
-        for (int segment = 0; segment < clipped_stripe_segment_counts[stripe]; ++segment)
-            line(c, clipped_stripe_segments[stripe][segment*2].x,
-                 clipped_stripe_segments[stripe][segment*2].y,
-                 clipped_stripe_segments[stripe][segment*2+1].x,
-                 clipped_stripe_segments[stripe][segment*2+1].y, 6.0f,
-                 d->gallery_tab == 3 ? 0xFFFFF2DB : CARD);
-    doodle_canvas_restore(c);
+static void gallery_draw_stripes(MdbDemo *d, DoodleCanvas *c) {
+    // Establish diagonal clips, then restore the drawing axes inside each
+    // clip. Both silhouettes determine the exact ends of every stripe.
+    circle(c, 448, 531, 35.5f, WHITE);
+    gallery_polygon(d, c, clipped_shape, GALLERY_CUTOUT_POINTS, WHITE);
+    for (int i=-3; i<=3; ++i) {
+        doodle_canvas_save(c);
+        doodle_canvas_translate(c, 448, 531);
+        doodle_canvas_rotate(c, 45);
+        doodle_canvas_clip_rect(c, (DoodleRect){i*13.0f-3.25f,-40,6.5f,80});
+        circle(c, 0, 0, 35.5f, 0xFF39B89D);
+        doodle_canvas_restore(c);
+    }
+    for (int i=-5; i<=5; ++i) {
+        doodle_canvas_save(c);
+        doodle_canvas_translate(c, 560, 531);
+        doodle_canvas_rotate(c, 45);
+        doodle_canvas_clip_rect(c, (DoodleRect){i*11.5f-3,-60,6,120});
+        doodle_canvas_rotate(c, -45);
+        doodle_canvas_translate(c, -560, -531);
+        gallery_polygon(d, c, clipped_shape, GALLERY_CUTOUT_POINTS, NAVY);
+        doodle_canvas_restore(c);
+    }
 }
 
 static void gallery_draw_card(MdbDemo *d, DoodleCanvas *c, int index,
@@ -305,8 +259,7 @@ void gallery_draw(MdbDemo *d, DoodleCanvas *c, uint64_t now) {
     gallery_ring(d, c, pill_ring, 290, 533, 0, NAVY);
 
     gallery_draw_card(d, c, 1, card_x[1], card_y, card_w[1], "Clipping");
-    gallery_draw_circle_stripes(d, c);
-    gallery_draw_polygon_stripes(d, c);
+    gallery_draw_stripes(d, c);
 
     gallery_draw_card(d, c, 2, card_x[2], card_y, card_w[2], "Image");
     if (d->image && doodle_canvas_draw_image(c, d->image,
