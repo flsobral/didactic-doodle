@@ -60,4 +60,42 @@ sheet. Dashboard starts 33 seconds into Normal, and Gallery starts at zero.
 Both animated scenes advance by 209/30 seconds. Use the same Mac, display,
 power configuration and JDK for both runs.
 """
+
+# Keep the dated review separate from any future machine's results.
+report += """
+## Recorded review on 13 December 2026
+
+The recorded trials used an Apple M1 Pro, macOS 27.2.1, Zulu 17.0.12,
+SDL2 2.32.8 and Skia 158dc9d7 r8. The table above is regenerated from local
+JSON. The observations below describe the checked-in run.
+
+* A settled Coffee sheet drew in 5.12 ms median in C and 3.14 ms in Java,
+  down from 8.20 and 8.68. The sheet avoids rendering hidden rows and
+  restricts its shadow. The list improved in both medians. The Java list
+  draw p95 rose slightly from 5.73 to 5.88 ms.
+* Dashboard draw medians moved from 4.82 to 4.02 ms in C and 2.77 to 4.70
+  ms in Java. The Java draw p95 fell from 6.46 to 5.90 ms. The intermediate
+  run in before-history-cache.json measured 4.77 / 6.12 ms for Java and
+  3.45 / 5.22 ms for C. Reusing the 241-point trace between samples removes
+  repeated geometry work. The timings do not establish a speedup due to
+  caching. The full C and Java Dashboard recordings and 20 stills were
+  byte-identical after this change.
+* Gallery draws more layers and real clipped bands. Its medians rose by
+  0.38 ms in C and 1.22 ms in Java. Draw p95 fell in both languages. Java
+  CPU use fell from 51% to 35% while peak RSS grew by 2 MiB. Median live
+  malloc blocks increased from 71,066 to 80,362. The corresponding median
+  live storage changed from 53.0 to 53.2 MiB.
+* The final eight presented p95 values range from 6.45 to 10.45 ms.
+  Nothing here establishes end-to-end latency, refresh stability, physical
+  embedded performance or a sustained mobile power budget.
+
+## Resource behavior
+
+The C renderer owns a bounded 128-entry text layout cache. Java retains
+up to 128 measured advances and caches formatted prices. The Gallery
+reuses contours and bands. Dashboard stores 61 pressure samples and
+reuses area and stroke arrays. Its C arrays require 725 two-float points
+per demo object. The Java bridge still converts text and polygon arguments.
+The real host, graphics stack and JVM can allocate during rendering.
+"""
 (OUT/"performance.md").write_text(report)
