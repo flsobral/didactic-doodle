@@ -62,11 +62,14 @@ gallery:{size:[960,600],start:'0',prior:'0',note:'The yellow figure rotates behi
 const $=id=>document.getElementById(id), grid=$('grid'),state=$('state'),area=$('area');
 let app,version=0,panels=[];
 function options(el,keys){el.replaceChildren(...keys.map(k=>new Option(k.replaceAll('-',' '),k)))}
-function select(name){
+function select(name,requested,region){
  app=name;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.app===app));
  const prefix='screenshots/c-'+app+'-';
  options(state,Object.keys(images).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})));
- state.value=config[app].start;options(area,['Full view',...Object.keys(config[app].areas)]);$('original').src=images[app];refresh();
+ state.value=images[prefix+requested]?requested:config[app].start;
+ options(area,['Full view',...Object.keys(config[app].areas)]);
+ if(Object.hasOwn(config[app].areas,region))area.value=region;
+ $('original').src=images[app];refresh();
 }
 function openPanel(canvas){$('large').src=canvas.toDataURL();$('zoom').showModal()}
 function wire(c){c.tabIndex=0;c.onclick=()=>openPanel(c);c.onkeydown=e=>{if(e.key==='Enter')openPanel(c)}}
@@ -79,7 +82,9 @@ function draw(source,rect,sz){
 async function refresh(){
  const v=++version, conf=config[app], id=app+'-'+state.value, prev='baseline/c-';
  let old=images[prev+id]?id:app+'-'+conf.prior;
- if(app==='quotes'&&!images[prev+id]&&/open|resized|reversing|selected|consumed/.test(id))old='quotes-coffee-open';
+ if(app==='quotes'&&!images[prev+id]&&/open|selected|consumed/.test(id))old='quotes-coffee-open';
+ if(id==='quotes-resized')old='quotes-cocoa-open';
+ if(id==='quotes-reversing')old='quotes-coffee-mid';
  if(id==='dashboard-cleared')old='dashboard-reset-paused';
  if(app==='gallery'&&!images[prev+id]&&/^\d/.test(state.value)){
    const t=Number(state.value);
@@ -87,7 +92,12 @@ async function refresh(){
    old='gallery-'+nearest;
  }
  let keys=[app,prev+old,'screenshots/c-'+id,'screenshots/java-'+id,'baseline/java-'+old];
- const all=await Promise.all(keys.map(async k=>{const im=new Image();im.src=images[k];await im.decode();return im}));
+ const all=await Promise.all(keys.map(k=>new Promise((resolve,reject)=>{
+  const im=new Image();
+  im.onload=()=>resolve(im);
+  im.onerror=()=>reject(new Error('Missing review image '+k));
+  im.src=images[k];
+ })));
  if(v!==version)return;
  const dims=conf.size, detail=app==='quotes'&&/open|mid|resized|reversing|selected|consumed/.test(id);
  const panel=app==='quotes'?(detail?[684,37,612,1106]:[33,37,614,1106]):null;
@@ -122,5 +132,12 @@ function slide(){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.app));
 $('split').oninput=slide;$('against').onchange=slide;state.onchange=area.onchange=refresh;
-wire($('slide'));$('study').src=images.study;select('quotes');
+wire($('slide'));$('study').src=images.study;
+window.addEventListener('unhandledrejection',event=>{$('note').textContent=event.reason.message});
+function loadView(){
+ const [scene,tick,region]=location.hash.slice(1).split('/');
+ select(Object.hasOwn(config,scene)?scene:'quotes',tick,region);
+}
+window.addEventListener('hashchange',loadView);
+loadView();
 </script></html>

@@ -26,9 +26,21 @@ for state in sorted(STATES + list(CASES)):
     results[state] = dict(changed=int(changed.sum()), pixels=changed.size,
                           above16=int(np.any(delta > 16,axis=2).sum()), maximum=int(delta.max()))
     print(state, results[state])
+    # Integer viewports should agree to within rasterizer rounding. The two
+    # clients round fractional resize transforms differently at glyph edges.
+    if state.endswith("-resized"):
+        assert results[state]["above16"] < changed.size / 1000, state
+    else:
+        assert results[state]["maximum"] <= 8, state
 
 for lang in ("c", "java"):
     assert np.array_equal(pixels(lang,"gallery-0"),pixels(lang,"gallery-4"))
+    # The white outline crosses the disk. Its interior must preserve the
+    # original gold on one side and the original navy on the other.
+    start = pixels(lang,"gallery-0")
+    assert np.array_equal(start[492,800], [249,201,96])
+    assert np.array_equal(start[492,710], [32,57,96])
+    assert np.array_equal(start[666,1040], [127,216,187])
     # Exclude all UI and captions. The aperture is 61 by 178 logical units.
     on = pixels(lang,"gallery-2")[360:716,1746:1868]
     off = pixels(lang,"gallery-clip-off")[360:716,1746:1868]

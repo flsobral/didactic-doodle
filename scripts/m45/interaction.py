@@ -45,9 +45,10 @@ def capture(name, directory):
             for attempt in range(5):
                 log = run(lang, state, count, MDB_INPUT_SCRIPT=str(script),
                           MDB_SNAPSHOT=str(count), MDB_PIXELS=str(frame), MDB_CAPTURE_LIVE="1")
-                if all(event in log for event in expected):
+                delivered = re.findall(r"input [0-9]+ (?:6|9)\n", log)
+                if delivered == expected:
                     break
-                print("retry late delivery",lang,name,log.strip(),flush=True)
+                print("retry unexpected delivery",lang,name,log.strip(),flush=True)
             else:
                 raise AssertionError((name,log))
             w,h,fmt = re.search(r"pixels (\d+) (\d+) (\w+)",log).groups()
