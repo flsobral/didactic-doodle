@@ -7,12 +7,14 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 Run the same interactive scenes in C11 and Java 17. Both clients use the public MDB interfaces, logical coordinates, uniform scaling and inverse pointer transforms. The C consumer links installed Board, Magic and Doodle targets. Java uses the desktop JAR with its matching native bridge. The demos have no TotalCross SDK dependency.
 
-[Compare renders offline](../../../artifacts/mdb-m4.5-visual-fidelity/index.html) · [Frame costs](../../../artifacts/mdb-m4.5-visual-fidelity/performance.md) · [Supervision and review log](../../../plans/MDB-M45-Visual-Fidelity.md)
+[Watch the three demos](../../../README.md#examples) · [Screenshots and synchronized recordings](../../../artifacts/mdb-m4.5-visual-fidelity/README.md) · [Frame costs](../../../artifacts/mdb-m4.5-visual-fidelity/performance.md) · [Supervision and review log](../../../plans/MDB-M45-Visual-Fidelity.md)
 
 ## Run on macOS arm64
 
-Use JDK 17, Xcode command line tools, CMake, Python 3 and Homebrew's static libpng. The local defaults use SDL2 2.32.8 and Skia 158dc9d7 r8. Set MDB_SDL2_ROOT to the directory containing macos/arm64 and MDB_SDL2_SKIA_ROOT to the Skia installation if they differ. Run everything from the repository root.
+The validated profile uses Board SDL2 2.32.8, Magic CPU and Doodle Skia 158dc9d7 r8. Use JDK 17, Xcode command line tools, CMake, ripgrep, Python 3 and Homebrew's static libpng. Run the commands from the repository root. Set the two dependency paths to your installed packages. The example below assumes a local `.cache` with SDL2 under `sdl2/macos/arm64` and Skia in its own prefix.
 
+    export MDB_SDL2_ROOT="$PWD/.cache/sdl2"
+    export MDB_SDL2_SKIA_ROOT="$PWD/.cache/skia-158dc9d7-r8-macos-arm64"
     export JAVA_HOME=$(/usr/libexec/java_home -v 17)
     export PATH="$JAVA_HOME/bin:$PATH"
     bash scripts/build-mdb-jvm-macos-arm64.sh

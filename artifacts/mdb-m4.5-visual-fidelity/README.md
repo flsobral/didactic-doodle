@@ -1,19 +1,21 @@
 # Visual review • M4.5
 
-Open [the offline comparison](index.html) in a browser. Choose a state and region, then slide between the current C image and the selected comparison. The four panels show the reference, the previous C version and the two current versions. The slider also supports previous Java and amplified C versus Java differences. The reference panels retain their proportions. The original images and all displayed pixels are embedded.
+Download [index.html](index.html) with **Download raw file** on GitHub or use the file from your checkout. Open it locally in a browser. Choose a state and region, then slide between the current C image and the selected comparison. The four panels show the reference, the previous C version and the two current versions. The slider also supports previous Java and amplified C versus Java differences. The reference panels retain their proportions. The original images and all displayed pixels are embedded.
 
 | Demo | Before | C | Java | Presentation | Technical comparison |
 | --- | --- | --- | --- | --- | --- |
 | Quotes | [List](baseline/c-quotes-list.png) | [List](screenshots/c-quotes-list.png) | [List](screenshots/java-quotes-list.png) | [MP4](videos/quotes.mp4) | [C and Java](videos/quotes-c-java.mp4) |
-| Coffee | [Detail](baseline/c-quotes-coffee-open.png) | [Detail](screenshots/c-quotes-coffee-open.png) | [Detail](screenshots/java-quotes-coffee-open.png) | [Chart crop](index.html#quotes/coffee-open/Chart) | [Midpoint](screenshots/java-quotes-coffee-mid.png) |
+| Coffee | [Detail](baseline/c-quotes-coffee-open.png) | [Detail](screenshots/c-quotes-coffee-open.png) | [Detail](screenshots/java-quotes-coffee-open.png) | [Quotes MP4](videos/quotes.mp4) | [C and Java](videos/quotes-c-java.mp4) |
 | Dashboard | [6.4 bar](baseline/c-dashboard-33.png) | [6.4 bar](screenshots/c-dashboard-33.png) | [6.4 bar](screenshots/java-dashboard-33.png) | [MP4](videos/dashboard.mp4) | [C and Java](videos/dashboard-c-java.mp4) |
 | Gallery | [Start](baseline/c-gallery-0.png) | [Start](screenshots/c-gallery-0.png) | [Start](screenshots/java-gallery-0.png) | [MP4](videos/gallery.mp4) | [C and Java](videos/gallery-c-java.mp4) |
+
+To inspect Coffee in the offline report, select **Quotes**, **coffee open** and **Chart**. Compare the [midpoint](screenshots/java-quotes-coffee-mid.png) with the settled sheet.
 
 [Build and capture](../../examples/mdb-m4.5/demos/README.md) · [Performance](performance.md) · [Plan and review ledger](../../plans/MDB-M45-Visual-Fidelity.md) · [Framework regression matrix](platform-smokes/README.md) · [Evidence checksums](manifest.json)
 
 ## What passed
 
-Reviewed on 13 December 2026 with the macOS arm64 Release ABI-2 development build at 2× backing scale. The app hosts used the installed C packages or the matched JVM 17 demo JAR. The observer reads the Magic CPU payload after drawing. Video cues invoke application actions at fixed ticks. Input tests use the real SDL2 queue and resize the native window. These runs do not establish human touch or physical hardware behavior.
+Reviewed on 13 December 2026 with the macOS arm64 Release ABI-2 development build using SDL2, CPU rendering and Skia at 2× backing scale. The app hosts used the installed C packages or the matched JVM 17 demo JAR. The observer reads the Magic CPU payload after drawing. Video cues invoke application actions at fixed ticks. Input tests use the real SDL2 queue and resize the native window. These runs do not establish human touch or physical hardware behavior.
 
 * The ordinary library build passed 14/14 CTest cases, including C/C++ headers, boundaries, configuration, frame failure, Board events, CPU interop and Doodle tests. JVM bridge and surface smoke tests passed. The reference scene ran three frames. Both standalone fixture suites and all six uninstrumented launches passed. Each host rejected eight invalid price files, a wrong-scene selector and a zero frame count. The JVM rejected a corrupted display face with a fresh extraction cache.
 * Both clients rendered 13 Quotes, 10 Dashboard and 19 Gallery states. The [per-state measurements](comparisons.json) contain changed pixel counts, counts with any RGB difference above 16, and the maximum channel delta. All 10 Dashboard pairs and 12 of 13 Quotes pairs are identical. At design size every Gallery pair has seven differing pixels, at most four levels per channel. In the two remaining resize comparisons, 3 Quotes and 166 Gallery pixels differ above 16. The supervisor reviewed the affected edges and input targets.

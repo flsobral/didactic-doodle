@@ -1,34 +1,41 @@
 # Magic Doodle Board
 
+Magic Doodle Board is a small, C-first, cross-platform runtime for 2D applications. It separates native application hosting, graphics context management, and Canvas 2D rendering into three independently built layers with stable public C APIs.
+
 ## Examples
 
-[Build the three demos](examples/mdb-m4.5/demos/README.md) · [Offline visual comparison](artifacts/mdb-m4.5-visual-fidelity/index.html) · [Frame costs on macOS](artifacts/mdb-m4.5-visual-fidelity/performance.md)
+These M4.5 demos run in C11 and Java 17. We recorded both versions on macOS arm64 with Board SDL2, Magic CPU and Doodle Skia at 2× display scale. Select a preview to watch the full-size C recording, or compare both versions side by side at the same animation ticks.
+
+[Build the demos](examples/mdb-m4.5/demos/README.md) · [Browse all 84 screenshots](artifacts/mdb-m4.5-visual-fidelity/screenshots/) · [Review the results](artifacts/mdb-m4.5-visual-fidelity/README.md) · [Frame costs on macOS](artifacts/mdb-m4.5-visual-fidelity/performance.md)
 
 ### Quotes
 
-The C11 and Java 17 recordings show product selection, animated detail sheets, and backdrop dismissal side by side.
+Scan seven-day price trends for four fictional products. Open Coffee to follow the animated sheet from the list to its 30-day chart, high and low.
 
-[![Side-by-side C11 and Java 17 Quotes demos showing product selection and animated detail sheets](artifacts/mdb-m4.5-visual-fidelity/readme-previews/quotes-c-java.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4)
+<p align="center">
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/screenshots/c-quotes-list.png" width="42%" alt="Quotes list with four prices and seven-day trends"></a>
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/screenshots/c-quotes-coffee-open.png" width="42%" alt="Coffee detail sheet with a 30-day price chart"></a>
+</p>
 
-[Watch the Quotes C and Java recording (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4) · [Clean presentation](artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4)
+[Watch Quotes (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4)
 
 ### Embedded Dashboard
 
-The C11 and Java 17 recordings compare the animated pressure gauges and history charts through pause, resume, and reset.
+Follow simulated pressure on a segmented gauge and a rolling 30-second chart. Pause the readings, switch modes or reset the history.
 
-[![Side-by-side C11 and Java 17 Embedded Dashboard demos with animated pressure gauges and history charts](artifacts/mdb-m4.5-visual-fidelity/readme-previews/dashboard-c-java.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4)
+[![Embedded Dashboard at 6.4 bar with a full 30 seconds of pressure history](artifacts/mdb-m4.5-visual-fidelity/screenshots/c-dashboard-33.png)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4)
 
-[Watch the Embedded Dashboard C and Java recording (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4) · [Clean presentation](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4)
+[Watch Embedded Dashboard (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4)
 
 ### Drawing Gallery
 
-The C11 and Java 17 recordings show the four-second circle-to-square animation alongside the clipping and image samples.
+Watch a yellow circle turn into a square behind translucent shapes and open outlines. Toggle Clip to reveal the hidden bands on the right.
 
-[![Side-by-side C11 and Java 17 Drawing Gallery demos showing the rotating shape morph, clipping controls, and image samples](artifacts/mdb-m4.5-visual-fidelity/readme-previews/gallery-c-java.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4)
+[![Drawing Gallery at the start of the cycle with a yellow circle behind overlapping shapes](artifacts/mdb-m4.5-visual-fidelity/screenshots/c-gallery-0.png)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4)
 
-[Watch the Drawing Gallery C and Java recording (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4) · [Clean presentation](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4)
+[Watch Drawing Gallery (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4)
 
-Magic Doodle Board is a small, C-first, cross-platform runtime for 2D applications. It separates native application hosting, graphics context management, and Canvas 2D rendering into three independently built layers with stable public C APIs.
+For an interactive comparison with the original mockups and earlier renders, download [index.html](artifacts/mdb-m4.5-visual-fidelity/index.html) using **Download raw file** on GitHub and open it locally. The report includes all its images.
 
 ## Current implementation status
 
