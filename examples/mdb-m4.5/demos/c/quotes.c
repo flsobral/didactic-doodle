@@ -247,20 +247,20 @@ static void quotes_draw_menu(MdbDemo *d,DoodleCanvas *c) {
         bold_label(d,c,d->products[i].name,264,y+26,14,QUOTE_INK);
         char price[32];quotes_money(price,sizeof(price),d->products[i].points[29]);
         const float size=12.0f;
-        bold_label(d,c,price,410-weighted_advance(d,price,size,700U),y+26,size,MUTED);
+        bold_label(d,c,price,410-face_advance(d,price,BOLD,size),y+26,size,MUTED);
     }
 }
 
 static void quotes_price(MdbDemo *d, DoodleCanvas *c, const char *text,
                         float right, float baseline, float size) {
-    bold_label(d,c,text,right-weighted_advance(d,text,size,700U),baseline,size,QUOTE_INK);
+    bold_label(d,c,text,right-face_advance(d,text,BOLD,size),baseline,size,QUOTE_INK);
 }
 
 static void quotes_change(MdbDemo *d, DoodleCanvas *c, float value,
                          float right, float y, float height, float size) {
     char text[32];
     (void)snprintf(text, sizeof(text), "%+.2f%%", value);
-    float advance = weighted_advance(d,text,size,700U);
+    float advance = face_advance(d,text,BOLD,size);
     const float pill_width=height>=40.0f?120.0f:advance+20.0f;
     round_rect(c, right-pill_width, y, pill_width, height, height*0.5f,
         value >= 0 ? 0xFFDDF4E8 : 0xFFFCE2D9);

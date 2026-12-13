@@ -254,8 +254,9 @@ void dashboard_draw(MdbDemo *d, DoodleCanvas *c) {
 
     round_rect(c, 404, 235, 384, 137, 12, DASH_CARD);
     bold_label(d, c, "Last 30 s", 422, 263, 21, WHITE);
-    bold_label(d, c, d->test_mode ? "TEST MODE" : "NORMAL MODE",
-               d->test_mode ? 676 : 668, 263, 12.5f, DASH_MINT);
+    const char *mode = d->test_mode ? "TEST MODE" : "NORMAL MODE";
+    bold_label(d, c, mode, 770 - face_advance(d, mode, BOLD, 12.5f),
+               263, 12.5f, DASH_MINT);
     dashboard_draw_history(d, c);
     line(c, 422, 355, 770, 355, 2, PALE);
     line(c, 422, 277, 422, 355, 2, PALE);

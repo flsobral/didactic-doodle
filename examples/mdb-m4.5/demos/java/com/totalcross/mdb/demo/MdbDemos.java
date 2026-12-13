@@ -263,7 +263,6 @@ public final class MdbDemos {
         return xy;
     }
 
-    static void label(MdbFrame f,String s,float x,float baseline,float size,int c){f.drawLabel(s,x,baseline,size,c);}
     static final String BOLD="MDB Bold", HEAVY="MDB ExtraBold", ITALIC="MDB ExtraBoldItalic";
     private record Metric(String text, String face, float size, float width) {}
     private final Metric[] metrics = new Metric[128];

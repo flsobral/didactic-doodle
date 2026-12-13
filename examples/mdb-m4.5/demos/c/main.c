@@ -33,9 +33,6 @@ void line(DoodleCanvas *c,float x1,float y1,float x2,float y2,float width,uint32
 void circle(DoodleCanvas *c,float x,float y,float r,uint32_t col) {
     doodle_canvas_draw_circle(c,(DoodlePoint){x,y},r,(DoodlePaint){demo_color(col),1.0f,DOODLE_PAINT_FILL});
 }
-void label(DoodleCanvas *c,const char *text,float x,float baseline,float size,uint32_t col) {
-    doodle_canvas_draw_text(c,text,x,baseline,(DoodleTextStyle){demo_color(col),size,"Roboto"});
-}
 /* Retain immutable Doodle layouts on this renderer only. */
 typedef struct TextEntry {
     char text[80];
@@ -104,10 +101,6 @@ void bold_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
 void heavy_label(MdbDemo *d,DoodleCanvas *c,const char *text,float x,
                  float baseline,float size,uint32_t col) {
     face_label(d,c,text,x,baseline,size,col,HEAVY);
-}
-float weighted_advance(MdbDemo *d,const char *text,float size,uint32_t weight) {
-    (void)weight;
-    return face_advance(d,text,BOLD,size);
 }
 void centered_bold(MdbDemo *d,DoodleCanvas *c,const char *text,float cx,
                    float baseline,float size,uint32_t col) {
