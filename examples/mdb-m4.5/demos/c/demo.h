@@ -12,7 +12,7 @@
 #include <magic/magic_context.h>
 #include <stdint.h>
 
-enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES };
+enum { SCENE_GALLERY, SCENE_DASHBOARD, SCENE_QUOTES, SCENE_SELECTOR };
 
 enum { HISTORY_SAMPLES = 61, HISTORY_POINTS = (HISTORY_SAMPLES - 1) * 4 + 1 };
 
@@ -23,6 +23,12 @@ enum { QUOTE_TARGET_BASE = 20, QUOTE_TARGET_CLOSE = 30, QUOTE_TARGET_BACKDROP = 
 enum { DASH_TARGET_PAUSE = 1, DASH_TARGET_MODE = 2, DASH_TARGET_RESET = 3 };
 
 enum { GALLERY_TARGET_CLIP = 1, GALLERY_TARGET_PAUSE = 2 };
+
+enum {
+    SELECTOR_TARGET_QUOTES = 60,
+    SELECTOR_TARGET_DASHBOARD = 61,
+    SELECTOR_TARGET_GALLERY = 62
+};
 
 enum {
     PAPER = 0xFFF6F2E9,
@@ -45,6 +51,19 @@ typedef struct MdbProduct {
     float points[30];
 } MdbProduct;
 
+typedef struct MdbTextEntry {
+    char text[80];
+    const char *face;
+    float size, advance;
+    uint32_t ink;
+    DoodleTextLayout *layout;
+} MdbTextEntry;
+
+typedef struct MdbTextCache {
+    MdbTextEntry entries[128];
+    unsigned next;
+} MdbTextCache;
+
 typedef struct MdbDemo {
     BoardBackend *backend;
     BoardApp *app;
@@ -57,7 +76,7 @@ typedef struct MdbDemo {
     int paused;
     int test_mode;
     int capture_freeze;
-    struct TextCache *text_cache;
+    MdbTextCache *text_cache;
     int menu_open, keyboard_focus, gallery_tab;
     int frame_limit, frame_index;
     int capture_sequence;
@@ -87,6 +106,9 @@ typedef struct DemoViewport {
     float scale, offset_x, offset_y;
 } DemoViewport;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 DoodleColor demo_color(uint32_t value);
 void rect(DoodleCanvas *, float, float, float, float, uint32_t);
 void round_rect(DoodleCanvas *, float, float, float, float, float, uint32_t);
@@ -126,6 +148,18 @@ int demo_scene_key_down(MdbDemo *, int, uint64_t);
 void demo_scene_draw(MdbDemo *, DoodleCanvas *, uint64_t);
 int demo_scene_apply_capture_state(MdbDemo *, const char *);
 int demo_scene_verify(void);
+void demo_reset_scene(MdbDemo *, int);
+int demo_load_quotes(MdbDemo *, const uint8_t *, uint64_t);
+void demo_release_text(MdbDemo *);
+int demo_input(MdbDemo *, const BoardEvent *, float, float);
+void demo_draw(MdbDemo *, DoodleCanvas *, uint64_t, float, float, float);
+void demo_advance_capture_sequence(MdbDemo *, uint64_t);
+void demo_advance_clock(MdbDemo *, uint64_t);
+int demo_selector_scene_for_target(int);
+int demo_verify_application(void);
+#define DEMO_QUOTES_FILE "quotes-fixture.txt"
+#define DEMO_GALLERY_FILE "pixel-landscape.png"
+#define DEMO_FONT_FILES "MDB-Bold.ttf", "MDB-ExtraBold.ttf", "MDB-ExtraBoldItalic.ttf"
 #define BOLD "MDB Bold"
 #define HEAVY "MDB ExtraBold"
 #define ITALIC "MDB ExtraBoldItalic"
@@ -136,4 +170,7 @@ void make_ring(DoodlePoint *, float, float, float, float);
 float face_advance(MdbDemo *, const char *, const char *, float);
 void face_label(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t, const char *);
 void heavy_label(MdbDemo *, DoodleCanvas *, const char *, float, float, float, uint32_t);
+#ifdef __cplusplus
+}
+#endif
 #endif
