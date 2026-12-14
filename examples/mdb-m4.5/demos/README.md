@@ -39,7 +39,7 @@ The optional second argument is the assets directory. The C host registers the s
 * **Embedded Dashboard, 800 × 480.** Pause or resume with Space, switch mode with M and reset with R. Each 68-unit button also accepts pointer input. Normal targets 3.2, 6.4, 9.2, 5.4 and 1.8 bar. Test targets 0, 4, 6.4, 8 and 12. Each two-second step transitions in 650 ms. One mark lights per complete 0.4 bar of the displayed pressure. History stores 61 samples at 500 ms spacing, including both ends. Interpolation stays within each pair of readings. Startup and Reset show an empty history. Reset preserves pause and mode.
 * **Drawing Gallery, 960 × 600.** Select a tab to highlight a demonstration. Space freezes or resumes the animation. C toggles clipping. The yellow figure turns once per four seconds behind translucent and hollow shapes. Its corner radius follows 50%, 22%, 0%, 22%, 50% of the side at whole seconds with smooth interpolation. Both pixel landscapes use nearest-neighbor sampling.
 
-Host and common helpers live in c/main.c, c/demo.h and java/com/totalcross/mdb/demo/MdbDemos.java. Scene files in those directories own drawing and the corresponding fixture checks. Keep presentation in Magic and drawing in Doodle.
+The desktop C host lives in c/main.c. The [native mobile clients](../../mdb-m4.6/README.md) share c/application.c, c/demo.h and the three C scenes with desktop. The Java host remains in java/com/totalcross/mdb/demo/MdbDemos.java. Scene files in those directories own drawing and the corresponding fixture checks. Keep presentation in Magic and drawing in Doodle.
 
 ## Reproduce the review
 

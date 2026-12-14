@@ -1,0 +1,38 @@
+{
+  "files": {
+    "examples/mdb-m4.5/demos/c/application.c": 524,
+    "examples/mdb-m4.5/demos/c/demo.h": 176,
+    "examples/mdb-m4.5/demos/c/quotes.c": 677,
+    "examples/mdb-m4.5/demos/c/dashboard.c": 451,
+    "examples/mdb-m4.5/demos/c/gallery.c": 364,
+    "examples/mdb-m4.6/showcase.c": 383,
+    "examples/mdb-m4.6/showcase.h": 35,
+    "examples/mdb-m4.5/demos/c/main.c": 308,
+    "android/showcase/src/main/java/com/amalgam/mdb/showcase/ShowcaseActivity.java": 120,
+    "android/showcase/src/main/java/com/amalgam/mdb/showcase/ShowcaseBoardView.java": 119,
+    "android/showcase/src/main/cpp/showcase_jni.c": 264,
+    "examples/mdb-m4.6/ios/MDBShowcase.mm": 227,
+    "examples/mdb-m4.6/sources.cmake": 10,
+    "examples/mdb-m4.5/demos/c/CMakeLists.txt": 22,
+    "examples/mdb-m4.6/ios/CMakeLists.txt": 54,
+    "examples/mdb-m4.6/ios/Info.plist": 36,
+    "android/showcase/build.gradle": 49,
+    "android/showcase/src/main/AndroidManifest.xml": 19,
+    "android/showcase/src/main/cpp/CMakeLists.txt": 52,
+    "scripts/m46/build.sh": 43,
+    "android/settings.gradle lines 9-9": 1,
+    "CMakeLists.txt lines 179-183": 5
+  },
+  "counts": {
+    "three-platform C application": 2192,
+    "two-platform C mobile host": 418,
+    "desktop host": 308,
+    "Android host": 503,
+    "iOS host": 227,
+    "build and packaging": 291
+  },
+  "total": 3939,
+  "three_platform_percent": 55.65,
+  "runtime_only_percent": 60.09,
+  "mobile_runtime_percent": 78.14
+}

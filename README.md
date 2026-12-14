@@ -8,6 +8,8 @@ These M4.5 demos run in C11 and Java 17. We recorded both versions on macOS arm6
 
 [Build the demos](examples/mdb-m4.5/demos/README.md) · [Browse all 84 screenshots](artifacts/mdb-m4.5-visual-fidelity/screenshots/) · [Review the results](artifacts/mdb-m4.5-visual-fidelity/README.md) · [Frame costs on macOS](artifacts/mdb-m4.5-visual-fidelity/performance.md)
 
+[Run the native Android and iOS showcase](examples/mdb-m4.6/README.md) · [Review mobile captures and measurements](artifacts/mdb-m4.6-mobile-showcase/README.md)
+
 ### Quotes
 
 Scan seven-day price trends for four fictional products. Open Coffee to follow the animated sheet from the list to its 30-day chart, high and low.
