@@ -61,6 +61,17 @@ final class TouchTests: XCTestCase {
         app.terminate()
     }
 
+    func testTransitions() {
+        device.orientation = .portrait
+        app.launch()
+        for i in 0..<21 {
+            point(0.5, [0.42, 0.56, 0.69][i % 3]).tap()
+            point(0.5, 0.5).press(forDuration: 0.9)
+        }
+        save("after-transitions")
+        app.terminate()
+    }
+
     func testLifecycle() {
         app.launchArguments = ["-scene", "gallery"]
         app.launch()
