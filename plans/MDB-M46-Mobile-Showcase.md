@@ -22,8 +22,13 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 - [x] (2026-12-14 01:10Z) iOS CPU ran 15 Release launches, recorded three movies plus the loop and matched all 20 Gallery pause and resume clocks. XCTest required stabilization after rotation. Check the app trace as well as XCTest outcomes.
 - [x] (2026-12-14 01:13Z) Supervisor approved CPU artwork after inspecting the selector and all 21 states per platform, desktop C and three source concepts. Proceeded to Android accelerated builds. No application scene changes for acceleration.
 - [x] (2026-12-14 01:16Z) 140f824 guards rotation and rejects unexpected benchmark aspect. Android CPU completed native touch, Back, 20 rotation and Home cycles and teardown. PSS grew from 82089 to 119253 KiB. Investigate with an extended run.
-- [ ] Exercise accelerated paths, startup, benchmarks and available hardware.
-- [ ] Reconcile evidence, portability, installation guide and Editorial Report.
+- [x] (2026-12-14 01:22Z) a20fcf4 reused live byte-identical Android font faces. a037fb4 added measured crops and the line ledger. Android worker returned for a targeted optional launch orientation fix in d9582ae. Rebuilt three APKs. Ordinary interactive launches retain free rotation.
+- [x] (2026-12-14 01:24Z) Completed the replacement Android timing series in the expected orientations. Both platforms produced five launches of each scene. 0eb051d preserves timings and Java controls. All eight silent videos decoded with the expected counts.
+- [x] (2026-12-14 01:28Z) Approved Android GL and Vulkan screens. Rechecked all three scenes on final CPU APK and tested Android 7 API 24 on the older emulator. Original controls, touch, Back and exit passed there too.
+- [x] (2026-12-14 01:33Z) Approved iOS GL and Metal. fdf8158 added independent visual startup checks. bd46d0e preserves screens, metrics, videos and package hashes. 1a64f6e separates Metal launch background from first recognizable content.
+- [x] (2026-12-14 01:35Z) 24fb981 checked touch outcomes, 21 scene round trips on both platforms, 20 Home cycles each and 80 extra Android recreations. Repeated the final Android interaction series from a clean boot after an interrupted harness run. Stopped disposable runners and removed the temporary simulator.
+- [x] (2026-12-14 01:36Z) d91febe documents installation, sharing, platform scope and the unexecuted cloud proposal. Verified package hashes, API metadata, test logs, HTML controls and artifact links. Reconciled the Editorial Report.
+- [ ] External qualification remains open. Run on authorized physical hardware and sign the iOS app with a matching profile when available. M5 remains paused.
 
 ## Surprises & Discoveries
 
@@ -33,7 +38,16 @@ The first API 36 reference launch overlapped the simulator cold boot and exited 
 
 The initial Android timing series had all Quotes frames in landscape. Discard the entire pilot (local build/android-pilot). Rotation preferences can revert during force-stop and the launcher can force portrait even with a valid lock. Check both the lock and the resulting frame geometry. The first iOS input trace showed how a rotation animation can swallow an XCTest tap.
 
+The emulator could override a confirmed user rotation at app launch. Explicit test orientation solved that. Conversely an Activity locked for capture prevents rotating it in place. Launch each frozen state with its own orientation and keep interactive tests unlocked. Early scripts that requested both behaviors were corrected.
+
+The Android native heap grew to 98,712 KiB and then fluctuated during the original 80 rotations. The same pattern with byte-identical font reuse stayed under 38,000 KiB. The final 20-cycle run ended at 66,982 KiB total PSS. The Skia identity change is consistent with glyph cache pressure. No allocation-by-allocation proof of causation is available.
+
+A status line from the simulator launcher does not certify visible pixels. A secondary video found a white Quotes launch area at 1.386 s, visible rows at 1.399 s and a close match at 1.448 s. No persistent failure was reproduced.
+
 ## Decision Log
+
+- Decision: Reuse up to four weak typeface references per Android render thread when the complete supplied bytes match the live face stream. Rationale: reduce strike duplication across surface generations without a global purge, changing other renderers' family mappings or introducing a public cache ABI. Date/Author: 2026-12-13 supervisor.
+- Decision: Leave the device builds unsigned and keep the hosted-device plan offline. Rationale: no attached physical phones and no applicable development profile among 34 local profiles. Date/Author: 2026-12-13 supervisor.
 
 - Decision: Treat the six native combinations as distinct runtime checks. Use CPU as the common primary benchmark and use additional accelerated runs for visual and startup observations. Record videos separately through an opt-in CPU readback. Rationale: both virtual runners support the same C scenes and CPU contract. Screen recording and virtual GPU scheduling would confound the measurements. Date/Author: 2026-12-13 supervisor.
 
@@ -44,6 +58,8 @@ The initial Android timing series had all Quotes frames in landscape. Discard th
 ## Outcomes & Retrospective
 
 The structure retained exact approved C pixels, including the SDL interaction cases. The shared demo uses memory-backed asset descriptions and leaves hosting to each client. The reference matrix is separate. Run one virtual device at a time to avoid memory pressure.
+
+Virtual qualification passed the scoped matrix. In particular, GL, Metal and Vulkan selected their own Magic paths. Use CPU for full interaction and timing evidence. No physical ranking, signing, paid run or publication is implied. The remaining framework work includes real device-loss reporting, first-visible presentation timing and reducing host-specific native glue.
 
 ## Context and Orientation
 
@@ -84,10 +100,28 @@ For new builds set MDB_M46_DEPS to the absolute M2 cache directory. Use the foll
     python3 scripts/m46/smoke.py android "$ANDROID_SERIAL" cpu
     python3 scripts/m46/android_input.py "$ANDROID_SERIAL"
     python3 scripts/m46/smoke.py ios "$sim" cpu
-    bash scripts/m46/ui.sh "$sim" test
+    python3 scripts/m46/ios_input.py "$sim"
+    python3 scripts/m46/repeat.py "$ANDROID_SERIAL"
     python3 scripts/m46/report.py
 
 The reference artifacts remain under build/android/native-<backend>-skia and build/ios/native-<backend>-skia. Install separately with adb install -r and xcrun simctl install. Launch com.amalgam.magicdoodleboard.demo on a disposable runner. Confirm the native controls and colored canvas. Keep new builds under build/m46/<platform>-<backend>-skia and evidence under artifacts/mdb-m4.6-mobile-showcase.
+
+For each runner set p to android or ios and id to its serial or simulator UDID. Use the CPU build first. Repeat the two smoke and startup commands with opengl, then vulkan on Android or metal on iOS. Run analysis only after the desktop controls and both CPU series exist. The commands below create fresh results under build. The checked-in analysis script reads the archived samples in artifacts/mdb-m4.6-mobile-showcase/performance. Use a disposable checkout for regenerating committed evidence.
+
+    python3 scripts/m46/smoke.py "$p" "$id" cpu
+    python3 scripts/m46/benchmark.py --platform "$p" --device "$id" --backend cpu --out "build/bench-$p"
+    python3 scripts/m46/video.py "$p" "$id" cpu
+    python3 scripts/m46/startup.py "$p" "$id" cpu
+    python3 scripts/m46/metal_video.py "$sim"
+    python3 scripts/m46/desktop.py
+    python3 scripts/m46/probe.py
+    python3 scripts/m46/desktop.py --probe
+    python3 scripts/m46/analysis.py
+    python3 scripts/m46/verify.py
+    python3 scripts/m46/sharing.py
+    shasum -a 256 -c artifacts/mdb-m4.6-mobile-showcase/packages.sha256
+
+The platform commands and dependency layout are in examples/mdb-m4.6/README.md. The physical checklist there remains unexecuted. Keep signing material private and never send these packages to hosted devices without explicit authorization.
 
 ## Validation and Acceptance
 
@@ -95,7 +129,7 @@ Require equivalent desktop captures, passing C and C++ header and provider tests
 
 ## Idempotence and Recovery
 
-Resume on this branch in ~/.codex/worktrees/mdb-m4.6-mobile-showcase/didactic-doodle. Read Progress, git status and git log above. Local build/env sets the cache roots and runner identifiers for this host. Recreate a temporary simulator if needed. Use an emulator with -read-only -no-snapshot. Preserve the original evidence directories. Repeat the affected build and launch after each correction.
+Resume on this branch in ~/.codex/worktrees/mdb-m4.6-mobile-showcase/didactic-doodle. Read Progress, git status and git log above. Local build/env sets the cache roots and runner identifiers for this host. The saved simulator ID was retired after testing. Recreate a temporary iPhone 17 with iOS 27.2 and export its new UDID as sim after sourcing build/env. Use an emulator with -read-only -no-snapshot. Preserve the original evidence directories. Repeat the affected build and launch after each correction.
 
 ## Artifacts and Notes
 
@@ -104,3 +138,55 @@ build/*.log holds verbose compiler logs. Evidence paths and reviews are appended
 ## Interfaces and Dependencies
 
 Use BoardApp callbacks, BoardSurfaceMetrics, MagicContext and DoodleRenderer public headers. Hosts provide resource bytes, native surfaces and launch options. Draw in one fitted viewport and invert its transform for input. Renderer resources are released before destroying their renderer.
+
+## Editorial Report
+
+### Editorial Summary
+
+Could the approved desktop C demos run on a phone without rewriting scene behavior? The same source now draws Quotes, Embedded Dashboard and Drawing Gallery inside two native apps. A selector, stationary hold to return, direct launch options and input through Board make the examples usable on virtual devices. The application owns the explicit frame sequence. Neither mobile app depends on SDL2, a JVM bridge or TCVM.
+
+### Original Plan versus Actual Outcome
+
+The shared extraction, native hosts, visual comparisons, six virtual backend checks and two primary CPU series were delivered. Mobile resource handling required a small optional Doodle API addition. Actual Android 7 execution supplemented the static compatibility checks. The physical phase yielded unsigned Apple builds, install guidance and a separate proposal. Physical execution and physical GPU performance remain unknown.
+
+### What Changed
+
+The reusable application lives in examples/mdb-m4.5/demos/c/application.c and its scene files. The common mobile frame host is examples/mdb-m4.6/showcase.c. Android uses android/showcase and the Gradle :showcase:assembleRelease task. Apple uses the MDBShowcase target under examples/mdb-m4.6/ios. Native workflows gained build coverage. Board's Android callback lifetime and Doodle's renderer-local font registration were the two framework concerns. scripts/m46 provides reproducible collection and replay.
+
+### Decisions and Trade-offs
+
+A public, size-gated optional callback lets the app supply font bytes without reaching into Skia. The renderer must be rebuilt to link the new symbol. The Java ABI stays at 2. A design rectangle preserves visual geometry and can leave generous space on the short side of a rotated phone. Capture uses pre-presentation CPU readback to eliminate system chrome and preserve deterministic timing. Complete screenshots and platform tests independently establish onscreen behavior.
+
+### Unexpected Problems and Discoveries
+
+An Android callback could run after surface teardown. Repeatedly creating typefaces also raised native memory use. The extended test made the impact visible. A confirmed orientation preference did not guarantee a portrait launch. XCTest itself could pass while the scene missed a tap. A blank Metal launch sample was reproducible during the OS transition and cleared without input. That observation does not identify the historical cause.
+
+### Validation and Measurable Results
+
+The 21 static desktop C captures and 21 SDL interaction captures retained the approved pixels. The final headless and SDL2 standard builds passed 14 of 14 CTest checks apiece. The desktop SDL3 CPU, GL, Metal and Vulkan scripts ran. The Web build passed without a browser runtime claim. The original reference example rendered separately on the six virtual combinations. scripts/test-mobile-static-consumers.sh linked Android, iOS simulator and iOS device consumers with the relevant cached dependencies.
+
+Run `python3 scripts/m46/verify.py` to check six identities, 68 full showcase screens including selectors, 18 visible starts and the native lifecycle traces. The 66 fitted comparisons had mean absolute RGB errors of 0.743 to 2.662 out of 255. `python3 scripts/m46/sharing.py` yields 2,192 shared lines of 3,939 across runtime and packaging. The Android 80-rotation endpoint fell from 90,540 to 37,248 KiB of native heap PSS. This is a sampled result on one emulator.
+
+Each primary CPU state used five fresh Release processes and 300 measured samples per process after warm-up. Gallery median draw times were 2.682 ms on Android and 3.082 ms on iOS in their respective virtual environments. Frame gaps were material. Android Quotes had 572 intervals over 25 ms. The iOS Dashboard worst interval reached 417.496 ms. The Java control reproduced the Gallery median change and did not confirm a consistent Dashboard increase. Isolated diagnostic time for downstream Gallery polygon submission was larger than the measured JNI copy and temporary preparation costs. No production JNI change followed.
+
+### Useful Evidence and Examples
+
+Start from artifacts/mdb-m4.6-mobile-showcase/index.html in a checkout. Select Coffee and move the divider across the label and chart. Compare gallery-2 with gallery-clip-off. The neighboring startup/ios-metal/transition.jpg and video.json show why readiness should depend on content. lifecycle/stress-original/memory.tsv and lifecycle/stress/memory.tsv preserve the two resource traces. performance/runs.csv and desktop/analysis.json allow the aggregate claims to be checked. Use presentations for the eight movies and reference for the native controls regression.
+
+### Limitations, Remaining Work, and Open Questions
+
+The installed-package-only workflow still needs a complete mobile application build in isolation. No physical phone, real driver reset, exhaustive leak test, verified iOS process destructor or device GPU throughput qualification was available. A long suspension may differ from a Home/activate cycle. Check the actual driver, thermal behavior, refresh and system interruptions on phones. Do not advance M5 on this evidence alone.
+
+### Possible Article Angles
+
+For framework developers, document the cost of keeping rendering portable while delegating view lifetime to the host. For graphics engineers, show how font identities can change native memory use across 80 rotations. For test authors, explain why UI action success, frame submission and visible artwork need independent checks.
+
+### Suggested Narrative
+
+Begin with the approved desktop frame. Trace one input from a native view through the fitted coordinates to the same C scene. Show how an APK font lookup exposed a public API gap, then illustrate the effect of repeated surface creation on memory. End with matched pixels, measured pacing and the need for physical evidence.
+
+### Claims Requiring Human Review
+
+Before any external communication, confirm rights and attribution for distributed fonts, imagery and branding, authorization to disclose any device or account metadata and terms for hosted devices. Avoid product-wide portability percentages, hardware comparisons, precise scan-out claims, an asserted historical Metal root cause or promises of full device support.
+
+Revision note, 2026-12-13 local time. The supervisor reconciled the execution ledger, corrections, measurements, reproduction steps and outstanding physical validation after final checks. The exact closing commit is discoverable with `git log -1 -- plans/MDB-M46-Mobile-Showcase.md`.
