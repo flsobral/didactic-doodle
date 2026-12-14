@@ -14,8 +14,9 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 ## Progress
 
 - [x] (2026-12-14 15:16Z) Opened the local orientation refinement on published 7eabcd88044440aae521aa3711ddcf295e99a14f. Verified the existing clean checkout. The earlier publication authorization is closed. No push, release, device farm, M4.7 or M5 work.
-- [ ] Integrate the C presentation policy with both hosts. Check desktop equivalence and both native CPU builds before accelerated validation.
-- [ ] Record ordinary navigation, 20 round trips each, regression runs and margin comparisons under artifacts/mdb-m4.6-mobile-showcase/orientation-refinement. Leave all published captures intact.
+- [x] (2026-12-14 15:50Z) Integrated the C policy with both hosts. Rebuilt the desktop C demo, verified its fixture and matched all 21 RGB references. Checked all five direct CPU phone states per platform. UIKit delivered 20 landscape entries and 20 portrait returns from real touches.
+- [x] (2026-12-14 16:26Z) Recorded CPU navigation through both native windows. Compared 20 automated round trips on API 36, API 24 and iOS Simulator. Verified a separate 20 Home cycles on both platforms and 80 additional Android rotations. Inspected the recordings including intermediate transition frames.
+- [x] (2026-12-14 16:31Z) Verified all six profiles, both directions of landscape on each platform, three APKs, three simulator apps and three unsigned iOS bundles. All 13,204,734 sampled exterior pixels in 36 PNGs were black. CPU interiors matched exactly and maximum per-image mean channel error was 0.032 on accelerated paths. The original archive validator passed. Removed the temporary test simulator.
 
 - [x] (2026-12-14 00:45Z) Fetched origin/codex/mdb-m4.5-visual-fidelity. Both symmetric difference counts against dd658784e441f71e812306a38856c98b49169f82 were zero. Created and attached codex/mdb-m4.6-mobile-showcase. Left main and all existing worktrees alone.
 - [x] (2026-12-14 00:47Z) Inventoried SDKs, previous caches, reference hosts, scripts and packages. Release desktop C and Java fixtures passed. Started the six reference builds.
@@ -38,6 +39,14 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 
 ## Surprises & Discoveries
 
+- API 36 drew a short gray backdrop behind its rotation screenshot, even when the app delayed the request one frame. Android samples outgoing border luminance for its own transition. The delayed variant could first show a landscape scene in a portrait surface, so the final implementation dispatches immediately.
+- Some overloaded emulator attempts reported ANRs in system processes and the app. The accepted isolated CPU run and host-accelerated GLES and Vulkan sessions completed. Initial attempts to record and reinstall the simulator app also failed under memory pressure. Keep the successful traces distinct from incomplete attempts.
+- The Xcode storyboard daemon inherited both ends of the Make jobserver pipe and held up the completed link. Run the independent launch resource target serially on Makefile generators before the parallel app build.
+
+- The non-Xcode resource copy rule produced an empty launch directory and a storyboard without an initial controller contained no view. The bundle now contains the storyboard manifest and two compiled nibs. Explicitly guard an absent Objective-C orientation argument before case-insensitive comparisons.
+- Load on the virtual Android host exposed a short tap delivered as a long hold. Use MotionEvent uptime for gesture duration. The stress harness also needs to wait for the replacement Activity's first frame after a display change.
+- The virtual runners competed for memory with other host processes. Discard incomplete videos, use one runner at a time, and validate completed recordings, extracted full-screen images and trace effects separately.
+
 The Android TextureView host has no touch forwarding. Board's iOS view already posts point coordinates. The weighted Skia layout only matches system families, which cannot select private APK assets. The simulator inventory includes iOS 27.2 and Android has arm64 API 24 and 36 images. adb devices and xctrace showed no physical phones. Available disk started at 15 GiB. Avoid accumulating uncompressed movies.
 
 The first API 36 reference launch overlapped the simulator cold boot and exited during an Activity relaunch. The repeated isolated boot completed in 19 s versus 133 s concurrently. All six reference scenes rendered. Metal was visible at both 4 and 16 seconds. No cause was established for the earlier blank capture. Code review found an independently unsafe pending Choreographer pointer. One installed message validator accepts the platform-qualified c5a013f title and the older depot validator rejects its comma. History is immutable here. Use single scopes subsequently.
@@ -51,6 +60,11 @@ The Android native heap grew to 98,712 KiB and then fluctuated during the origin
 A status line from the simulator launcher does not certify visible pixels. A secondary video found a white Quotes launch area at 1.386 s, visible rows at 1.399 s and a close match at 1.448 s. No persistent failure was reproduced.
 
 ## Decision Log
+
+- 2026-12-14, supervisor. Preserve the simulator H.264 stream when moving it into MP4. Keep system animations and margins visible. Use a separate XCTest direction test so the normal navigation proof has no device orientation commands. Keep physical qualification open, including the libc++ deployment warning from Xcode 27.2.
+
+- 2026-12-14, supervisor. Keep scene state over Android configuration changes and UIKit reconnections within the same running process. The attached Activity or controller owns callbacks only for its own surface. Explicit Android landscape stays fixed for reproducibility. The normal landscape policy supports both directions. The test-only free mode permits the original manual rotation regressions.
+- 2026-12-14, supervisor. Apply the mobile surround before the existing fitted scene clip. Keep all original logical backgrounds and desktop clears. Sample the safe margins plus native surround strips, exclude system controls and a two-pixel edge fringe, and compare unchanged device pixels inside the design against the published profile.
 
 - Decision: Derive orientation in the example from the current scene, with a startup query and a change-only host callback. Keep Apple and Android requests native. Preserve portrait and landscape launch arguments and reserve free for the older manual-rotation harness. Use black as the mobile outer clear while each existing scene paints its own clipped background. Rationale: retain shared layout, desktop output and rendering-layer independence. Date/Author: 2026-12-14 supervisor.
 - Decision: Use gpt-6-luna xhigh for android_rotation (android/showcase) and ios_rotation (examples/mdb-m4.6/ios). The supervisor owns shared files, review, integration, commands and acceptance. Preserve the old local packages and use a separate output root for the refinement. Date/Author: 2026-12-14 supervisor.
@@ -67,6 +81,8 @@ A status line from the simulator launcher does not certify visible pixels. A sec
 - Decision: Add doodle_renderer_register_font(renderer, family, bytes, length) for weighted layouts outside frames. Append a size-gated optional callback to DoodleRendererExtensions and expose a capability bit. The provider copies the bytes and accepts only a matching intrinsic family, scoped to one renderer. Reject invalid input and return unavailable for old providers. Preserve existing field offsets, version, installed headers, bridge ABI and legacy family resolution. Old binaries remain usable with rebuilt libraries. New consumers require a rebuilt Doodle package to link the symbol. Test truncation, version mismatch, absence, success and invalid data. Rationale: Android has no app-local system font installation and no public Doodle loader. Private Skia calls in an app would break layering. Date/Author: 2026-12-13 supervisor.
 
 ## Outcomes & Retrospective
+
+The 2026-12-14 local refinement uses a single preference in the example and one callback per change of axis. Native hosts determine actual geometry. The fitted demo and its inverse transform stayed in the same coordinate system. All 21 desktop C states still match their approved images and no Java sources changed. A dedicated [orientation report](../artifacts/mdb-m4.6-mobile-showcase/orientation-refinement/README.md) records the full display, mobile comparisons, regression counts and limits. The earlier milestone results below describe the published baseline.
 
 The structure retained exact approved C pixels, including the SDL interaction cases. The shared demo uses memory-backed asset descriptions and leaves hosting to each client. The reference matrix is separate. Run one virtual device at a time to avoid memory pressure.
 
@@ -87,6 +103,15 @@ M4.6.4 compares mockups and desktop with normalized CPU crops, preserving whole 
 M4.6.6 measures independent Release processes with 60 warmup and 300 measured callbacks, five runs per primary state without readback. Inspect the desktop Java conversion path separately. M4.6.7 checks authorized devices or documents installation and a separate cloud proposal. Finish the sharing count, offline comparison, silent movies, hashes and factual Editorial Report.
 
 ## Concrete Steps
+
+For the local refinement, follow [the current device commands](../examples/mdb-m4.6/README.md#reproduce-the-checks) with MDB_M46_OUTPUT_ROOT pointing at build/rotation. Use the normal selector, launch each comparison state with no orientation argument, then rerun the manual lifecycle checks with the explicit free setting. Check the saved runs with the following commands.
+
+    python3 scripts/m46/check_orientation.py
+    python3 scripts/m46/check_navigation.py
+    python3 scripts/m46/verify.py
+    git diff --check 7eabcd8
+
+The original M4.6 procedure follows for historical context. Do not regenerate the published report when verifying this refinement.
 
 Use macOS arm64, Java 17, Xcode 27.2, NDK 28.2.13676358 and Android SDK 36. Set dependency roots per README.md and examples/mdb-m4.5/demos/README.md. Run from this worktree.
 
@@ -136,6 +161,8 @@ The platform commands and dependency layout are in examples/mdb-m4.6/README.md. 
 
 ## Validation and Acceptance
 
+For the local refinement, require native portrait for the selector and Quotes, native landscape for Dashboard and Gallery and portrait after return. Confirm both axes using window geometry and full-screen captures. Check original artwork inside the fit, zero RGB values outside it, one first submission per attachment, matching scene time and controls on resume, and 20 additional automated round trips per CPU runner. Preserve the previous evidence. Review the actual OS recordings as well as PNGs.
+
 Require equivalent desktop captures, passing C and C++ header and provider tests, packaged fonts with no fallback, visible mobile controls and accurate hits after rotation. Classify measured results independently. A missing device is an open qualification item.
 
 ## Idempotence and Recovery
@@ -151,6 +178,10 @@ build/*.log holds verbose compiler logs. Evidence paths and reviews are appended
 Use BoardApp callbacks, BoardSurfaceMetrics, MagicContext and DoodleRenderer public headers. Hosts provide resource bytes, native surfaces and launch options. Draw in one fitted viewport and invert its transform for input. Renderer resources are released before destroying their renderer.
 
 ## Editorial Report
+
+### Local orientation refinement
+
+The original fitted comparisons did not show the phone edges. The [new evidence](../artifacts/mdb-m4.6-mobile-showcase/orientation-refinement/README.md) pairs the approved interiors with full-screen images of black borders and live recordings. The recordings show the system rotation animation and the time before the new drawable settles. Android can expose a gray system backdrop. The iOS simulator briefly presents the new content at the outgoing size while UIKit changes geometry. Confirm transition appearance, multitasking restrictions, older UIKit behavior and memory use on physical hardware before drawing device-level conclusions. Historical data and publication decisions below remain unchanged.
 
 ### Editorial Summary
 

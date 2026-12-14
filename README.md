@@ -4,7 +4,7 @@ Magic Doodle Board is a small, C-first framework for building 2D applications ac
 
 ## Examples
 
-The same C code draws these three applications on macOS, Android and iOS. The native mobile apps share a scene selector. Tap a scene to open it, then press and hold to return. The Java 17 versions run on desktop and appear alongside C in the synchronized comparisons.
+The same C code draws these three applications on macOS, Android and iOS. The native mobile apps share a scene selector. Tap a scene to open it, then press and hold to return. The selector and Quotes use portrait. Dashboard and Gallery request landscape. [Full-screen mobile captures](artifacts/mdb-m4.6-mobile-showcase/orientation-refinement/README.md) show the orientation changes and black margins. The Java 17 versions run on desktop and appear alongside C in the synchronized comparisons.
 
 [Build the mobile apps](examples/mdb-m4.6/README.md) · [Build the desktop demos](examples/mdb-m4.5/demos/README.md) · [Platform qualification](#platform-qualification) · [Independent review index](artifacts/mdb-m4.6-mobile-showcase/independent-review.md)
 
