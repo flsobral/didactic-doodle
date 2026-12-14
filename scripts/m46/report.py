@@ -55,7 +55,12 @@ def measure():
     return results
 
 
-HTML = """<!doctype html><html lang=en><meta charset=utf-8>
+HTML = """<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+SPDX-License-Identifier: LGPL-2.1-only
+-->
+<html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
 <title>MDB • Native mobile review</title>
 <style>
@@ -70,7 +75,7 @@ figcaption{padding:8px 0;font-weight:bold}#over{position:relative;width:min(100%
 </style><header><h1>Native mobile review</h1><select id=state aria-label=State></select>
 <select id=backend aria-label=Backend></select></header>
 <p>Choose a state to inspect the original concept and the approved desktop C frame alongside the phone captures.
-Open a platform name to see the full device. Error is mean absolute RGB difference on a 0–255 scale after fitting.</p>
+Accelerated views are available for six key states. Open a platform name to see the full device. Error is mean absolute RGB difference on a 0–255 scale after fitting.</p>
 <main><figure><figcaption>Concept</figcaption><img id=mock alt="Original mockup"></figure>
 <figure><figcaption>Desktop C · M4.5</figcaption><img id=desktop alt="Approved desktop"></figure>
 <figure><figcaption id=androidTitle></figcaption><canvas id=android></canvas></figure>
@@ -92,7 +97,12 @@ function wipe(){
 }
 let seq=0;
 async function render(){
- const tick=++seq,s=by('state').value,scene=s.split('-')[0],b=by('backend').value;
+ const tick=++seq,s=by('state').value,scene=s.split('-')[0];
+ const select=by('backend');
+ select.options[1].disabled=!data[s]['android-opengl'] || !data[s]['ios-opengl'];
+ select.options[2].disabled=!data[s]['android-vulkan'] || !data[s]['ios-metal'];
+ if(select.selectedOptions[0].disabled)select.value='cpu';
+ const b=select.value;
  by('mock').src='../../plans/references/mdb-'+scene+'-mockup.png';
  by('desktop').src='../mdb-m4.5-visual-fidelity/screenshots/c-'+s+'.png';
  await Promise.all(['android','ios'].map(async id=>{

@@ -1,0 +1,80 @@
+{
+  "presentations/android/dashboard.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1600,
+    "height": 960,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  },
+  "presentations/android/gallery-loop.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1920,
+    "height": 1200,
+    "nb_frames": "240",
+    "r_frame_rate": "30/1",
+    "duration": "8.000000",
+    "cycle_mae_luma": 0.006462239583333334,
+    "loop_boundary_mae": 0.0143125,
+    "internal_boundary_mae": 0.007265625
+  },
+  "presentations/android/gallery.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1920,
+    "height": 1200,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  },
+  "presentations/android/quotes.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 864,
+    "height": 1536,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  },
+  "presentations/ios/dashboard.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1600,
+    "height": 960,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  },
+  "presentations/ios/gallery-loop.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1920,
+    "height": 1200,
+    "nb_frames": "240",
+    "r_frame_rate": "30/1",
+    "duration": "8.000000",
+    "cycle_mae_luma": 0.00596015625,
+    "loop_boundary_mae": 0.01434375,
+    "internal_boundary_mae": 0.00859375
+  },
+  "presentations/ios/gallery.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 1920,
+    "height": 1200,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  },
+  "presentations/ios/quotes.mp4": {
+    "codec_name": "h264",
+    "pix_fmt": "yuv420p",
+    "width": 864,
+    "height": 1536,
+    "nb_frames": "360",
+    "r_frame_rate": "30/1",
+    "duration": "12.000000"
+  }
+}

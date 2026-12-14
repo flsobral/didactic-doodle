@@ -1,0 +1,6 @@
+quotes-list	opengl Skia quotes 1080 2209 1.000 surface_ns=209271250 context_ns=21836292 first_ns=814412584 draw_ns=509704459 present_ns=33045292	2.316
+quotes-coffee-open	opengl Skia quotes 1080 2209 1.000 surface_ns=346652083 context_ns=20608792 first_ns=1080028250 draw_ns=543165501 present_ns=57851666	2.409
+dashboard-33	opengl Skia dashboard 2272 954 1.000 surface_ns=228299292 context_ns=32344542 first_ns=1042062542 draw_ns=524142625 present_ns=144828833	2.829
+gallery-0	opengl Skia gallery 2272 954 1.000 surface_ns=334984000 context_ns=6039417 first_ns=1399320876 draw_ns=743404501 present_ns=173902792	2.742
+gallery-2	opengl Skia gallery 2272 954 1.000 surface_ns=370973166 context_ns=32517542 first_ns=1247162792 draw_ns=706352709 present_ns=46329583	2.702
+gallery-clip-off	opengl Skia gallery 2272 954 1.000 surface_ns=270407917 context_ns=26015333 first_ns=1032592209 draw_ns=591960959 present_ns=32344792	2.473

@@ -1,0 +1,64 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+SPDX-License-Identifier: LGPL-2.1-only
+-->
+<html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>MDB • Native mobile review</title>
+<style>
+body{font:16px system-ui;background:#f6f2e9;color:#102541;margin:3vw}
+h1{letter-spacing:-.04em;margin:.3em 0}header{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;border-radius:8px;padding:9px;border:1px solid #8693a3;background:white}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+figure{margin:0}canvas,img{display:block;width:100%;height:42vh;object-fit:contain;background:#e3e7eb}
+figcaption{padding:8px 0;font-weight:bold}#over{position:relative;width:min(100%,1100px);margin:auto}
+#over canvas{height:auto}input{width:100%}a{color:#006c62}small{font-weight:400}
+@media(max-width:680px){main{grid-template-columns:1fr}canvas,img{height:auto}}
+</style><header><h1>Native mobile review</h1><select id=state aria-label=State></select>
+<select id=backend aria-label=Backend></select></header>
+<p>Choose a state to inspect the original concept and the approved desktop C frame alongside the phone captures.
+Accelerated views are available for six key states. Open a platform name to see the full device. Error is mean absolute RGB difference on a 0–255 scale after fitting.</p>
+<main><figure><figcaption>Concept</figcaption><img id=mock alt="Original mockup"></figure>
+<figure><figcaption>Desktop C · M4.5</figcaption><img id=desktop alt="Approved desktop"></figure>
+<figure><figcaption id=androidTitle></figcaption><canvas id=android></canvas></figure>
+<figure><figcaption id=iosTitle></figcaption><canvas id=ios></canvas></figure></main>
+<h2>Inspect the alignment</h2><select id=side aria-label="Comparison platform"><option>android</option><option>ios</option></select>
+<p>Drag the divider to compare the desktop on the left with the selected phone on the right.</p>
+<div id=over><input aria-label=Divider type=range id=slider value=50><canvas id=wipe></canvas></div>
+<script>
+const data={"quotes-list": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 1.904, "above16": 8829, "size": [432, 768]}, "android-opengl": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 1.904, "above16": 8833, "size": [432, 768]}, "android-vulkan": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 1.904, "above16": 8833, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.117, "above16": 6565, "size": [432, 768]}, "ios-metal": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.121, "above16": 6563, "size": [432, 768]}, "ios-opengl": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.121, "above16": 6560, "size": [432, 768]}}, "quotes-coffee-open": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 2.195, "above16": 9727, "size": [432, 768]}, "android-opengl": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 2.014, "above16": 9296, "size": [432, 768]}, "android-vulkan": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 2.014, "above16": 9296, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.443, "above16": 6947, "size": [432, 768]}, "ios-metal": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.28, "above16": 6916, "size": [432, 768]}, "ios-opengl": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.28, "above16": 6916, "size": [432, 768]}}, "quotes-coffee-mid": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 1.521, "above16": 7473, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.033, "above16": 6149, "size": [432, 768]}}, "quotes-cocoa-open": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 2.016, "above16": 8970, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.374, "above16": 6551, "size": [432, 768]}}, "quotes-corn-open": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 1.814, "above16": 8359, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.269, "above16": 5974, "size": [432, 768]}}, "quotes-soybeans-open": {"android-cpu": {"box": [0.0, 272.5, 1080.0, 2192.5], "mae": 2.286, "above16": 9788, "size": [432, 768]}, "ios-cpu": {"box": [0.0, 281.0, 1206.0, 2425.0], "mae": 1.407, "above16": 6719, "size": [432, 768]}}, "dashboard-0": {"android-cpu": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.621, "above16": 11423, "size": [800, 480]}, "ios-cpu": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 0.995, "above16": 7466, "size": [800, 480]}}, "dashboard-33": {"android-cpu": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.644, "above16": 11442, "size": [800, 480]}, "android-opengl": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.64, "above16": 11493, "size": [800, 480]}, "android-vulkan": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.638, "above16": 11476, "size": [800, 480]}, "ios-cpu": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 1.015, "above16": 7461, "size": [800, 480]}, "ios-metal": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 1.009, "above16": 7398, "size": [800, 480]}, "ios-opengl": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 1.008, "above16": 7384, "size": [800, 480]}}, "dashboard-red": {"android-cpu": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.659, "above16": 11522, "size": [800, 480]}, "ios-cpu": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 1.023, "above16": 7505, "size": [800, 480]}}, "dashboard-paused": {"android-cpu": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.662, "above16": 11606, "size": [800, 480]}, "ios-cpu": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 1.018, "above16": 7549, "size": [800, 480]}}, "dashboard-reset-paused": {"android-cpu": {"box": [469.0, 63.0, 2059.0, 1017.0], "mae": 2.638, "above16": 11587, "size": [800, 480]}, "ios-cpu": {"box": [355.9999999999999, 0.0, 2266.0, 1146.0], "mae": 0.998, "above16": 7554, "size": [800, 480]}}, "gallery-0": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.262, "above16": 10248, "size": [960, 600]}, "android-opengl": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.224, "above16": 10014, "size": [960, 600]}, "android-vulkan": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.226, "above16": 10083, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.786, "above16": 7754, "size": [960, 600]}, "ios-metal": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.76, "above16": 7689, "size": [960, 600]}, "ios-opengl": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.76, "above16": 7689, "size": [960, 600]}}, "gallery-0.5": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.257, "above16": 10143, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.784, "above16": 7719, "size": [960, 600]}}, "gallery-1": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.259, "above16": 10148, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.786, "above16": 7727, "size": [960, 600]}}, "gallery-1.5": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.257, "above16": 10170, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.783, "above16": 7706, "size": [960, 600]}}, "gallery-2": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.259, "above16": 10141, "size": [960, 600]}, "android-opengl": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.223, "above16": 9936, "size": [960, 600]}, "android-vulkan": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.225, "above16": 10005, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.787, "above16": 7721, "size": [960, 600]}, "ios-metal": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.758, "above16": 7612, "size": [960, 600]}, "ios-opengl": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.758, "above16": 7613, "size": [960, 600]}}, "gallery-2.5": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.257, "above16": 10170, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.783, "above16": 7706, "size": [960, 600]}}, "gallery-3": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.259, "above16": 10146, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.786, "above16": 7727, "size": [960, 600]}}, "gallery-3.5": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.257, "above16": 10145, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.784, "above16": 7719, "size": [960, 600]}}, "gallery-4": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.262, "above16": 10248, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.786, "above16": 7754, "size": [960, 600]}}, "gallery-clip-off": {"android-cpu": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.235, "above16": 10108, "size": [960, 600]}, "android-opengl": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.199, "above16": 9902, "size": [960, 600]}, "android-vulkan": {"box": [500.79999999999995, 63.0, 2027.2, 1017.0], "mae": 1.202, "above16": 9971, "size": [960, 600]}, "ios-cpu": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.772, "above16": 7583, "size": [960, 600]}, "ios-metal": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.743, "above16": 7473, "size": [960, 600]}, "ios-opengl": {"box": [394.20000000000005, 0.0, 2227.8, 1146.0], "mae": 0.744, "above16": 7473, "size": [960, 600]}}};
+const by=id=>document.getElementById(id);
+const context=id=>by(id).getContext('2d');
+for(const key of Object.keys(data))by('state').add(new Option(key,key));
+for(const key of ['cpu','opengl','native GPU'])by('backend').add(new Option(key,key));
+function wipe(){
+ const id=by('side').value,c=by(id),w=c.width,h=c.height,ctx=context('wipe');
+ by('wipe').width=w; by('wipe').height=h;ctx.drawImage(c,0,0);
+ const x=w*by('slider').value/100;ctx.save();ctx.beginPath();ctx.rect(0,0,x,h);ctx.clip();
+ ctx.drawImage(by('desktop'),0,0,w,h);ctx.restore();ctx.fillStyle='#e54';ctx.fillRect(x,0,2,h)
+}
+let seq=0;
+async function render(){
+ const tick=++seq,s=by('state').value,scene=s.split('-')[0];
+ const select=by('backend');
+ select.options[1].disabled=!data[s]['android-opengl'] || !data[s]['ios-opengl'];
+ select.options[2].disabled=!data[s]['android-vulkan'] || !data[s]['ios-metal'];
+ if(select.selectedOptions[0].disabled)select.value='cpu';
+ const b=select.value;
+ by('mock').src='../../plans/references/mdb-'+scene+'-mockup.png';
+ by('desktop').src='../mdb-m4.5-visual-fidelity/screenshots/c-'+s+'.png';
+ await Promise.all(['android','ios'].map(async id=>{
+ const key=id+'-'+(b==='native GPU'?(id==='android'?'vulkan':'metal'):b),v=data[s][key],c=by(id);
+ c.width=640;c.height=400;by(id+'Title').textContent=key+' • no capture';
+ if(!v)return;
+ const image=new Image();image.src=key+'/'+s+'.png';await image.decode();if(tick!==seq)return;
+ const [x,y,r,t]=v.box;[c.width,c.height]=v.size;
+ context(id).drawImage(image,x,y,r-x,t-y,0,0,c.width,c.height);
+ by(id+'Title').innerHTML='<a href="'+image.src+'">'+key+'</a> <small> · error '+v.mae+'</small>'
+ }));
+ await by('desktop').decode();if(tick===seq)wipe();
+}
+by('state').onchange=by('backend').onchange=render;
+by('slider').oninput=by('side').onchange=wipe;render();
+</script></html>

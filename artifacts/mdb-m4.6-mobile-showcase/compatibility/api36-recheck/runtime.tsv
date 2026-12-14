@@ -1,0 +1,6 @@
+quotes-list	cpu Skia quotes 1080 2209 1.000 surface_ns=777723584 context_ns=62833 first_ns=1258228959 draw_ns=12747125 present_ns=38519375	2.709
+quotes-coffee-open	cpu Skia quotes 1080 2209 1.000 surface_ns=255887875 context_ns=2792 first_ns=486154125 draw_ns=28717458 present_ns=58296875	1.901
+dashboard-33	cpu Skia dashboard 2272 954 1.000 surface_ns=305981208 context_ns=7250 first_ns=540440458 draw_ns=26380208 present_ns=77113375	3.264
+gallery-0	cpu Skia gallery 2272 954 1.000 surface_ns=501219875 context_ns=3417 first_ns=759296667 draw_ns=42471167 present_ns=87383250	2.311
+gallery-2	cpu Skia gallery 2272 954 1.000 surface_ns=508838376 context_ns=10208 first_ns=814623376 draw_ns=38759834 present_ns=151939375	2.391
+gallery-clip-off	cpu Skia gallery 2272 954 1.000 surface_ns=193758500 context_ns=6834 first_ns=328756084 draw_ns=18229583 present_ns=30173167	2.129
