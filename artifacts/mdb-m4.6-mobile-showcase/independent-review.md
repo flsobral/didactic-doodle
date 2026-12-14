@@ -7,7 +7,36 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 **Scope** — The shared C implementation and virtual runs have provisional acceptance. Independent review and physical Android and iPhone qualification are pending. M5 remains paused.
 
-Compare the [published M4.5 baseline](https://github.com/flsobral/didactic-doodle/commit/dd658784e441f71e812306a38856c98b49169f82) `dd658784e441f71e812306a38856c98b49169f82` with the [M4.6 implementation](https://github.com/flsobral/didactic-doodle/commit/9e9bdb241bfc54b4184acdfa2a518fb0c09d6213) `9e9bdb241bfc54b4184acdfa2a518fb0c09d6213`. [This diff](https://github.com/flsobral/didactic-doodle/compare/dd658784e441f71e812306a38856c98b49169f82...9e9bdb241bfc54b4184acdfa2a518fb0c09d6213) excludes publication-only changes. For the added diagnostic movie and this index, use the branch tip.
+## Scene orientation and black margins
+
+[Review the 21 refinement commits](https://github.com/flsobral/didactic-doodle/compare/7eabcd88044440aae521aa3711ddcf295e99a14f...85090ee99c99ebdad02bd514a28d4cc57a567fd9) from the published M4.6 baseline `7eabcd8` through `85090ee`. The subsequent documentation commits add the [navigation demonstration](../../README.md#mobile-navigation) and this review guide.
+
+| Review area | Commits in order within each group |
+| --- | --- |
+| Plan, shared scene policy and mobile clear | `e1d726a` `6b6c1a1` |
+| Android host, explicit overrides and touch timing | `46b3d5b` `f5703ac` `d3fc69b` |
+| UIKit geometry requests, black launch screen and packaging | `1285467` `6460370` |
+| Capture separation, pixel checks and navigation audit | `2ba0724` `7432e65` `aab9b95` |
+| Android API 24, navigation, graphics paths and lifecycle | `8a76bde` `945d6ae` `fe42db2` `65128b9` `fed5547` `509fd8e` |
+| iOS navigation, graphics paths and both landscape directions | `467e61c` `685a67f` `7ef842f` `828e422` |
+| Results and limitations | `85090ee` |
+
+Start at `showcase_prefers_landscape` in [showcase.c](../../examples/mdb-m4.6/showcase.c). Only a change of axis triggers a host callback. The selector and Quotes use portrait. Dashboard and Gallery request either landscape direction. Follow Android's retained session through Activity recreation and UIKit's changing mask through safe-area layout. Check the opaque black surface clear in [application.c](../../examples/mdb-m4.5/demos/c/application.c) against the original clipped scene backgrounds. The desktop host keeps its previous clear colors.
+
+### What to verify
+
+* Watch the [Android](orientation-refinement/android-cpu/navigation/navigation.mp4) and [iOS](orientation-refinement/ios-cpu/navigation/navigation.mp4) recordings through the portrait return. Compare the [full-screen captures and six pixel reports](orientation-refinement/README.md) with the original scene presentations. All 13,204,734 sampled margin pixels across 36 images were black. CPU interiors matched exactly. The largest per-image mean absolute channel error on accelerated paths was 0.032 on a 0–255 scale.
+* Inspect 20 automatic round trips each on [API 36](orientation-refinement/android-cpu/navigation/cycles.tsv), [API 24](orientation-refinement/android-api24/cycles.tsv) and [iOS](orientation-refinement/ios-cpu/navigation/cycles.tsv). Separately check 20 Home cycles on [Android](orientation-refinement/lifecycle/android-cpu/events.log) and [iOS](orientation-refinement/ios-cpu/navigation/lifecycle.log) and [80 manual Android rotations](orientation-refinement/lifecycle/stress/memory.tsv). Short samples cannot establish leak freedom.
+* From the repository root run `python3 scripts/m46/check_navigation.py` and `python3 scripts/m46/check_orientation.py` against the saved evidence. The latter regenerates the six pixel reports. Run `python3 scripts/m46/verify.py` for the original archive. The performance results below predate this refinement.
+
+### Limits of the virtual runs
+
+* iOS 16 and newer can request window geometry. On iOS 13–15, UIKit reevaluates the mask and may require a physical turn. Xcode 27.2 warned that libc++ no longer supports the selected older deployment target. The unsigned builds succeeded. Compatibility on older devices remains unverified. Window policies and multitasking can also defer rotation.
+* Earlier attempts under host memory pressure included simulator installation and recording timeouts and Android application-not-responding (ANR) reports in the showcase and system processes. The isolated reruns completed. Inspect the brief gray Android system backdrop and the partially visible Dashboard during the UIKit transition in the videos. Physical behavior remains open.
+
+## Original M4.6 qualification
+
+Compare the [published M4.5 baseline](https://github.com/flsobral/didactic-doodle/commit/dd658784e441f71e812306a38856c98b49169f82) `dd658784e441f71e812306a38856c98b49169f82` with the [M4.6 implementation](https://github.com/flsobral/didactic-doodle/commit/9e9bdb241bfc54b4184acdfa2a518fb0c09d6213) `9e9bdb241bfc54b4184acdfa2a518fb0c09d6213`. [This diff](https://github.com/flsobral/didactic-doodle/compare/dd658784e441f71e812306a38856c98b49169f82...9e9bdb241bfc54b4184acdfa2a518fb0c09d6213) excludes publication-only changes. The original diagnostic movie and review index are part of the [published M4.6 baseline](https://github.com/flsobral/didactic-doodle/commit/7eabcd88044440aae521aa3711ddcf295e99a14f).
 
 Start with the [qualification matrix](README.md), [build guide](../../examples/mdb-m4.6/README.md) and [execution ledger and Editorial Report](../../plans/MDB-M46-Mobile-Showcase.md). To inspect the visual report offline, clone the branch and open [index.html](index.html) in place. It reads [mockups](../../plans/references/), [approved desktop screenshots](../mdb-m4.5-visual-fidelity/screenshots/) and the full mobile PNGs by relative path.
 
@@ -18,7 +47,7 @@ git log --reverse --oneline dd65878..9e9bdb2
 git diff --stat dd65878 9e9bdb2 -- ':!artifacts'
 ```
 
-## Map of the 25 commits
+### Map of the original 25 commits
 
 | Review area | Commits in order within each group |
 | --- | --- |

@@ -5,13 +5,15 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 # Run the approved MDB scenes on native phones
 
-Maintain this living plan under .agent/PLANS.md. All paths are relative to the checkout root. M5 remains paused. The implementation phase ended locally at 9e9bdb2. Subsequent authorization covers publication of the review branch and evidence only. Installation binaries remain local.
+Maintain this living plan under .agent/PLANS.md. All paths are relative to the checkout root. M5 remains paused. The original implementation ended at 9e9bdb2. The orientation refinement ended at 85090ee. The current authorization covers publication of the existing review branch and evidence. Installation binaries remain local.
 
 ## Purpose / Big Picture
 
 A developer should be able to install one app, choose Quotes, Embedded Dashboard or Drawing Gallery and operate the same C application as on desktop. Keep the older native controls example independently runnable. Compare the scene area to the accepted M4.5 images and retain the entire device screen to check insets.
 
 ## Progress
+
+- [x] (2026-12-14 16:48Z) Prepared the authorized branch update from 7eabcd8. Checked the 21 unchanged refinement commits through 85090ee, all 134 evidence files, full video decoding, the pixel and lifecycle assertions and original archive. Added the README demonstration in 5d657b8 and indexed the refinement for [independent review](../artifacts/mdb-m4.6-mobile-showcase/independent-review.md).
 
 - [x] (2026-12-14 15:16Z) Opened the local orientation refinement on published 7eabcd88044440aae521aa3711ddcf295e99a14f. Verified the existing clean checkout. The earlier publication authorization is closed. No push, release, device farm, M4.7 or M5 work.
 - [x] (2026-12-14 15:50Z) Integrated the C policy with both hosts. Rebuilt the desktop C demo, verified its fixture and matched all 21 RGB references. Checked all five direct CPU phone states per platform. UIKit delivered 20 landscape entries and 20 portrait returns from real touches.
@@ -60,6 +62,8 @@ The Android native heap grew to 98,712 KiB and then fluctuated during the origin
 A status line from the simulator launcher does not certify visible pixels. A secondary video found a white Quotes launch area at 1.386 s, visible rows at 1.399 s and a close match at 1.448 s. No persistent failure was reproduced.
 
 ## Decision Log
+
+- 2026-12-14, supervisor. The new publication authorization supersedes the earlier local-only stopping point. Publish the existing branch by fast-forward with documentation changes only after 85090ee. Keep presentation clips and full-display recordings separate. Verify the remote ref, tree and public media against the local checkout. No release, PR, benchmark rerun or physical qualification is part of this step.
 
 - 2026-12-14, supervisor. Preserve the simulator H.264 stream when moving it into MP4. Keep system animations and margins visible. Use a separate XCTest direction test so the normal navigation proof has no device orientation commands. Keep physical qualification open, including the libc++ deployment warning from Xcode 27.2.
 
