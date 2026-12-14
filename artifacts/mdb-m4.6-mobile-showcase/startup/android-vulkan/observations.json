@@ -1,0 +1,55 @@
+[
+  {
+    "runtime": "vulkan Skia gallery 2272 954 1.000 surface_ns=296779417 context_ns=77107792 first_ns=1388081918 draw_ns=356515042 present_ns=451260334",
+    "samples": [
+      [
+        0.0025,
+        1.9072,
+        71.729
+      ],
+      [
+        1.9212,
+        2.3844,
+        82.437
+      ],
+      [
+        2.3991,
+        2.7341,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 1274\nWaitTime: 1278\nComplete"
+  },
+  {
+    "runtime": "vulkan Skia gallery 2272 954 1.000 surface_ns=292739167 context_ns=51565208 first_ns=1308404542 draw_ns=342097125 present_ns=452470833",
+    "samples": [
+      [
+        0.003,
+        2.2651,
+        123.074
+      ],
+      [
+        2.2784,
+        2.6497,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 928\nWaitTime: 935\nComplete"
+  },
+  {
+    "runtime": "vulkan Skia gallery 2272 954 1.000 surface_ns=295306041 context_ns=69545834 first_ns=1419351209 draw_ns=523063958 present_ns=449775001",
+    "samples": [
+      [
+        0.003,
+        2.1317,
+        123.074
+      ],
+      [
+        2.1466,
+        2.4784,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 940\nWaitTime: 940\nComplete"
+  }
+]

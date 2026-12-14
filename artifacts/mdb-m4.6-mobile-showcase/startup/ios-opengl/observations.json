@@ -1,0 +1,70 @@
+[
+  {
+    "runtime": "opengl Skia gallery 2250 960 3.000 surface_ns=76112000 context_ns=12550000 first_ns=458994000 draw_ns=328013000 present_ns=7675000",
+    "samples": [
+      [
+        0.0096,
+        0.937,
+        87.15
+      ],
+      [
+        0.959,
+        1.5538,
+        127.429
+      ],
+      [
+        1.5722,
+        2.1343,
+        0.102
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "opengl Skia gallery 2250 960 3.000 surface_ns=76024000 context_ns=12842000 first_ns=458463000 draw_ns=327478000 present_ns=6646000",
+    "samples": [
+      [
+        0.005,
+        0.6092,
+        87.545
+      ],
+      [
+        0.6283,
+        1.157,
+        98.924
+      ],
+      [
+        1.1748,
+        1.7256,
+        39.99
+      ],
+      [
+        1.7435,
+        2.3119,
+        0.102
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "opengl Skia gallery 2250 960 3.000 surface_ns=78456000 context_ns=12322000 first_ns=459431000 draw_ns=327179000 present_ns=7548000",
+    "samples": [
+      [
+        0.0153,
+        1.0069,
+        93.056
+      ],
+      [
+        1.0246,
+        1.5838,
+        124.667
+      ],
+      [
+        1.6018,
+        2.157,
+        0.102
+      ]
+    ],
+    "launch": "simctl"
+  }
+]

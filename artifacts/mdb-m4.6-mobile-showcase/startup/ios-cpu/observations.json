@@ -1,0 +1,55 @@
+[
+  {
+    "runtime": "cpu Skia gallery 2250 960 3.000 surface_ns=82557000 context_ns=202000 first_ns=160540000 draw_ns=17115000 present_ns=361000",
+    "samples": [
+      [
+        0.0214,
+        0.6823,
+        87.264
+      ],
+      [
+        0.7003,
+        1.3062,
+        37.072
+      ],
+      [
+        1.3247,
+        1.8506,
+        0.0
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "cpu Skia gallery 2250 960 3.000 surface_ns=90858000 context_ns=5000 first_ns=164077000 draw_ns=23321000 present_ns=304000",
+    "samples": [
+      [
+        0.0098,
+        0.7236,
+        87.195
+      ],
+      [
+        0.7642,
+        1.3756,
+        0.0
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "cpu Skia gallery 2250 960 3.000 surface_ns=83377000 context_ns=4000 first_ns=183920000 draw_ns=18905000 present_ns=274000",
+    "samples": [
+      [
+        0.0057,
+        0.7174,
+        87.169
+      ],
+      [
+        0.7374,
+        1.3355,
+        0.125
+      ]
+    ],
+    "launch": "simctl"
+  }
+]

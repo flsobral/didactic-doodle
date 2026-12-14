@@ -1,0 +1,50 @@
+[
+  {
+    "runtime": "opengl Skia gallery 2272 954 1.000 surface_ns=366950000 context_ns=15556958 first_ns=1021296167 draw_ns=502912584 present_ns=20337250",
+    "samples": [
+      [
+        0.0027,
+        2.3997,
+        123.074
+      ],
+      [
+        2.4129,
+        2.7722,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 1127\nWaitTime: 1130\nComplete"
+  },
+  {
+    "runtime": "opengl Skia gallery 2272 954 1.000 surface_ns=280065541 context_ns=32064792 first_ns=1003570667 draw_ns=620716876 present_ns=12277000",
+    "samples": [
+      [
+        0.0029,
+        2.083,
+        123.074
+      ],
+      [
+        2.0959,
+        2.5,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 731\nWaitTime: 735\nComplete"
+  },
+  {
+    "runtime": "opengl Skia gallery 2272 954 1.000 surface_ns=309561500 context_ns=17580042 first_ns=952745584 draw_ns=492863000 present_ns=14407334",
+    "samples": [
+      [
+        0.0054,
+        2.2791,
+        123.074
+      ],
+      [
+        2.292,
+        2.691,
+        0.096
+      ]
+    ],
+    "launch": "Starting: Intent { cmp=com.amalgam.mdb.showcase/.ShowcaseActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.amalgam.mdb.showcase/.ShowcaseActivity\nTotalTime: 1128\nWaitTime: 1133\nComplete"
+  }
+]

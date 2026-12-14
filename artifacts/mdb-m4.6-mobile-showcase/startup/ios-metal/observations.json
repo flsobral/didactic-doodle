@@ -1,0 +1,50 @@
+[
+  {
+    "runtime": "metal Skia gallery 2250 960 3.000 surface_ns=166259000 context_ns=2238000 first_ns=266333000 draw_ns=37986000 present_ns=69000",
+    "samples": [
+      [
+        0.0413,
+        3.5583,
+        98.924
+      ],
+      [
+        3.5919,
+        5.4153,
+        0.103
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "metal Skia gallery 2250 960 3.000 surface_ns=145938000 context_ns=3796000 first_ns=254251000 draw_ns=38016000 present_ns=88000",
+    "samples": [
+      [
+        0.1176,
+        5.6771,
+        98.924
+      ],
+      [
+        5.7034,
+        6.71,
+        0.103
+      ]
+    ],
+    "launch": "simctl"
+  },
+  {
+    "runtime": "metal Skia gallery 2250 960 3.000 surface_ns=136370000 context_ns=1524000 first_ns=202403000 draw_ns=34067000 present_ns=25000",
+    "samples": [
+      [
+        0.0092,
+        2.764,
+        98.924
+      ],
+      [
+        2.804,
+        4.3027,
+        0.103
+      ]
+    ],
+    "launch": "simctl"
+  }
+]
