@@ -13,6 +13,10 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 
 ## Progress
 
+- [x] (2026-12-14 15:16Z) Opened the local orientation refinement on published 7eabcd88044440aae521aa3711ddcf295e99a14f. Verified the existing clean checkout. The earlier publication authorization is closed. No push, release, device farm, M4.7 or M5 work.
+- [ ] Integrate the C presentation policy with both hosts. Check desktop equivalence and both native CPU builds before accelerated validation.
+- [ ] Record ordinary navigation, 20 round trips each, regression runs and margin comparisons under artifacts/mdb-m4.6-mobile-showcase/orientation-refinement. Leave all published captures intact.
+
 - [x] (2026-12-14 00:45Z) Fetched origin/codex/mdb-m4.5-visual-fidelity. Both symmetric difference counts against dd658784e441f71e812306a38856c98b49169f82 were zero. Created and attached codex/mdb-m4.6-mobile-showcase. Left main and all existing worktrees alone.
 - [x] (2026-12-14 00:47Z) Inventoried SDKs, previous caches, reference hosts, scripts and packages. Release desktop C and Java fixtures passed. Started the six reference builds.
 - [x] (2026-12-14 00:52Z) fb8a641 added optional font loading. All 14 desktop CTest cases passed. Reference captures under artifacts/mdb-m4.6-mobile-showcase/reference show all six backends. Android debug metadata was API 24/36 arm64. Clean installed-package consumers linked for Android 24, simulator 14.0 and device 13.0. No signed device launch.
@@ -47,6 +51,9 @@ The Android native heap grew to 98,712 KiB and then fluctuated during the origin
 A status line from the simulator launcher does not certify visible pixels. A secondary video found a white Quotes launch area at 1.386 s, visible rows at 1.399 s and a close match at 1.448 s. No persistent failure was reproduced.
 
 ## Decision Log
+
+- Decision: Derive orientation in the example from the current scene, with a startup query and a change-only host callback. Keep Apple and Android requests native. Preserve portrait and landscape launch arguments and reserve free for the older manual-rotation harness. Use black as the mobile outer clear while each existing scene paints its own clipped background. Rationale: retain shared layout, desktop output and rendering-layer independence. Date/Author: 2026-12-14 supervisor.
+- Decision: Use gpt-6-luna xhigh for android_rotation (android/showcase) and ios_rotation (examples/mdb-m4.6/ios). The supervisor owns shared files, review, integration, commands and acceptance. Preserve the old local packages and use a separate output root for the refinement. Date/Author: 2026-12-14 supervisor.
 
 - Decision: Publish only codex/mdb-m4.6-mobile-showcase to origin, preserving all 25 implementation commits. Rationale: the owner explicitly authorized a branch for independent review after provisional acceptance. Keep the raw Metal movie with diagnostic observations, separate from the eight presentations. No runtime, qualification, package distribution or release changes are authorized. Date/Author: 2026-12-13 supervisor.
 
