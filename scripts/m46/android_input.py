@@ -19,10 +19,15 @@ def shell(*args):
 
 
 def check(pattern):
-    text = r.read("showcase.log").decode()
-    (r.out / "events.log").write_text(text)
-    assert "error-" not in text, text[-600:]
-    assert re.search(pattern, text.splitlines()[-1]), (pattern, text[-460:])
+    # Back may pause immediately while releasing the TextureView later.
+    for _ in range(40):
+        text = r.read("showcase.log").decode()
+        (r.out / "events.log").write_text(text)
+        assert "error-" not in text, text[-600:]
+        if text and re.search(pattern, text.splitlines()[-1]):
+            return
+        time.sleep(.2)
+    raise AssertionError((pattern, text[-460:]))
 
 
 def wait_for_surface(landscape):
