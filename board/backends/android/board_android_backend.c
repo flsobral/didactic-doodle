@@ -23,6 +23,7 @@ typedef struct BoardAndroidState {
     struct android_app *app;
     ANativeWindow *window;
     uint8_t owns_window;
+    uint8_t frame_pending;
     JavaVM *java_vm;
     jobject host_view;
 #if BOARD_BUILD_ANDROID_OPENGL
@@ -346,19 +347,30 @@ static void board_android_command(struct android_app *app, int32_t command) {
 static void board_android_frame(long timestamp_ns, void *data) {
     BoardAndroidState *state = (BoardAndroidState *)data;
     BoardBackend *backend = state ? state->backend : NULL;
-    if (!backend || !backend->scheduler.running) return;
+    /* API 24 has no cancellation token. The outstanding UI-thread callback
+     * owns the small state allocation until it returns or reposts itself. */
+    if (!backend) { free(state); return; }
+    if (!backend->scheduler.running) { state->frame_pending = 0; return; }
     if (backend->event_sink) (void)board_backend_dispatch_events(backend, backend->event_sink, backend->event_data);
-    if (state->window) {
+    if (!state->backend) { free(state); return; }
+    if (state->window && backend->scheduler.running) {
         board_scheduler_request_frame(&backend->scheduler);
         board_backend_step(backend, (uint64_t)timestamp_ns);
     }
-    if (backend->scheduler.running) AChoreographer_postFrameCallback(AChoreographer_getInstance(), board_android_frame, state);
+    if (!state->backend) { free(state); return; }
+    if (backend->scheduler.running)
+        AChoreographer_postFrameCallback(AChoreographer_getInstance(), board_android_frame, state);
+    else
+        state->frame_pending = 0;
 }
 
 static BoardResult board_android_start(BoardBackend *backend) {
     BoardAndroidState *state = backend ? (BoardAndroidState *)backend->implementation : NULL;
     if (!state || !state->window) return BOARD_ERROR_UNAVAILABLE;
-    AChoreographer_postFrameCallback(AChoreographer_getInstance(), board_android_frame, state);
+    if (!state->frame_pending) {
+        state->frame_pending = 1;
+        AChoreographer_postFrameCallback(AChoreographer_getInstance(), board_android_frame, state);
+    }
     return BOARD_OK;
 }
 
@@ -390,7 +402,8 @@ static void board_android_dispose(BoardBackend *backend) {
     }
     if (state && state->owns_window && state->window) ANativeWindow_release(state->window);
     if (state && state->host_view) { int detach; JNIEnv *environment = board_android_jni(state, &detach); if (environment) (*environment)->DeleteGlobalRef(environment, state->host_view); if (detach) (*state->java_vm)->DetachCurrentThread(state->java_vm); }
-    free(state);
+    if (state && state->frame_pending) state->backend = NULL;
+    else free(state);
     free(backend->pixels);
     backend->implementation = NULL;
     backend->pixels = NULL;
