@@ -1,0 +1,5 @@
+selector	cpu Skia selector 1206 2334 3.000 surface_ns=1069257000 context_ns=196000 first_ns=2173080000 draw_ns=72298000 present_ns=460000	12.355
+quotes-list	cpu Skia quotes 1206 2334 3.000 surface_ns=2012091000 context_ns=152000 first_ns=3325736000 draw_ns=173872000 present_ns=904000	19.135
+quotes-coffee-open	cpu Skia quotes 1206 2334 3.000 surface_ns=1752002000 context_ns=8000 first_ns=2444898000 draw_ns=33201000 present_ns=339000	9.932
+dashboard-33	cpu Skia dashboard 2250 960 3.000 surface_ns=1123980000 context_ns=14000 first_ns=2454462000 draw_ns=83987000 present_ns=302000	7.384
+gallery-0	cpu Skia gallery 2250 960 3.000 surface_ns=149274000 context_ns=5000 first_ns=219393000 draw_ns=10266000 present_ns=339000	3.159
