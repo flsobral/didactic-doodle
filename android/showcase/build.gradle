@@ -1,0 +1,49 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.amalgam.mdb.showcase'
+    compileSdk 36
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId 'com.amalgam.mdb.showcase'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild {
+            cmake {
+                arguments.addAll([
+                    "-DDOODLE_SKIA_ROOT=${providers.gradleProperty('doodleSkiaRoot').orElse('').get()}",
+                    "-DDOODLE_ANDROID_PNG_ROOT=${providers.gradleProperty('doodleAndroidPngRoot').orElse('').get()}",
+                    "-DDOODLE_ANDROID_ZLIB_ROOT=${providers.gradleProperty('doodleAndroidZlibRoot').orElse('').get()}",
+                    "-DMDB_ANDROID_MAGIC_BACKEND=${providers.gradleProperty('mdbAndroidMagicBackend').orElse('CPU').get()}"
+                ])
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            debuggable true
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+        }
+    }
+
+    sourceSets {
+        main.assets.srcDirs = ['../../examples/mdb-m4.5/demos/assets']
+    }
+}

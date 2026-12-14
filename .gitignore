@@ -5,3 +5,7 @@
 /android/build/
 /android/app/.cxx/
 /android/app/build/
+
+/android/showcase/.cxx/
+/android/showcase/build/
+/scripts/m46/__pycache__/

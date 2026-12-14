@@ -1,0 +1,19 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+  SPDX-License-Identifier: LGPL-2.1-only
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:label="Magic Doodle Showcase"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".ShowcaseActivity"
+            android:exported="true"
+            android:screenOrientation="unspecified">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
