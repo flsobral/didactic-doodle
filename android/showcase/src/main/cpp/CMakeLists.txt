@@ -1,6 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
 # SPDX-License-Identifier: LGPL-2.1-only
 cmake_minimum_required(VERSION 3.22)
+# AGP maps release variants to RelWithDebInfo by default. Use the same
+# optimized Release profile as the iOS and desktop measurement builds.
+if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Native build configuration" FORCE)
+endif()
 project(mdb_showcase_android LANGUAGES C CXX)
 
 set(MDB_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../../..")
