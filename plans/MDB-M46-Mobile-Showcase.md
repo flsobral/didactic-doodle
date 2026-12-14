@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 # Run the approved MDB scenes on native phones
 
-Maintain this living plan under .agent/PLANS.md. All paths are relative to the checkout root. M5 remains paused. No uploads or publication.
+Maintain this living plan under .agent/PLANS.md. All paths are relative to the checkout root. M5 remains paused. The implementation phase ended locally at 9e9bdb2. Subsequent authorization covers publication of the review branch and evidence only. Installation binaries remain local.
 
 ## Purpose / Big Picture
 
@@ -28,6 +28,8 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 - [x] (2026-12-14 01:33Z) Approved iOS GL and Metal. fdf8158 added independent visual startup checks. bd46d0e preserves screens, metrics, videos and package hashes. 1a64f6e separates Metal launch background from first recognizable content.
 - [x] (2026-12-14 01:35Z) 24fb981 checked touch outcomes, 21 scene round trips on both platforms, 20 Home cycles each and 80 extra Android recreations. Repeated the final Android interaction series from a clean boot after an interrupted harness run. Stopped disposable runners and removed the temporary simulator.
 - [x] (2026-12-14 01:36Z) d91febe documents installation, sharing, platform scope and the unexecuted cloud proposal. Verified package hashes, API metadata, test logs, HTML controls and artifact links. Reconciled the Editorial Report.
+- [x] (2026-12-14 02:28Z) Verified the unmodified 25-commit series from dd65878 through 9e9bdb2. c428a57 preserves the original 312-frame Metal observation. Added the independent review index under artifacts/mdb-m4.6-mobile-showcase with source, trace, measurement and compatibility links.
+- [ ] Independent architectural, visual and performance review remains pending after branch publication.
 - [ ] External qualification remains open. Run on authorized physical hardware and sign the iOS app with a matching profile when available. M5 remains paused.
 
 ## Surprises & Discoveries
@@ -45,6 +47,8 @@ The Android native heap grew to 98,712 KiB and then fluctuated during the origin
 A status line from the simulator launcher does not certify visible pixels. A secondary video found a white Quotes launch area at 1.386 s, visible rows at 1.399 s and a close match at 1.448 s. No persistent failure was reproduced.
 
 ## Decision Log
+
+- Decision: Publish only codex/mdb-m4.6-mobile-showcase to origin, preserving all 25 implementation commits. Rationale: the owner explicitly authorized a branch for independent review after provisional acceptance. Keep the raw Metal movie with diagnostic observations, separate from the eight presentations. No runtime, qualification, package distribution or release changes are authorized. Date/Author: 2026-12-13 supervisor.
 
 - Decision: Reuse up to four weak typeface references per Android render thread when the complete supplied bytes match the live face stream. Rationale: reduce strike duplication across surface generations without a global purge, changing other renderers' family mappings or introducing a public cache ABI. Date/Author: 2026-12-13 supervisor.
 - Decision: Leave the device builds unsigned and keep the hosted-device plan offline. Rationale: no attached physical phones and no applicable development profile among 34 local profiles. Date/Author: 2026-12-13 supervisor.
@@ -189,4 +193,4 @@ Begin with the approved desktop frame. Trace one input from a native view throug
 
 Before any external communication, confirm rights and attribution for distributed fonts, imagery and branding, authorization to disclose any device or account metadata and terms for hosted devices. Avoid product-wide portability percentages, hardware comparisons, precise scan-out claims, an asserted historical Metal root cause or promises of full device support.
 
-Revision note, 2026-12-13 local time. The supervisor reconciled the execution ledger, corrections, measurements, reproduction steps and outstanding physical validation after final checks. The exact closing commit is discoverable with `git log -1 -- plans/MDB-M46-Mobile-Showcase.md`.
+Revision note, 2026-12-13 local time. The supervisor reconciled the execution ledger, corrections, measurements, reproduction steps and outstanding physical validation after final checks. The implementation closed at 9e9bdb241bfc54b4184acdfa2a518fb0c09d6213. The subsequent publication checkpoint records the authorization and review materials separately.

@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-2.1-only
 
 # M4.6 native mobile results
 
-**Virtual runners passed the visual scope below. Physical qualification remains open. M5 is paused.** Start with the [build, installation and test guide](../../examples/mdb-m4.6/README.md). Open [index.html](index.html) from a local checkout with the neighboring M4.5 captures and plans directory in place. The report uses relative files, with a platform picker, backend choice and draggable comparison against desktop C.
+**Virtual runners passed the visual scope below. Physical qualification remains open. M5 is paused.** The [independent review index](independent-review.md) maps the 25 implementation commits to source and raw evidence. Start with the [build, installation and test guide](../../examples/mdb-m4.6/README.md). Open [index.html](index.html) from a local checkout with the neighboring M4.5 captures and plans directory in place. The report uses relative files, with a platform picker, backend choice and draggable comparison against desktop C.
 
 ## Qualification matrix
 
@@ -61,4 +61,4 @@ All eight exports use the native CPU app's pre-presentation framebuffer, a cente
 
 ## Reproduction and gaps
 
-[SHA-256 values](packages.sha256) cover the three local APKs and six per-file .app manifests in build/m46. Run `shasum -a 256 -c artifacts/mdb-m4.6-mobile-showcase/packages.sha256` at the repository root for this build. Android signatures verified locally. Apple device products are unsigned. No installation binary is tracked. Repeat the physical checklist in the guide when authorized phones and a profile are available. The [optional hosted-device proposal](device-farm-proposal.md) is unexecuted. No upload, cloud execution or release occurred.
+[SHA-256 values](packages.sha256) cover the three local APKs and six per-file .app manifests in build/m46. Run `shasum -a 256 -c artifacts/mdb-m4.6-mobile-showcase/packages.sha256` at the repository root for this build. Android signatures verified locally. Apple device products are unsigned. No installation binary is tracked. Repeat the physical checklist in the guide when authorized phones and a profile are available. The [optional hosted-device proposal](device-farm-proposal.md) is unexecuted. Installation packages remain local. No cloud execution or release occurred.
