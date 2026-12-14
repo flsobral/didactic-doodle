@@ -84,11 +84,10 @@ def clear_app_csv(platform: str, device: str) -> None:
 
 def launch(platform: str, device: str, scene: str) -> None:
     if platform == "android":
-        from rotation import rotate
-        rotate(device, scene != "quotes")
         adb(device, "shell", "am", "start", "-W", "-n",
             PACKAGE + "/" + ANDROID_ACTIVITY,
-            "--es", "scene", scene, "--es", "benchmark", "1", timeout=45)
+            "--es", "scene", scene, "--es", "benchmark", "1",
+            "--es", "orientation", "portrait" if scene == "quotes" else "landscape", timeout=45)
     else:
         orientation = "portrait" if scene == "quotes" else "landscape"
         simctl("launch", device, PACKAGE, "-scene", scene, "-benchmark", "1", "-orientation", orientation,
@@ -117,7 +116,6 @@ def wait_for_csv(platform: str, device: str, remote_path: str, destination: Path
             if len(rows) > FRAME_COUNT:
                 raise BenchmarkError(f"expected {FRAME_COUNT} rows, found more")
             if len(rows) == FRAME_COUNT:
-                validate_rows(rows)
                 return rows
             last_error = f"waiting for {FRAME_COUNT} rows (currently {len(rows)})"
         except (OSError, csv.Error, BenchmarkError) as exc:

@@ -84,6 +84,8 @@ class Runner:
             self.clear("showcase.log")
         start = time.monotonic()
         if self.android:
+            if state or movie:
+                opts["orientation"] = "landscape" if landscape else "portrait"
             args = [v for k, val in opts.items() for v in ("--es", k, val)]
             self.adb("shell", "am", "start", "-W", "-n", PKG + "/.ShowcaseActivity", *args)
         else:
@@ -96,6 +98,9 @@ class Runner:
                 backend, renderer, actual, w, h, *_ = text.split()
                 assert backend == self.backend and actual == scene and "skia" in renderer.lower(), text
                 self.size = int(w), int(h)
+                if self.android and (self.size[0] > self.size[1]) != landscape:
+                    time.sleep(.2)
+                    continue
                 self.runtime = text
                 self.start = start
                 return

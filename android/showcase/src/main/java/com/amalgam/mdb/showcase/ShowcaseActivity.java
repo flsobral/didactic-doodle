@@ -4,6 +4,7 @@ package com.amalgam.mdb.showcase;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -26,6 +27,7 @@ public final class ShowcaseActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        applyRequestedOrientation(getIntent());
         Object retained = getLastNonConfigurationInstance();
         if (retained instanceof RetainedSession) {
             session = (RetainedSession) retained;
@@ -45,6 +47,15 @@ public final class ShowcaseActivity extends Activity {
             backCallback = this::handleBack;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
+    }
+
+    private void applyRequestedOrientation(Intent intent) {
+        String orientation = intent.getStringExtra("orientation");
+        if ("portrait".equals(orientation)) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        } else if ("landscape".equals(orientation)) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
     }
 
