@@ -25,6 +25,16 @@ def check(pattern):
     assert re.search(pattern, text.splitlines()[-1]), (pattern, text[-460:])
 
 
+def wait_for_surface(landscape):
+    # The display may turn before the replacement Activity has a drawable.
+    for _ in range(60):
+        values = r.read("runtime.txt").decode().split()
+        if len(values) >= 5 and (int(values[3]) > int(values[4])) == landscape:
+            return
+        time.sleep(.2)
+    raise AssertionError(values)
+
+
 def touch(x, y, effect, hold=False):
     w, h = design
     # Account for asymmetric system bars and the left-hand display cutout.
@@ -69,6 +79,7 @@ r.screenshot("dismissed")
 touch(200, 400, "return selector", True)
 touch(216, 420, "tap dashboard")
 r.rotate(True)
+wait_for_surface(True)
 time.sleep(.8)
 design = (800, 480)
 touch(110, 430, "paused=1")
@@ -79,10 +90,12 @@ touch(110, 430, "paused=0 test=1")
 touch(400, 430, "paused=0 test=0")
 back("back selector")
 r.rotate(False)
+wait_for_surface(False)
 time.sleep(.6)
 design = (432, 768)
 touch(216, 535, "tap gallery")
 r.rotate(True)
+wait_for_surface(True)
 time.sleep(.6)
 design = (960, 600)
 touch(865, 35, "paused=1")
@@ -100,6 +113,7 @@ with (r.out / "cycles.tsv").open("w") as cycles:
         shell("am", "start", "-W", "-n", PKG + "/.ShowcaseActivity")
         time.sleep(.55)
         r.rotate(i % 2 == 1)
+        wait_for_surface(i % 2 == 1)
         time.sleep(.5)
         assert shell("pidof", PKG) == pid, "process replaced"
         log = r.read("showcase.log").decode()
