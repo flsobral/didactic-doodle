@@ -152,7 +152,7 @@ void demo_reset_scene(MdbDemo *, int);
 int demo_load_quotes(MdbDemo *, const uint8_t *, uint64_t);
 void demo_release_text(MdbDemo *);
 int demo_input(MdbDemo *, const BoardEvent *, float, float);
-void demo_draw(MdbDemo *, DoodleCanvas *, uint64_t, float, float, float);
+void demo_draw(MdbDemo *, DoodleCanvas *, uint64_t, float, float, float, uint32_t);
 void demo_advance_capture_sequence(MdbDemo *, uint64_t);
 void demo_advance_clock(MdbDemo *, uint64_t);
 int demo_selector_scene_for_target(int);

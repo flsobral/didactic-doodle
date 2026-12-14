@@ -119,7 +119,7 @@ static void on_frame(void *data, uint64_t now, double delta) {
         board_app_request_quit(d->app);
         return;
     }
-    demo_draw(d, c, now, sw, sh, surface_scale);
+    demo_draw(d, c, now, sw, sh, surface_scale, d->scene == SCENE_DASHBOARD ? NAVY_DARK : PAPER);
     DoodleResult draw_result = doodle_renderer_end_frame(d->renderer, c);
     if (d->callback_error || draw_result != DOODLE_OK) {
         (void)magic_context_discard_frame(d->magic, mf);

@@ -28,6 +28,9 @@ struct Showcase {
     uint64_t launch, attached, context, submitted, last, now, down, prior_cpu;
     float down_x, down_y;
     uint32_t contact;
+    int landscape;
+    void *orientation_user;
+    void (*orientation_changed)(void *user, int landscape);
     char directory[1024];
     const char *backend;
     Sample samples[SAMPLES];
@@ -44,6 +47,25 @@ uint64_t showcase_now(void) { return nanos(CLOCK_MONOTONIC); }
 
 static const char *const scenes[] = {"gallery", "dashboard", "quotes", "selector"};
 const char *showcase_scene(Showcase *s) { return scenes[s->demo.scene]; }
+
+static int scene_index(const char *name) {
+    if (!name || !*name) return SCENE_SELECTOR;
+    for (int i = 0; i <= SCENE_SELECTOR; ++i)
+        if (!strcmp(name, scenes[i])) return i;
+    return -1;
+}
+
+int showcase_prefers_landscape(const Showcase *s, const char *launch_scene) {
+    const int scene = s && s->initialized ? s->demo.scene : scene_index(launch_scene);
+    return scene == SCENE_DASHBOARD || scene == SCENE_GALLERY;
+}
+
+static void update_orientation(Showcase *s) {
+    int landscape = showcase_prefers_landscape(s, NULL);
+    if (s->landscape == landscape) return;
+    s->landscape = landscape;
+    if (s->orientation_changed) s->orientation_changed(s->orientation_user, landscape);
+}
 
 static FILE *output(Showcase *s, const char *name, const char *mode) {
     char path[1100];
@@ -107,6 +129,7 @@ int showcase_back(Showcase *s) {
         demo_reset_scene(&s->demo, SCENE_SELECTOR);
     }
     trace(s, "back");
+    update_orientation(s);
     return 1;
 }
 
@@ -141,6 +164,7 @@ static void event(void *user, const BoardEvent *e) {
             d->capture_freeze = 0;
             demo_reset_scene(d, SCENE_SELECTOR);
             trace(s, "return");
+            update_orientation(s);
             return;
         }
         s->down = 0;
@@ -152,7 +176,9 @@ static void event(void *user, const BoardEvent *e) {
     }
     BoardEvent input = *e;
     input.timestamp_ns = s->now;
+    int previous = d->scene;
     if (demo_input(d, &input, m.logical_width, m.logical_height)) showcase_back(s);
+    else if (previous != d->scene) update_orientation(s);
     if (e->type == BOARD_EVENT_POINTER_UP) trace(s, "tap");
 }
 
@@ -252,7 +278,7 @@ static void frame(void *user, uint64_t timestamp, double delta) {
         fail(s, "error-bind");
         return;
     }
-    demo_draw(d, c, s->now, w / scale, h / scale, scale);
+    demo_draw(d, c, s->now, w / scale, h / scale, scale, 0xFF000000u);
     if (doodle_renderer_end_frame(d->renderer, c) != DOODLE_OK || d->callback_error ||
         (s->movie && !settling && !record(s, mf))) {
         magic_context_discard_frame(d->magic, mf);
@@ -302,6 +328,8 @@ void showcase_detach(Showcase *s) {
     if (!s || !s->demo.backend) return;
     MdbDemo *d = &s->demo;
     trace(s, "detach");
+    s->orientation_changed = NULL;
+    s->orientation_user = NULL;
     if (d->app) board_app_destroy(d->app);
     if (s->stream) gzclose(s->stream);
     s->stream = NULL;
@@ -347,12 +375,8 @@ int showcase_attach(Showcase *s, BoardBackend *board, MagicBackend backend, cons
     }
     if (!resources(s, o)) goto failure;
     if (!s->initialized || o->movie || o->benchmark) {
-        int selected = SCENE_SELECTOR;
-        if (o->scene && *o->scene) {
-            for (selected = 0; selected <= SCENE_SELECTOR; ++selected)
-                if (!strcmp(o->scene, scenes[selected])) break;
-            if (selected > SCENE_SELECTOR) goto failure;
-        }
+        int selected = scene_index(o->scene);
+        if (selected < 0) goto failure;
         if ((o->movie || o->benchmark) && selected == SCENE_SELECTOR) goto failure;
         demo_reset_scene(d, selected);
         s->movie = o->movie;
@@ -374,6 +398,9 @@ int showcase_attach(Showcase *s, BoardBackend *board, MagicBackend backend, cons
     BoardAppConfig ac = {sizeof(ac), BOARD_ABI_VERSION, board, callbacks, s};
     if (board_app_create(&ac, &d->app) != BOARD_OK || board_app_start(d->app) != BOARD_OK) goto failure;
     s->initialized = 1;
+    s->landscape = showcase_prefers_landscape(s, NULL);
+    s->orientation_user = o->orientation_user;
+    s->orientation_changed = o->orientation_changed;
     trace(s, "attach");
     return 1;
 failure:

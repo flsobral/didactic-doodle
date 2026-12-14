@@ -422,13 +422,15 @@ int demo_input(MdbDemo *d, const BoardEvent *e, float sw, float sh) {
     return 0;
 }
 
-void demo_draw(MdbDemo *d, DoodleCanvas *c, uint64_t now, float sw, float sh, float surface_scale) {
+void demo_draw(MdbDemo *d, DoodleCanvas *c, uint64_t now, float sw, float sh, float surface_scale,
+               uint32_t surround) {
     if (!d || !c || sw <= 0 || sh <= 0 || surface_scale <= 0)
         return;
     float design_w, design_h;
     scene_design_size(d->scene, &design_w, &design_h);
     DemoViewport viewport = demo_viewport_fit(sw, sh, design_w, design_h);
-    doodle_canvas_clear(c, demo_color(d->scene == SCENE_DASHBOARD ? NAVY_DARK : PAPER));
+    /* Each scene paints its own opaque design rectangle inside the clip. */
+    doodle_canvas_clear(c, demo_color(surround));
     doodle_canvas_save(c);
     doodle_canvas_translate(c, viewport.offset_x * surface_scale, viewport.offset_y * surface_scale);
     doodle_canvas_scale(c, viewport.scale * surface_scale, viewport.scale * surface_scale);

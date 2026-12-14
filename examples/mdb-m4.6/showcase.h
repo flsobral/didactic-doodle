@@ -17,8 +17,13 @@ typedef struct ShowcaseOptions {
     uint64_t launch_ns;
     void *assets;
     uint8_t *(*read)(void *assets, const char *name, uint64_t *length);
+    /* Borrowed until detach. Called only on transitions between orientations. */
+    void *orientation_user;
+    void (*orientation_changed)(void *user, int landscape);
 } ShowcaseOptions;
 
+/* Before the first attachment, use the optional direct-launch scene. */
+int showcase_prefers_landscape(const Showcase *s, const char *launch_scene);
 uint64_t showcase_now(void);
 Showcase *showcase_create(void);
 /* The host owns the attached Board backend. Detach before destroying it.
