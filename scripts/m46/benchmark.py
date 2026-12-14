@@ -84,11 +84,15 @@ def clear_app_csv(platform: str, device: str) -> None:
 
 def launch(platform: str, device: str, scene: str) -> None:
     if platform == "android":
+        adb(device, "shell", "settings", "put", "system", "accelerometer_rotation", "0")
+        adb(device, "shell", "settings", "put", "system", "user_rotation", "0" if scene == "quotes" else "1")
+        time.sleep(0.8)
         adb(device, "shell", "am", "start", "-W", "-n",
             PACKAGE + "/" + ANDROID_ACTIVITY,
             "--es", "scene", scene, "--es", "benchmark", "1", timeout=45)
     else:
-        simctl("launch", device, PACKAGE, "-scene", scene, "-benchmark", "1",
+        orientation = "portrait" if scene == "quotes" else "landscape"
+        simctl("launch", device, PACKAGE, "-scene", scene, "-benchmark", "1", "-orientation", orientation,
                timeout=45)
 
 
