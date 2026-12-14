@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
 // SPDX-License-Identifier: LGPL-2.1-only
 import XCTest
+import UIKit
 
 final class TouchTests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.amalgam.mdb.showcase")
@@ -100,6 +101,25 @@ final class TouchTests: XCTestCase {
             expectLandscape(false)
         }
         save("after-transitions")
+        app.terminate()
+    }
+
+    func testDirections() {
+        continueAfterFailure = false
+        app.launchArguments = ["-scene", "dashboard"]
+        app.launch()
+        expectLandscape(true)
+        defer { device.orientation = .portrait }
+        for (direction, name) in [(UIDeviceOrientation.landscapeLeft, "device-left"),
+                                  (.landscapeRight, "device-right")] {
+            device.orientation = direction
+            sleep(1)
+            expectLandscape(true)
+            save(name)
+        }
+        point(0.5, 0.5).press(forDuration: 0.9)
+        expectLandscape(false)
+        save("direction-return")
         app.terminate()
     }
 

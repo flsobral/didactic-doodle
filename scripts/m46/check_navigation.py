@@ -91,6 +91,8 @@ if __name__ == "__main__":
     assert audit("lifecycle/directions/events.log")["back"] == 1
     stress = audit("lifecycle/stress/stress.log")
     assert stress["back"] == 21 and stress["resume"] >= 80
+    directions = audit("ios-cpu/navigation/directions.log")
+    assert directions["attach"] == 1 and directions["return"] == 1
     lifecycle = "ios-cpu/navigation/lifecycle.log"
     assert audit(lifecycle)["resume"] >= 20
     verify("Lifecycle", (CAPTURES / lifecycle).read_text())

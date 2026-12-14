@@ -52,7 +52,8 @@ def export_scenes(out):
         for shot in sorted(shots, key=lambda item: item["timestamp"]):
             name = shot["suggestedHumanReadableName"].split("_")[0]
             if name in ("selector-after-gallery", "selector-after-dashboard", "gallery-input",
-                        "dashboard-reset", "menu", "dismissed"):
+                        "dashboard-reset", "menu", "dismissed", "device-left",
+                        "device-right", "direction-return"):
                 shutil.copyfile(Path(folder) / shot["exportedFileName"], out / (name + ".png"))
 
 
@@ -123,6 +124,14 @@ def exercise(runner, test):
         (out / "cycles.tsv").write_text("\n".join(memory) + "\n")
         assert len(memory) >= 18, memory
         verify(test, trace)
+    elif test == "Directions":
+        from PIL import Image
+        export_scenes(out)
+        assert " submitted dashboard " in trace and trace.count(" return selector ") == 1
+        assert "error-" not in trace
+        # XCUIScreen encodes the two horizontal directions in the EXIF tags.
+        assert {Image.open(out / (side + ".png")).getexif().get(274)
+                for side in ("device-left", "device-right")} == {6, 8}
     elif test == "Scenes":
         export_scenes(out)
         assert trace.count(" return selector ") == 6
