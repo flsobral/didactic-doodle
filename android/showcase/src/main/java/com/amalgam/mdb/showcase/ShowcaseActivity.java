@@ -82,7 +82,7 @@ public final class ShowcaseActivity extends Activity {
     private void applyExplicitOrientation(String orientation) {
         int requested;
         if ("portrait".equals(orientation)) requested = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-        else if ("landscape".equals(orientation)) requested = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        else if ("landscape".equals(orientation)) requested = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
         else requested = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
         requestOrientationIfNeeded(requested);
     }
