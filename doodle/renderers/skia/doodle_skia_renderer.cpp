@@ -16,6 +16,7 @@
 #include "include/core/SkPath.h"
 #include "include/core/SkSamplingOptions.h"
 #include "include/core/SkSurface.h"
+#include "include/core/SkStream.h"
 #include "include/core/SkTypeface.h"
 #include "include/gpu/GrBackendSurface.h"
 #include "include/gpu/GrDirectContext.h"
@@ -169,13 +170,42 @@ static DoodleResult skia_draw_text(void *, void *canvas, void *layout_value, flo
   c->native->drawSimpleText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
 }
 
+// Recreating an Android surface also recreates its renderer. Avoid assigning
+// a fresh typeface ID (and fresh glyph strikes) to identical in-memory data
+// still held by Skia. Keep family registration strictly renderer-local.
+static sk_sp<SkTypeface> skia_data_face(const uint8_t *bytes, size_t length) {
+#if defined(__ANDROID__)
+  struct ReleaseWeak {
+    void operator()(SkTypeface *face) const { face->weak_unref(); }
+  };
+  static thread_local std::unique_ptr<SkTypeface, ReleaseWeak> recent[4];
+  static thread_local unsigned next = 0;
+  for (const auto &weak : recent) {
+    if (!weak || !weak->try_ref()) continue;
+    sk_sp<SkTypeface> live(weak.get());
+    auto stream = live->openStream(nullptr);
+    if (stream && stream->getLength() == length && stream->getMemoryBase() &&
+        std::memcmp(stream->getMemoryBase(), bytes, length) == 0)
+      return live;
+  }
+#endif
+  auto data = SkData::MakeWithCopy(bytes, length);
+  if (!data) throw std::bad_alloc();
+  auto face = SkTypeface::MakeFromData(std::move(data));
+#if defined(__ANDROID__)
+  if (face) {
+    face->weak_ref();
+    recent[next++ % 4].reset(face.get());
+  }
+#endif
+  return face;
+}
+
 static DoodleResult skia_register_font(void *opaque, const char *family,
                                        const uint8_t *bytes, uint64_t length) {
   auto &faces = static_cast<DoodleSkiaState *>(opaque)->faces;
   try {
-    auto data = SkData::MakeWithCopy(bytes, static_cast<size_t>(length));
-    if (!data) return DOODLE_ERROR_OUT_OF_MEMORY;
-    auto face = SkTypeface::MakeFromData(std::move(data));
+    auto face = skia_data_face(bytes, static_cast<size_t>(length));
     if (!face) return DOODLE_ERROR_INVALID_ARGUMENT;
     SkString actual;
     face->getFamilyName(&actual);
