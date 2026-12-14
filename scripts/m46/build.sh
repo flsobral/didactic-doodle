@@ -36,6 +36,11 @@ else
     -DDOODLE_SKIA_ROOT="${M46_IOS_SKIA:-$base/skia-158dc9d7-r8-xcode27-min$minimum}" \
     -DDOODLE_IOS_PNG_ROOT="${M46_IOS_PNG:-$base/libpng-1.6.48-r3/$system/arm64}" \
     -DDOODLE_IOS_ZLIB_ROOT="${M46_IOS_ZLIB:-$base/zlib-ng-2.1.6-r3/$system/arm64}"
+  # ibtoold can inherit the parallel Make jobserver pipe and hold the build
+  # open until the daemon exits. Compile the launch screen before starting it.
+  if grep -q '^CMAKE_GENERATOR:INTERNAL=Unix Makefiles$' "$out/CMakeCache.txt"; then
+    cmake --build "$out" --target mdb_showcase_launch --parallel 1
+  fi
   cmake --build "$out" --target MDBShowcase --parallel 3
   app="$out/examples/mdb-m4.6/ios/MDBShowcase.app"
   (cd "$app" && find . -type f | LC_ALL=C sort | while read -r f; do shasum -a 256 "$f"; done) > "$out/SHA256SUMS"
