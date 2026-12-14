@@ -70,7 +70,7 @@ class Runner:
         else:
             self.sim("terminate", PKG, check=False)
 
-    def launch(self, scene, state=None, movie=False, landscape=None):
+    def launch(self, scene, state=None, movie=False, landscape=None, fixed=False):
         self.stop()
         if landscape is None:
             landscape = scene in ("dashboard", "gallery")
@@ -84,7 +84,7 @@ class Runner:
             self.clear("showcase.log")
         start = time.monotonic()
         if self.android:
-            if state or movie:
+            if state or movie or fixed:
                 opts["orientation"] = "landscape" if landscape else "portrait"
             args = [v for k, val in opts.items() for v in ("--es", k, val)]
             self.adb("shell", "am", "start", "-W", "-n", PKG + "/.ShowcaseActivity", *args)
@@ -119,15 +119,10 @@ class Runner:
         return image
 
     def capture(self, states):
-        orientation = None
         with (self.out / "runtime.tsv").open("w") as log:
             for state in states:
                 scene = state.split("-")[0]
-                want = scene in ("dashboard", "gallery")
-                if want != orientation:
-                    self.rotate(want)
-                    orientation = want
-                self.launch(scene, state if scene != "selector" else None)
+                self.launch(scene, state if scene != "selector" else None, fixed=True)
                 time.sleep(.45)
                 for _ in range(8):
                     screen = self.screenshot(state)
@@ -141,7 +136,6 @@ class Runner:
                 print(state, self.runtime, round(elapsed, 3), sep="\t", file=log, flush=True)
                 print(state, self.runtime, flush=True)
         self.stop()
-        self.rotate(False)
 
 
 def arguments():

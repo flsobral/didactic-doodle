@@ -36,7 +36,6 @@ def encode(source, scene, dest):
 
 
 def capture(r, scene, dest):
-    r.rotate(scene != "quotes")
     r.launch(scene, movie=True)
     for _ in range(360):
         log = r.read("showcase.log")
@@ -73,7 +72,6 @@ if __name__ == "__main__":
         print(scene, flush=True)
         info = capture(r, scene, dest)
         (dest / f"{scene}.json").write_text(json.dumps(info) + "\n")
-    r.rotate(False)
     for movie in dest.glob("*.mp4"):
         streams = json.loads(run("ffprobe", "-loglevel", "error", "-show_streams", "-of", "json", movie))["streams"]
         assert len(streams) == 1 and streams[0]["codec_name"] == "h264"
