@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import time
-from smoke import Runner, arguments, ART, PKG, run
+from smoke import Runner, arguments, CAPTURES, PKG, run
 
 DESIGN = {"dashboard": (800, 480), "gallery": (960, 600), "quotes": (432, 768)}
 
@@ -66,7 +66,7 @@ if __name__ == "__main__":
     assert a.backend == "cpu"
     r = Runner(a.platform, a.device, a.backend)
     r.install()
-    dest = ART / "presentations" / a.platform
+    dest = CAPTURES / "presentations" / a.platform
     dest.mkdir(parents=True, exist_ok=True)
     for scene in a.states or DESIGN:
         print(scene, flush=True)

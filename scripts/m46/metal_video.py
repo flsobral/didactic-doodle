@@ -9,7 +9,7 @@ import sys
 import time
 import numpy as np
 from PIL import Image
-from smoke import ART, PKG, Runner, run
+from smoke import CAPTURES, PKG, Runner, run
 
 r = Runner("ios", sys.argv[1], "metal")
 r.install()
@@ -28,7 +28,7 @@ with subprocess.Popen(["xcrun", "simctl", "io", r.device, "recordVideo", "--forc
         anchor = time.monotonic()
         time.sleep(1)
         start = time.monotonic()
-        r.sim("launch", PKG, "-scene", "quotes", "-state", "quotes-list", "-orientation", "portrait")
+        r.sim("launch", PKG, "-scene", "quotes", "-state", "quotes-list")
         launch_return = time.monotonic() - start
         time.sleep(6)
     finally:
@@ -45,7 +45,7 @@ raw = run("ffmpeg", "-v", "error", "-threads", "2", "-i", path, "-vf", "scale=12
           "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-")
 frames = np.frombuffer(raw, np.uint8).reshape((-1, 260, 120, 3))
 assert len(frames) == len(pts["frames"])
-reference = np.array(Image.open(ART / "ios-metal/quotes-list.png").convert("RGB").resize((120, 260)))
+reference = np.array(Image.open(CAPTURES / "ios-metal/quotes-list.png").convert("RGB").resize((120, 260)))
 first = float(pts["frames"][0]["best_effort_timestamp_time"])
 samples = []
 for frame, meta in zip(frames, pts["frames"]):
@@ -57,4 +57,4 @@ for frame, meta in zip(frames, pts["frames"]):
 matched = next(t for t, error, std in samples if t > 0 and error < 5 and std > 22)
 print(runtime, launch_return, matched)
 result = dict(runtime=runtime, simctl_return_s=launch_return, matched_s=matched, samples=samples)
-(ART / "startup/ios-metal/video.json").write_text(json.dumps(result, indent=2) + "\n")
+(CAPTURES / "startup/ios-metal/video.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -4,16 +4,16 @@
 import re
 import sys
 import time
-from smoke import ART, PKG, Runner
+from smoke import CAPTURES, PKG, Runner
 
 r = Runner("android", sys.argv[1], "cpu")
-r.out = ART / "lifecycle" / "stress"
+r.out = CAPTURES / "lifecycle" / "stress"
 r.out.mkdir(exist_ok=True, parents=True)
 r.install()
 r.stop()
 r.clear("showcase.log")
 r.rotate(False)
-r.launch("selector")
+r.launch("selector", orientation="free")
 assert r.size == (1080, 2209)
 time.sleep(.8)
 pid = r.adb("shell", "pidof", PKG)

@@ -7,7 +7,7 @@ import subprocess
 import time
 from PIL import Image
 import numpy as np
-from smoke import ART, PKG, Runner, arguments
+from smoke import CAPTURES, PKG, Runner, arguments
 
 
 def reduced(frame):
@@ -19,10 +19,9 @@ def measure(r, reference, trial):
     r.clear("runtime.txt")
     time.sleep(1)
     args = (["adb", "-s", r.device, "shell", "am", "start", "-W", "-n",
-             PKG + "/.ShowcaseActivity", "--es", "scene", "gallery", "--es", "state", "gallery-0",
-             "--es", "orientation", "landscape"]
+             PKG + "/.ShowcaseActivity", "--es", "scene", "gallery", "--es", "state", "gallery-0"]
             if r.android else ["xcrun", "simctl", "launch", r.device, PKG, "-scene", "gallery",
-                               "-state", "gallery-0", "-orientation", "landscape"])
+                               "-state", "gallery-0"])
     samples = []
     start = time.monotonic()
     with subprocess.Popen(args, stdout=subprocess.PIPE) as launch:
@@ -50,10 +49,10 @@ def measure(r, reference, trial):
 if __name__ == "__main__":
     a = arguments()
     runner = Runner(a.platform, a.device, a.backend)
-    runner.out = ART / "startup" / f"{a.platform}-{a.backend}"
+    runner.out = CAPTURES / "startup" / f"{a.platform}-{a.backend}"
     runner.out.mkdir(parents=True, exist_ok=True)
     runner.install()
-    ref = reduced(Image.open(ART / f"{a.platform}-cpu/gallery-0.png"))
+    ref = reduced(Image.open(CAPTURES / f"{a.platform}-cpu/gallery-0.png"))
     trials = [measure(runner, ref, n) for n in range(3)]
     (runner.out / "observations.json").write_text(json.dumps(trials, indent=2) + "\n")
     runner.stop()

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 """Drive a disposable native runner from the repository root."""
 import argparse
+import os
 from io import BytesIO
 from pathlib import Path
 import subprocess
@@ -11,6 +12,7 @@ import numpy as np
 
 PKG = "com.amalgam.mdb.showcase"
 ART = Path("artifacts/mdb-m4.6-mobile-showcase")
+CAPTURES = ART / "orientation-refinement"
 STATES = """quotes-list quotes-coffee-open quotes-coffee-mid quotes-cocoa-open
 quotes-corn-open quotes-soybeans-open dashboard-0 dashboard-33 dashboard-red
 dashboard-paused dashboard-reset-paused gallery-0 gallery-0.5 gallery-1 gallery-1.5
@@ -30,9 +32,9 @@ class Runner:
         self.android = platform == "android"
         self.device = device
         self.backend = backend
-        self.out = ART / f"{platform}-{backend}"
+        self.out = CAPTURES / f"{platform}-{backend}"
         self.out.mkdir(parents=True, exist_ok=True)
-        self.build = Path(f"build/m46/{platform}-{backend}-skia")
+        self.build = Path(os.environ.get("MDB_M46_OUTPUT_ROOT", "build/m46")) / f"{platform}-{backend}-skia"
 
     def adb(self, *args, **kwargs):
         return run("adb", "-s", self.device, *args, **kwargs)
@@ -70,12 +72,13 @@ class Runner:
         else:
             self.sim("terminate", PKG, check=False)
 
-    def launch(self, scene, state=None, movie=False, landscape=None, fixed=False):
+    def launch(self, scene, state=None, movie=False, orientation=None):
         self.stop()
-        if landscape is None:
-            landscape = scene in ("dashboard", "gallery")
+        landscape = scene in ("dashboard", "gallery") if not orientation else orientation == "landscape"
         self.clear("runtime.txt")
-        opts = {"scene": scene}
+        opts = {} if scene == "selector" else {"scene": scene}
+        if orientation:
+            opts["orientation"] = orientation
         if state:
             opts["state"] = state
         if movie:
@@ -84,12 +87,9 @@ class Runner:
             self.clear("showcase.log")
         start = time.monotonic()
         if self.android:
-            if state or movie or fixed:
-                opts["orientation"] = "landscape" if landscape else "portrait"
             args = [v for k, val in opts.items() for v in ("--es", k, val)]
             self.adb("shell", "am", "start", "-W", "-n", PKG + "/.ShowcaseActivity", *args)
         else:
-            opts["orientation"] = "landscape" if landscape else "portrait"
             args = [v for k, val in opts.items() for v in ("-" + k, val)]
             self.sim("launch", PKG, *args)
         while time.monotonic() - start < 60:
@@ -98,7 +98,7 @@ class Runner:
                 backend, renderer, actual, w, h, *_ = text.split()
                 assert backend == self.backend and actual == scene and "skia" in renderer.lower(), text
                 self.size = int(w), int(h)
-                if self.android and (self.size[0] > self.size[1]) != landscape:
+                if orientation != "free" and self.android and (self.size[0] > self.size[1]) != landscape:
                     time.sleep(.2)
                     continue
                 self.runtime = text
@@ -122,13 +122,14 @@ class Runner:
         with (self.out / "runtime.tsv").open("w") as log:
             for state in states:
                 scene = state.split("-")[0]
-                self.launch(scene, state if scene != "selector" else None, fixed=True)
+                self.launch(scene, state if scene != "selector" else None)
                 time.sleep(.45)
                 for _ in range(8):
                     screen = self.screenshot(state)
                     elapsed = time.monotonic() - self.start
                     pixels = np.array(screen.resize((96, 96)), dtype=float)[12:84, 6:90]
-                    if pixels.std(axis=(0, 1)).max() > 22:
+                    if ((screen.width > screen.height) == (scene in ("dashboard", "gallery"))
+                            and pixels.std(axis=(0, 1)).max() > 22):
                         break
                     time.sleep(.45)
                 else:

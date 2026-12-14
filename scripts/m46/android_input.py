@@ -4,10 +4,10 @@
 import re
 import sys
 import time
-from smoke import ART, PKG, Runner
+from smoke import CAPTURES, PKG, Runner
 
 r = Runner("android", sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "cpu")
-r.out = ART / "lifecycle" / ("android-" + r.backend)
+r.out = CAPTURES / "lifecycle" / ("android-" + r.backend)
 r.out.mkdir(exist_ok=True, parents=True)
 r.install()
 r.stop()
@@ -53,7 +53,7 @@ def back(pattern):
 
 
 r.rotate(False)
-r.launch("selector")
+r.launch("selector", orientation="free")
 time.sleep(.55)
 design = (432, 768)
 touch(215, 302, "tap quotes")

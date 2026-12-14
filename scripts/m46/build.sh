@@ -10,7 +10,7 @@ case "$platform-$backend" in
   *) echo "Unsupported showcase combination $platform + $backend" >&2; exit 2 ;;
 esac
 upper=$(echo "$backend" | tr '[:lower:]' '[:upper:]')
-out="$PWD/build/m46/$platform-$backend-skia"
+out="${MDB_M46_OUTPUT_ROOT:-$PWD/build/m46}/$platform-$backend-skia"
 mkdir -p "$out"
 deps=${MDB_M46_DEPS:-"$PWD/.cache/mdb-luna-m2"}
 (cd examples/mdb-m4.5/demos/assets && shasum -a 256 -c display.sha256)
