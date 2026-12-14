@@ -1,0 +1,11 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+  SPDX-License-Identifier: LGPL-2.1-only
+-->
+<resources>
+    <style name="ShowcaseThemeV31" parent="@style/ShowcaseThemeV26">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+    </style>
+
+    <style name="ShowcaseTheme" parent="@style/ShowcaseThemeV31" />
+</resources>

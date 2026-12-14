@@ -1,0 +1,15 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+  SPDX-License-Identifier: LGPL-2.1-only
+-->
+<resources>
+    <style name="ShowcaseThemeBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="ShowcaseTheme" parent="@style/ShowcaseThemeBase" />
+</resources>

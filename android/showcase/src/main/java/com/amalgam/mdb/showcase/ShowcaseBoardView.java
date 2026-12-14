@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LGPL-2.1-only */
 package com.amalgam.mdb.showcase;
 
-import android.content.Context;
+import android.graphics.Color;
 import android.graphics.SurfaceTexture;
 import android.view.MotionEvent;
 import android.view.Surface;
@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 
 /** Reusable Android host view for the Showcase's native Board backend. */
 final class ShowcaseBoardView extends FrameLayout implements TextureView.SurfaceTextureListener {
+    private ShowcaseActivity hostActivity;
     private final TextureView renderingSurface;
     private Surface nativeSurface;
     private long showcaseHandle;
@@ -19,9 +20,12 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
     private android.content.res.AssetManager assets;
     private String filesDirectory;
 
-    ShowcaseBoardView(Context context) {
-        super(context);
-        renderingSurface = new TextureView(context);
+    ShowcaseBoardView(ShowcaseActivity activity) {
+        super(activity);
+        hostActivity = activity;
+        setBackgroundColor(Color.BLACK);
+        renderingSurface = new TextureView(activity);
+        renderingSurface.setOpaque(true);
         renderingSurface.setSurfaceTextureListener(this);
         renderingSurface.setOnTouchListener((view, event) -> onPointerEvent(event));
         addView(renderingSurface, new FrameLayout.LayoutParams(-1, -1));
@@ -39,7 +43,8 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
     private void attachSurface(SurfaceTexture texture, int width, int height) {
         if (released || surfaceAttached || showcaseHandle == 0 || width <= 0 || height <= 0) return;
         nativeSurface = new Surface(texture);
-        surfaceAttached = nativeAttach(showcaseHandle, nativeSurface, width, height, assets, filesDirectory);
+        surfaceAttached = hostActivity != null && nativeAttach(showcaseHandle, nativeSurface,
+                width, height, assets, filesDirectory, hostActivity);
         if (!surfaceAttached) {
             nativeSurface.release();
             nativeSurface = null;
@@ -57,6 +62,7 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
         released = true;
         detachSurface();
         showcaseHandle = 0;
+        hostActivity = null;
         assets = null;
         filesDirectory = null;
     }
@@ -112,7 +118,8 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
     @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) { }
 
     private static native boolean nativeAttach(long showcaseHandle, Surface surface,
-            int width, int height, android.content.res.AssetManager assets, String directory);
+            int width, int height, android.content.res.AssetManager assets, String directory,
+            ShowcaseActivity activity);
     private static native void nativeDetach(long showcaseHandle);
     private static native void nativeResize(long showcaseHandle);
     private static native void nativePostPointer(long showcaseHandle, int action, int pointerId, float x, float y);

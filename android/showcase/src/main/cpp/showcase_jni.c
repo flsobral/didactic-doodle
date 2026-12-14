@@ -23,7 +23,32 @@ typedef struct ShowcaseHost {
     int benchmark;
     int movie;
     uint64_t launch_ns;
+    JavaVM *vm;
+    jmethodID orientation_method;
+    jobject orientation_target;
 } ShowcaseHost;
+
+static void showcase_jni_orientation_changed(void *user_data, int landscape) {
+    ShowcaseHost *host = (ShowcaseHost *)user_data;
+    JNIEnv *env = NULL;
+    int attached = 0;
+    if (!host || !host->orientation_target) return;
+    jint status = (*host->vm)->GetEnv(host->vm, (void **)&env, JNI_VERSION_1_6);
+    if (status == JNI_EDETACHED) {
+        if ((*host->vm)->AttachCurrentThread(host->vm, &env, NULL) != JNI_OK) return;
+        attached = 1;
+    } else if (status != JNI_OK) {
+        return;
+    }
+    (*env)->CallVoidMethod(env, host->orientation_target, host->orientation_method,
+            landscape ? JNI_TRUE : JNI_FALSE);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+        MDB_LOG_ERROR("failed to dispatch scene orientation to the Android host");
+    }
+    if (attached) (*host->vm)->DetachCurrentThread(host->vm);
+}
 
 static char *showcase_jni_copy(JNIEnv *env, jstring value) {
     const char *utf;
@@ -43,11 +68,17 @@ static ShowcaseHost *showcase_host(jlong handle) {
     return (ShowcaseHost *)(intptr_t)handle;
 }
 
-static void showcase_host_detach(ShowcaseHost *host) {
-    if (!host || !host->backend) return;
-    showcase_detach(host->showcase);
-    board_backend_destroy(host->backend);
-    host->backend = NULL;
+static void showcase_host_detach(JNIEnv *env, ShowcaseHost *host) {
+    if (!host) return;
+    if (host->backend) {
+        showcase_detach(host->showcase);
+        board_backend_destroy(host->backend);
+        host->backend = NULL;
+    }
+    if (host->orientation_target) {
+        (*env)->DeleteGlobalRef(env, host->orientation_target);
+        host->orientation_target = NULL;
+    }
 }
 
 static uint8_t *showcase_asset_read(void *user_data, const char *name, uint64_t *length) {
@@ -88,9 +119,13 @@ Java_com_amalgam_mdb_showcase_ShowcaseActivity_nativeCreateShowcase(
     JNIEnv *env, jclass type, jstring scene, jstring state, jboolean benchmark,
     jboolean movie) {
     ShowcaseHost *host;
-    (void)type;
     host = (ShowcaseHost *)calloc(1, sizeof(*host));
     if (!host) return 0;
+    host->orientation_method = (*env)->GetMethodID(env, type, "dispatchNativeSceneOrientation", "(Z)V");
+    if (!host->orientation_method || (*env)->GetJavaVM(env, &host->vm) != JNI_OK) {
+        free(host);
+        return 0;
+    }
     host->scene = showcase_jni_copy(env, scene);
     host->state = showcase_jni_copy(env, state);
     host->benchmark = benchmark == JNI_TRUE;
@@ -108,9 +143,19 @@ Java_com_amalgam_mdb_showcase_ShowcaseActivity_nativeCreateShowcase(
 }
 
 JNIEXPORT jboolean JNICALL
+Java_com_amalgam_mdb_showcase_ShowcaseActivity_nativePrefersLandscape(
+    JNIEnv *env, jclass type, jlong handle) {
+    ShowcaseHost *host = showcase_host(handle);
+    (void)env;
+    (void)type;
+    if (!host || !host->showcase) return JNI_FALSE;
+    return showcase_prefers_landscape(host->showcase, host->scene) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
 Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
     JNIEnv *env, jclass type, jlong handle, jobject surface, jint width,
-    jint height, jobject java_assets, jstring directory) {
+    jint height, jobject java_assets, jstring directory, jobject activity) {
     ShowcaseHost *host = showcase_host(handle);
     AAssetManager *assets;
     ANativeWindow *window;
@@ -121,7 +166,7 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
     BoardResult result;
     (void)type;
     if (!host || host->backend || !surface || width <= 0 || height <= 0 ||
-        !java_assets || !directory) return JNI_FALSE;
+        !java_assets || !directory || !activity) return JNI_FALSE;
     assets = AAssetManager_fromJava(env, java_assets);
     window = ANativeWindow_fromSurface(env, surface);
     if (!assets || !window) {
@@ -144,17 +189,23 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
         MDB_LOG_ERROR("board_backend_create failed: %d", (int)result);
         return JNI_FALSE;
     }
+    host->orientation_target = (*env)->NewGlobalRef(env, activity);
+    if (!host->orientation_target) {
+        board_backend_destroy(backend);
+        ANativeWindow_release(window);
+        return JNI_FALSE;
+    }
     host->backend = backend;
     result = board_android_attach_window(backend, window);
     /* attach_window takes ownership before attempting resize, even on error. */
     if (result != BOARD_OK) {
         MDB_LOG_ERROR("board_android_attach_window failed: %d", (int)result);
-        showcase_host_detach(host);
+        showcase_host_detach(env, host);
         return JNI_FALSE;
     }
     directory_utf = (*env)->GetStringUTFChars(env, directory, NULL);
     if (!directory_utf) {
-        showcase_host_detach(host);
+        showcase_host_detach(env, host);
         return JNI_FALSE;
     }
     memset(&options, 0, sizeof(options));
@@ -166,6 +217,8 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
     options.launch_ns = host->launch_ns;
     options.assets = assets;
     options.read = showcase_asset_read;
+    options.orientation_user = host;
+    options.orientation_changed = showcase_jni_orientation_changed;
 #if MDB_ANDROID_OPENGL
     const MagicBackend magic_backend = MAGIC_BACKEND_OPENGL;
 #elif MDB_ANDROID_VULKAN
@@ -177,7 +230,7 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
     (*env)->ReleaseStringUTFChars(env, directory, directory_utf);
     if (!attached) {
         MDB_LOG_ERROR("showcase_attach failed");
-        showcase_host_detach(host);
+        showcase_host_detach(env, host);
         return JNI_FALSE;
     }
     return JNI_TRUE;
@@ -186,9 +239,8 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeAttach(
 JNIEXPORT void JNICALL
 Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeDetach(
     JNIEnv *env, jclass type, jlong handle) {
-    (void)env;
     (void)type;
-    showcase_host_detach(showcase_host(handle));
+    showcase_host_detach(env, showcase_host(handle));
 }
 
 JNIEXPORT void JNICALL
@@ -253,10 +305,9 @@ JNIEXPORT void JNICALL
 Java_com_amalgam_mdb_showcase_ShowcaseActivity_nativeDestroyShowcase(
     JNIEnv *env, jclass type, jlong handle) {
     ShowcaseHost *host = showcase_host(handle);
-    (void)env;
     (void)type;
     if (!host) return;
-    showcase_host_detach(host);
+    showcase_host_detach(env, host);
     showcase_destroy(host->showcase);
     free(host->scene);
     free(host->state);

@@ -1,0 +1,11 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Amalgam Solucoes em TI Ltda.
+  SPDX-License-Identifier: LGPL-2.1-only
+-->
+<resources>
+    <style name="ShowcaseThemeV26" parent="@style/ShowcaseThemeBase">
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="ShowcaseTheme" parent="@style/ShowcaseThemeV26" />
+</resources>
