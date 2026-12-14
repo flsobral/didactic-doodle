@@ -32,3 +32,5 @@ jobs:
           yes | sdkmanager --licenses >/dev/null
       - name: Build API 24 static consumer and APK
         run: bash scripts/test-android-api24.sh
+      - name: Build the native showcase against the same cached CPU dependencies
+        run: bash scripts/m46/build.sh android cpu

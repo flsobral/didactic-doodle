@@ -23,3 +23,12 @@ jobs:
         run: bash scripts/test-ios-static-consumer.sh ios-arm64
       - name: Build and link arm64 simulator consumer
         run: bash scripts/test-ios-static-consumer.sh ios-simulator-arm64
+      - name: Build native showcase bundles with the static consumer dependencies
+        run: |
+          for target in ios device; do
+            platform=ios-simulator
+            if [ "$target" = device ]; then platform=ios; fi
+            M46_IOS_PNG="$PWD/deps/totalcross-depot-tools/libpng/local/$platform/arm64" \
+            M46_IOS_ZLIB="$PWD/deps/totalcross-depot-tools/zlib-ng/local/$platform/arm64" \
+              bash scripts/m46/build.sh "$target" cpu
+          done
