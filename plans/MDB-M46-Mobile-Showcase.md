@@ -18,7 +18,10 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 - [x] (2026-12-14 00:52Z) fb8a641 added optional font loading. All 14 desktop CTest cases passed. Reference captures under artifacts/mdb-m4.6-mobile-showcase/reference show all six backends. Android debug metadata was API 24/36 arm64. Clean installed-package consumers linked for Android 24, simulator 14.0 and device 13.0. No signed device launch.
 - [x] (2026-12-14 00:54Z) c5a013f guarded the Android callback lifetime. API 36 reference stayed live over 20 rotation requests. edef5c6 added the high-effort benchmark collector. Six synthetic tests passed.
 - [x] (2026-12-14 00:56Z) 55c5d12 integrated foundation. Both fixtures passed. All 21 static C states and 21 SDL input and resize captures equaled approved desktop images. Both consumers rejected eight malformed files, cross-scene state and zero frame count. Started concurrent gpt-6-luna xhigh workers android (android/showcase and android/settings.gradle) and ios (examples/mdb-m4.6/ios) after the 21 static comparisons passed.
-- [ ] Integrate both CPU hosts, review visuals, lifecycle, touch and resource recovery.
+- [x] (2026-12-14 01:00Z) Supervisor integrated c746b2e mobile lifetime and measurement harness, 1f88d04 iOS and 4971008 Android. d663749 enforces native Release. 5772ee0 isolates builds. 56091e4 replays Java and 23c8ee3 drives mobile tests. All three Apple backends linked simulator and unsigned device applications.
+- [x] (2026-12-14 01:10Z) iOS CPU ran 15 Release launches, recorded three movies plus the loop and matched all 20 Gallery pause and resume clocks. XCTest required stabilization after rotation. Check the app trace as well as XCTest outcomes.
+- [x] (2026-12-14 01:13Z) Supervisor approved CPU artwork after inspecting the selector and all 21 states per platform, desktop C and three source concepts. Proceeded to Android accelerated builds. No application scene changes for acceleration.
+- [x] (2026-12-14 01:16Z) 140f824 guards rotation and rejects unexpected benchmark aspect. Android CPU completed native touch, Back, 20 rotation and Home cycles and teardown. PSS grew from 82089 to 119253 KiB. Investigate with an extended run.
 - [ ] Exercise accelerated paths, startup, benchmarks and available hardware.
 - [ ] Reconcile evidence, portability, installation guide and Editorial Report.
 
@@ -28,7 +31,11 @@ The Android TextureView host has no touch forwarding. Board's iOS view already p
 
 The first API 36 reference launch overlapped the simulator cold boot and exited during an Activity relaunch. The repeated isolated boot completed in 19 s versus 133 s concurrently. All six reference scenes rendered. Metal was visible at both 4 and 16 seconds. No cause was established for the earlier blank capture. Code review found an independently unsafe pending Choreographer pointer. One installed message validator accepts the platform-qualified c5a013f title and the older depot validator rejects its comma. History is immutable here. Use single scopes subsequently.
 
+The initial Android timing series had all Quotes frames in landscape. Discard the entire pilot (local build/android-pilot). Rotation preferences can revert during force-stop and the launcher can force portrait even with a valid lock. Check both the lock and the resulting frame geometry. The first iOS input trace showed how a rotation animation can swallow an XCTest tap.
+
 ## Decision Log
+
+- Decision: Treat the six native combinations as distinct runtime checks. Use CPU as the common primary benchmark and use additional accelerated runs for visual and startup observations. Record videos separately through an opt-in CPU readback. Rationale: both virtual runners support the same C scenes and CPU contract. Screen recording and virtual GPU scheduling would confound the measurements. Date/Author: 2026-12-13 supervisor.
 
 - Decision: Use disjoint ownership and a single integration index. Rationale: preserve the modified original checkout and coordinate shared build targets. Date/Author: 2026-12-13 supervisor.
 - Decision: Use the M2 depot logical-commits and validate-headers workflows with scripts/check_copyright.py and the repository LGPL tags. Rationale: this repository has no depot MIT validator or local message validator. Use the installed depot commit checker. Date/Author: 2026-12-13 supervisor.
@@ -65,6 +72,20 @@ Use macOS arm64, Java 17, Xcode 27.2, NDK 28.2.13676358 and Android SDK 36. Set 
     do
       MDB_BUILD_ONLY=1 bash scripts/test-$p-skia.sh
     done
+
+For new builds set MDB_M46_DEPS to the absolute M2 cache directory. Use the following from the repository root with disposable runner identifiers. Run one virtual device at a time.
+
+    for b in cpu opengl vulkan; do bash scripts/m46/build.sh android "$b"; done
+    for b in cpu opengl metal; do
+      bash scripts/m46/build.sh ios "$b"
+      bash scripts/m46/build.sh device "$b"
+    done
+    python3 scripts/m46/test_benchmark.py
+    python3 scripts/m46/smoke.py android "$ANDROID_SERIAL" cpu
+    python3 scripts/m46/android_input.py "$ANDROID_SERIAL"
+    python3 scripts/m46/smoke.py ios "$sim" cpu
+    bash scripts/m46/ui.sh "$sim" test
+    python3 scripts/m46/report.py
 
 The reference artifacts remain under build/android/native-<backend>-skia and build/ios/native-<backend>-skia. Install separately with adb install -r and xcrun simctl install. Launch com.amalgam.magicdoodleboard.demo on a disposable runner. Confirm the native controls and colored canvas. Keep new builds under build/m46/<platform>-<backend>-skia and evidence under artifacts/mdb-m4.6-mobile-showcase.
 
