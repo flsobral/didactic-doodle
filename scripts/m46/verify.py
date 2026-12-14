@@ -8,7 +8,7 @@ from smoke import ART, KEY, STATES
 from ios_input import verify
 
 lifecycle = ART / "lifecycle"
-for test, name in [("Lifecycle", "repeat"), ("Transitions", "transitions"), ("Scenes", "touch")]:
+for test, name in [("Lifecycle", "repeat"), ("PublishedTransitions", "transitions"), ("Scenes", "touch")]:
     verify(test, (lifecycle / f"ios-{name}.log").read_text())
 
 for file in ["android-cpu/events.log", "stress/stress.log", "ios-repeat.log"]:

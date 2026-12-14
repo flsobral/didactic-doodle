@@ -61,6 +61,5 @@ if __name__ == "__main__":
             assert any(line.split()[:4] == [state, profile.split("-")[1], "Skia", state.split("-")[0]]
                        for line in lines), state
         results = {state: measure(profile, state, state) for state in STATES}
-        if (folder / "navigation/selector-after-gallery.png").exists():
-            results["returned"] = measure(profile, "navigation/selector-after-gallery", "selector")
+        results["returned"] = measure(profile, "navigation/selector-after-gallery", "selector")
         (folder / "pixels.json").write_text(json.dumps(results, indent=2) + "\n")
