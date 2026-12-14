@@ -1,0 +1,410 @@
+{
+  "old-dashboard-33": {
+    "runs": [
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.269271,
+          "p95": 5.559875,
+          "p99": 6.10225,
+          "mad": 0.23687550000000002,
+          "outliers": 108
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.778458,
+          "p95": 8.913125,
+          "p99": 9.976375,
+          "mad": 0.5086045000000001,
+          "outliers": 94
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.1842914999999996,
+          "p95": 5.35225,
+          "p99": 6.39025,
+          "mad": 0.14839599999999953,
+          "outliers": 88
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.5797499999999998,
+          "p95": 8.6615,
+          "p99": 9.420666,
+          "mad": 0.26124999999999976,
+          "outliers": 88
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.1370415,
+          "p95": 5.469542,
+          "p99": 6.051375,
+          "mad": 0.09697850000000008,
+          "outliers": 72
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.4945625,
+          "p95": 8.44975,
+          "p99": 9.3705,
+          "mad": 0.16468749999999988,
+          "outliers": 78
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.216958,
+          "p95": 5.651083,
+          "p99": 6.088208,
+          "mad": 0.21237450000000013,
+          "outliers": 107
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.6803334999999997,
+          "p95": 8.912,
+          "p99": 9.477,
+          "mad": 0.42158399999999974,
+          "outliers": 103
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.3346665,
+          "p95": 5.503167,
+          "p99": 6.172292,
+          "mad": 0.36512500000000003,
+          "outliers": 126
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.072312500000001,
+          "p95": 8.864625,
+          "p99": 9.461166,
+          "mad": 0.8355835000000007,
+          "outliers": 95
+        }
+      }
+    ],
+    "calls_per_frame": 1.0,
+    "per_frame": {
+      "points": 63.0,
+      "temporary_ns": 143.43,
+      "transfer_ns": 635.65,
+      "conversion_ns": 57.83,
+      "submission_ns": 88814.64
+    }
+  },
+  "current-dashboard-33": {
+    "runs": [
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.0685835,
+          "p95": 4.976666,
+          "p99": 5.500333,
+          "mad": 0.31989599999999985,
+          "outliers": 122
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.614688,
+          "p95": 8.700042,
+          "p99": 10.15575,
+          "mad": 0.6349380000000002,
+          "outliers": 113
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.4194995,
+          "p95": 4.926625,
+          "p99": 5.689209,
+          "mad": 0.6686245000000002,
+          "outliers": 50
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.3619795,
+          "p95": 8.331083,
+          "p99": 9.606042,
+          "mad": 1.2836045000000003,
+          "outliers": 25
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 1.8119585,
+          "p95": 2.129292,
+          "p99": 2.285625,
+          "mad": 0.05372900000000003,
+          "outliers": 47
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.183167,
+          "p95": 3.580125,
+          "p99": 3.734333,
+          "mad": 0.12716650000000018,
+          "outliers": 18
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.171646,
+          "p95": 5.082125,
+          "p99": 5.667541,
+          "mad": 0.4671869999999999,
+          "outliers": 118
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 3.8904585000000003,
+          "p95": 8.644834,
+          "p99": 9.895458,
+          "mad": 0.9194585000000002,
+          "outliers": 98
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.8304375,
+          "p95": 5.2845,
+          "p99": 5.804417,
+          "mad": 1.1589170000000002,
+          "outliers": 0
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.6473955,
+          "p95": 9.412834,
+          "p99": 10.128,
+          "mad": 2.1173954999999998,
+          "outliers": 0
+        }
+      }
+    ],
+    "calls_per_frame": 2.0,
+    "per_frame": {
+      "points": 725.0,
+      "temporary_ns": 962.15,
+      "transfer_ns": 1730.99,
+      "conversion_ns": 156.76,
+      "submission_ns": 192107.94
+    }
+  },
+  "old-gallery-0": {
+    "runs": [
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.345729,
+          "p95": 5.475125,
+          "p99": 6.05325,
+          "mad": 0.13879149999999996,
+          "outliers": 82
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.2198125,
+          "p95": 10.099917,
+          "p99": 10.297875,
+          "mad": 0.25408299999999984,
+          "outliers": 73
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.3954375,
+          "p95": 5.203625,
+          "p99": 5.660084,
+          "mad": 0.16356199999999999,
+          "outliers": 68
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.377229,
+          "p95": 9.758417,
+          "p99": 10.175959,
+          "mad": 0.2936449999999997,
+          "outliers": 62
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.2996464999999997,
+          "p95": 5.272042,
+          "p99": 5.8655,
+          "mad": 0.07937499999999997,
+          "outliers": 61
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.1686250000000005,
+          "p95": 9.948292,
+          "p99": 12.937791,
+          "mad": 0.15147900000000014,
+          "outliers": 67
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.2814795,
+          "p95": 5.512292,
+          "p99": 6.244542,
+          "mad": 0.09102100000000002,
+          "outliers": 69
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.2146045,
+          "p95": 10.056875,
+          "p99": 10.393917,
+          "mad": 0.21275000000000022,
+          "outliers": 78
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 2.363479,
+          "p95": 5.487875,
+          "p99": 6.128958,
+          "mad": 0.16141649999999985,
+          "outliers": 73
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 4.3924165,
+          "p95": 10.002042,
+          "p99": 10.281833,
+          "mad": 0.3542290000000001,
+          "outliers": 68
+        }
+      }
+    ],
+    "calls_per_frame": 2.0,
+    "per_frame": {
+      "points": 6.0,
+      "temporary_ns": 227.51,
+      "transfer_ns": 2911.1,
+      "conversion_ns": 55.31,
+      "submission_ns": 31473.41
+    }
+  },
+  "current-gallery-0": {
+    "runs": [
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.472229,
+          "p95": 4.247084,
+          "p99": 5.355,
+          "mad": 0.10354200000000002,
+          "outliers": 46
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.3096875,
+          "p95": 6.281416,
+          "p99": 7.561792,
+          "mad": 0.16622899999999996,
+          "outliers": 39
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.4687919999999997,
+          "p95": 4.422958,
+          "p99": 5.159208,
+          "mad": 0.09868799999999966,
+          "outliers": 47
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.3602295,
+          "p95": 6.607084,
+          "p99": 7.717834,
+          "mad": 0.16641749999999966,
+          "outliers": 38
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.4632705,
+          "p95": 4.444083,
+          "p99": 5.137833,
+          "mad": 0.10997849999999998,
+          "outliers": 54
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.4005415,
+          "p95": 6.649625,
+          "p99": 7.105334,
+          "mad": 0.1670415000000003,
+          "outliers": 46
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.4225835,
+          "p95": 4.550583,
+          "p99": 5.119667,
+          "mad": 0.08368750000000014,
+          "outliers": 63
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.2757505,
+          "p95": 6.805,
+          "p99": 7.40675,
+          "mad": 0.1330420000000001,
+          "outliers": 58
+        }
+      },
+      {
+        "draw_ms": {
+          "samples": 300,
+          "median": 3.6740205,
+          "p95": 4.529583,
+          "p99": 5.250875,
+          "mad": 0.22120800000000007,
+          "outliers": 23
+        },
+        "including_present_ms": {
+          "samples": 300,
+          "median": 5.6457705,
+          "p95": 6.9615,
+          "p99": 8.787291,
+          "mad": 0.3469584999999995,
+          "outliers": 22
+        }
+      }
+    ],
+    "calls_per_frame": 24.0,
+    "per_frame": {
+      "points": 1314.0,
+      "temporary_ns": 4924.93,
+      "transfer_ns": 9216.5,
+      "conversion_ns": 685.17,
+      "submission_ns": 1246765.39
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "run": "gallery-run-03",
+  "csv": "gallery-run-03.csv",
+  "summary": {
+    "frames": 360,
+    "discarded_warmup_frames": 60,
+    "measured_frames": 300,
+    "refresh_hz": 60,
+    "frame_budget_ns": 16666666.666666666,
+    "dimensions": {
+      "width": 2250,
+      "height": 1146
+    },
+    "metrics": {
+      "update_ns": {
+        "samples": 300,
+        "median": 0.0,
+        "p95": 1000.0,
+        "p99": 1000.0,
+        "mad": 0.0,
+        "outliers": 121
+      },
+      "acquire_ns": {
+        "samples": 300,
+        "median": 264000.0,
+        "p95": 436000.0,
+        "p99": 546000.0,
+        "mad": 28000.0,
+        "outliers": 38
+      },
+      "draw_ns": {
+        "samples": 300,
+        "median": 3081000.0,
+        "p95": 3416000.0,
+        "p99": 3587000.0,
+        "mad": 96500.0,
+        "outliers": 25
+      },
+      "present_ns": {
+        "samples": 300,
+        "median": 253000.0,
+        "p95": 312000.0,
+        "p99": 358000.0,
+        "mad": 18000.0,
+        "outliers": 19
+      },
+      "interval_ns": {
+        "samples": 300,
+        "median": 16666000.0,
+        "p95": 16694000.0,
+        "p99": 16712000.0,
+        "mad": 7000.0,
+        "outliers": 43,
+        "delayed_frames": 146,
+        "frame_budget_ns": 16666666.666666666
+      },
+      "cpu_ns": {
+        "samples": 300,
+        "median": 6532000.0,
+        "p95": 7216000.0,
+        "p99": 7811000.0,
+        "mad": 214000.0,
+        "outliers": 18
+      },
+      "rss_bytes": {
+        "samples": 300,
+        "median": 233799680.0,
+        "p95": 233799680.0,
+        "p99": 233799680.0,
+        "mad": 0.0,
+        "outliers": 0
+      },
+      "blocks": {
+        "samples": 300,
+        "median": 30704.0,
+        "p95": 30810.0,
+        "p99": 30810.0,
+        "mad": 73.5,
+        "outliers": 60
+      },
+      "live_bytes": {
+        "samples": 300,
+        "median": 27144960.0,
+        "p95": 27152896.0,
+        "p99": 27152896.0,
+        "mad": 4216.0,
+        "outliers": 60
+      },
+      "startup_ns": {
+        "samples": 300,
+        "median": 191204000.0,
+        "p95": 191204000.0,
+        "p99": 191204000.0,
+        "mad": 0.0,
+        "outliers": 0
+      }
+    }
+  }
+}

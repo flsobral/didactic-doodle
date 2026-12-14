@@ -1,0 +1,1727 @@
+{
+  "dashboard": {
+    "runs": [
+      {
+        "run": "dashboard-run-01",
+        "csv": "dashboard-run-01.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 2000.0,
+              "mad": 0.0,
+              "outliers": 148
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 281500.0,
+              "p95": 454000.0,
+              "p99": 814000.0,
+              "mad": 36500.0,
+              "outliers": 28
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1836000.0,
+              "p95": 2983000.0,
+              "p99": 7485000.0,
+              "mad": 104500.0,
+              "outliers": 51
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 272500.0,
+              "p95": 374000.0,
+              "p99": 649000.0,
+              "mad": 24000.0,
+              "outliers": 26
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16667000.0,
+              "p95": 17074000.0,
+              "p99": 34646000.0,
+              "mad": 8500.0,
+              "outliers": 43,
+              "delayed_frames": 153,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5504500.0,
+              "p95": 8119000.0,
+              "p99": 10603000.0,
+              "mad": 331000.0,
+              "outliers": 48
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 233979904.0,
+              "p95": 233979904.0,
+              "p99": 233979904.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31905.0,
+              "p95": 32107.0,
+              "p99": 32107.0,
+              "mad": 173.5,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 29492848.0,
+              "p95": 29761472.0,
+              "p99": 29761472.0,
+              "mad": 267664.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 250705000.0,
+              "p95": 250705000.0,
+              "p99": 250705000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "dashboard-run-02",
+        "csv": "dashboard-run-02.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 1000.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 148
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 257000.0,
+              "p95": 375000.0,
+              "p99": 503000.0,
+              "mad": 24000.0,
+              "outliers": 35
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1766000.0,
+              "p95": 2138000.0,
+              "p99": 2547000.0,
+              "mad": 71500.0,
+              "outliers": 33
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 261500.0,
+              "p95": 320000.0,
+              "p99": 372000.0,
+              "mad": 21500.0,
+              "outliers": 14
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666500.0,
+              "p95": 16701000.0,
+              "p99": 17121000.0,
+              "mad": 8500.0,
+              "outliers": 40,
+              "delayed_frames": 150,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5165000.0,
+              "p95": 6051000.0,
+              "p99": 7609000.0,
+              "mad": 222500.0,
+              "outliers": 26
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 234078208.0,
+              "p95": 234078208.0,
+              "p99": 234078208.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31724.5,
+              "p95": 31925.0,
+              "p99": 31925.0,
+              "mad": 174.5,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 29497376.0,
+              "p95": 29765936.0,
+              "p99": 29765936.0,
+              "mad": 267600.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 126777000.0,
+              "p95": 126777000.0,
+              "p99": 126777000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "dashboard-run-03",
+        "csv": "dashboard-run-03.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 142
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 274000.0,
+              "p95": 392000.0,
+              "p99": 498000.0,
+              "mad": 30500.0,
+              "outliers": 29
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1816500.0,
+              "p95": 2239000.0,
+              "p99": 2554000.0,
+              "mad": 80500.0,
+              "outliers": 27
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 270500.0,
+              "p95": 332000.0,
+              "p99": 369000.0,
+              "mad": 25000.0,
+              "outliers": 6
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666000.0,
+              "p95": 16690000.0,
+              "p99": 16717000.0,
+              "mad": 8000.0,
+              "outliers": 27,
+              "delayed_frames": 145,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5284000.0,
+              "p95": 6142000.0,
+              "p99": 6641000.0,
+              "mad": 206500.0,
+              "outliers": 29
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 232423424.0,
+              "p95": 232701952.0,
+              "p99": 232701952.0,
+              "mad": 139264.0,
+              "outliers": 30
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31802.0,
+              "p95": 32004.0,
+              "p99": 32004.0,
+              "mad": 174.0,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 29510400.0,
+              "p95": 29779024.0,
+              "p99": 29779024.0,
+              "mad": 267664.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 197287000.0,
+              "p95": 197287000.0,
+              "p99": 197287000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "dashboard-run-04",
+        "csv": "dashboard-run-04.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 1000.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 127
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 255000.0,
+              "p95": 342000.0,
+              "p99": 453000.0,
+              "mad": 22000.0,
+              "outliers": 36
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1757500.0,
+              "p95": 2190000.0,
+              "p99": 2544000.0,
+              "mad": 56500.0,
+              "outliers": 53
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 266500.0,
+              "p95": 328000.0,
+              "p99": 414000.0,
+              "mad": 23500.0,
+              "outliers": 11
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666000.0,
+              "p95": 16704000.0,
+              "p99": 16750000.0,
+              "mad": 9500.0,
+              "outliers": 40,
+              "delayed_frames": 147,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5142500.0,
+              "p95": 6026000.0,
+              "p99": 7118000.0,
+              "mad": 170000.0,
+              "outliers": 36
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 231456768.0,
+              "p95": 232751104.0,
+              "p99": 232751104.0,
+              "mad": 0.0,
+              "outliers": 120
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 32009.0,
+              "p95": 32211.0,
+              "p99": 32211.0,
+              "mad": 173.5,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 29512080.0,
+              "p95": 29780704.0,
+              "p99": 29780704.0,
+              "mad": 267664.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 144074000.0,
+              "p95": 144074000.0,
+              "p99": 144074000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "dashboard-run-05",
+        "csv": "dashboard-run-05.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 1000.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 144
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 244000.0,
+              "p95": 328000.0,
+              "p99": 460000.0,
+              "mad": 11000.0,
+              "outliers": 49
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1736000.0,
+              "p95": 1966000.0,
+              "p99": 2230000.0,
+              "mad": 35500.0,
+              "outliers": 41
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 265000.0,
+              "p95": 308000.0,
+              "p99": 337000.0,
+              "mad": 19000.0,
+              "outliers": 5
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16667000.0,
+              "p95": 16688000.0,
+              "p99": 16704000.0,
+              "mad": 7000.0,
+              "outliers": 32,
+              "delayed_frames": 153,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5104500.0,
+              "p95": 5697000.0,
+              "p99": 6143000.0,
+              "mad": 141500.0,
+              "outliers": 18
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 234012672.0,
+              "p95": 234012672.0,
+              "p99": 234012672.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31927.0,
+              "p95": 32129.0,
+              "p99": 32129.0,
+              "mad": 174.0,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 29500736.0,
+              "p95": 29769360.0,
+              "p99": 29769360.0,
+              "mad": 267664.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 162029000.0,
+              "p95": 162029000.0,
+              "p99": 162029000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      }
+    ],
+    "across_runs": {
+      "refresh_hz": 60,
+      "metrics": {
+        "update_ns": {
+          "runs": 5,
+          "median_of_run_medians": 1000.0,
+          "min_run_median": 0.0,
+          "max_run_median": 1000.0,
+          "run_median_mad": 0.0
+        },
+        "acquire_ns": {
+          "runs": 5,
+          "median_of_run_medians": 257000.0,
+          "min_run_median": 244000.0,
+          "max_run_median": 281500.0,
+          "run_median_mad": 13000.0
+        },
+        "draw_ns": {
+          "runs": 5,
+          "median_of_run_medians": 1766000.0,
+          "min_run_median": 1736000.0,
+          "max_run_median": 1836000.0,
+          "run_median_mad": 30000.0
+        },
+        "present_ns": {
+          "runs": 5,
+          "median_of_run_medians": 266500.0,
+          "min_run_median": 261500.0,
+          "max_run_median": 272500.0,
+          "run_median_mad": 4000.0
+        },
+        "interval_ns": {
+          "runs": 5,
+          "median_of_run_medians": 16666500.0,
+          "min_run_median": 16666000.0,
+          "max_run_median": 16667000.0,
+          "run_median_mad": 500.0
+        },
+        "cpu_ns": {
+          "runs": 5,
+          "median_of_run_medians": 5165000.0,
+          "min_run_median": 5104500.0,
+          "max_run_median": 5504500.0,
+          "run_median_mad": 60500.0
+        },
+        "rss_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 233979904.0,
+          "min_run_median": 231456768.0,
+          "max_run_median": 234078208.0,
+          "run_median_mad": 98304.0
+        },
+        "blocks": {
+          "runs": 5,
+          "median_of_run_medians": 31905.0,
+          "min_run_median": 31724.5,
+          "max_run_median": 32009.0,
+          "run_median_mad": 103.0
+        },
+        "live_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 29500736.0,
+          "min_run_median": 29492848.0,
+          "max_run_median": 29512080.0,
+          "run_median_mad": 7888.0
+        },
+        "startup_ns": {
+          "runs": 5,
+          "median_of_run_medians": 162029000.0,
+          "min_run_median": 126777000.0,
+          "max_run_median": 250705000.0,
+          "run_median_mad": 35252000.0
+        }
+      },
+      "delayed_frames_total": 748
+    }
+  },
+  "gallery": {
+    "runs": [
+      {
+        "run": "gallery-run-01",
+        "csv": "gallery-run-01.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 116
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 279000.0,
+              "p95": 471000.0,
+              "p99": 646000.0,
+              "mad": 32000.0,
+              "outliers": 47
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 3141000.0,
+              "p95": 3747000.0,
+              "p99": 4082000.0,
+              "mad": 114000.0,
+              "outliers": 40
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 258500.0,
+              "p95": 330000.0,
+              "p99": 412000.0,
+              "mad": 18500.0,
+              "outliers": 29
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16668000.0,
+              "p95": 16691000.0,
+              "p99": 16710000.0,
+              "mad": 8000.0,
+              "outliers": 30,
+              "delayed_frames": 155,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 6705500.0,
+              "p95": 7941000.0,
+              "p99": 8792000.0,
+              "mad": 223500.0,
+              "outliers": 42
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 226918400.0,
+              "p95": 226918400.0,
+              "p99": 226918400.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30330.0,
+              "p95": 30465.0,
+              "p99": 30465.0,
+              "mad": 50.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 27119904.0,
+              "p95": 27130864.0,
+              "p99": 27130864.0,
+              "mad": 7368.0,
+              "outliers": 0
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 1192726000.0,
+              "p95": 1192726000.0,
+              "p99": 1192726000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "gallery-run-02",
+        "csv": "gallery-run-02.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 102
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 234000.0,
+              "p95": 374000.0,
+              "p99": 493000.0,
+              "mad": 7000.0,
+              "outliers": 84
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 2987000.0,
+              "p95": 3326000.0,
+              "p99": 3534000.0,
+              "mad": 77500.0,
+              "outliers": 31
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 238000.0,
+              "p95": 290000.0,
+              "p99": 322000.0,
+              "mad": 13000.0,
+              "outliers": 32
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16667000.0,
+              "p95": 16691000.0,
+              "p99": 16728000.0,
+              "mad": 7000.0,
+              "outliers": 36,
+              "delayed_frames": 152,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 6297500.0,
+              "p95": 6905000.0,
+              "p99": 7983000.0,
+              "mad": 173000.0,
+              "outliers": 20
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 245940224.0,
+              "p95": 245940224.0,
+              "p99": 245940224.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30771.5,
+              "p95": 30904.0,
+              "p99": 30904.0,
+              "mad": 76.5,
+              "outliers": 60
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 27167528.0,
+              "p95": 27178208.0,
+              "p99": 27178208.0,
+              "mad": 7224.0,
+              "outliers": 60
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 176789000.0,
+              "p95": 176789000.0,
+              "p99": 176789000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "gallery-run-03",
+        "csv": "gallery-run-03.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 121
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 264000.0,
+              "p95": 436000.0,
+              "p99": 546000.0,
+              "mad": 28000.0,
+              "outliers": 38
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 3081000.0,
+              "p95": 3416000.0,
+              "p99": 3587000.0,
+              "mad": 96500.0,
+              "outliers": 25
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 253000.0,
+              "p95": 312000.0,
+              "p99": 358000.0,
+              "mad": 18000.0,
+              "outliers": 19
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666000.0,
+              "p95": 16694000.0,
+              "p99": 16712000.0,
+              "mad": 7000.0,
+              "outliers": 43,
+              "delayed_frames": 146,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 6532000.0,
+              "p95": 7216000.0,
+              "p99": 7811000.0,
+              "mad": 214000.0,
+              "outliers": 18
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 233799680.0,
+              "p95": 233799680.0,
+              "p99": 233799680.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30704.0,
+              "p95": 30810.0,
+              "p99": 30810.0,
+              "mad": 73.5,
+              "outliers": 60
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 27144960.0,
+              "p95": 27152896.0,
+              "p99": 27152896.0,
+              "mad": 4216.0,
+              "outliers": 60
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 191204000.0,
+              "p95": 191204000.0,
+              "p99": 191204000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "gallery-run-04",
+        "csv": "gallery-run-04.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 121
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 262000.0,
+              "p95": 403000.0,
+              "p99": 521000.0,
+              "mad": 26000.0,
+              "outliers": 37
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 3081500.0,
+              "p95": 3468000.0,
+              "p99": 3621000.0,
+              "mad": 107500.0,
+              "outliers": 23
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 258000.0,
+              "p95": 318000.0,
+              "p99": 377000.0,
+              "mad": 20000.0,
+              "outliers": 14
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16667000.0,
+              "p95": 16692000.0,
+              "p99": 16706000.0,
+              "mad": 9000.0,
+              "outliers": 23,
+              "delayed_frames": 156,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 6513000.0,
+              "p95": 7215000.0,
+              "p99": 7530000.0,
+              "mad": 245000.0,
+              "outliers": 11
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 230703104.0,
+              "p95": 230703104.0,
+              "p99": 230703104.0,
+              "mad": 0.0,
+              "outliers": 120
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31610.5,
+              "p95": 31747.0,
+              "p99": 31747.0,
+              "mad": 76.0,
+              "outliers": 30
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 27152952.0,
+              "p95": 27161984.0,
+              "p99": 27161984.0,
+              "mad": 5176.0,
+              "outliers": 60
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 141654000.0,
+              "p95": 141654000.0,
+              "p99": 141654000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "gallery-run-05",
+        "csv": "gallery-run-05.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 2250,
+            "height": 1146
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 116
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 280000.0,
+              "p95": 435000.0,
+              "p99": 576000.0,
+              "mad": 31000.0,
+              "outliers": 29
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 3109500.0,
+              "p95": 3533000.0,
+              "p99": 3761000.0,
+              "mad": 92500.0,
+              "outliers": 34
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 268000.0,
+              "p95": 328000.0,
+              "p99": 367000.0,
+              "mad": 20000.0,
+              "outliers": 15
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666000.0,
+              "p95": 16694000.0,
+              "p99": 16701000.0,
+              "mad": 10000.0,
+              "outliers": 15,
+              "delayed_frames": 146,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 6627500.0,
+              "p95": 7308000.0,
+              "p99": 7725000.0,
+              "mad": 188500.0,
+              "outliers": 23
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235847680.0,
+              "p95": 235847680.0,
+              "p99": 235847680.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 31623.0,
+              "p95": 31760.0,
+              "p99": 31760.0,
+              "mad": 92.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 27156320.0,
+              "p95": 27165712.0,
+              "p99": 27165712.0,
+              "mad": 6512.0,
+              "outliers": 60
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 272440000.0,
+              "p95": 272440000.0,
+              "p99": 272440000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      }
+    ],
+    "across_runs": {
+      "refresh_hz": 60,
+      "metrics": {
+        "update_ns": {
+          "runs": 5,
+          "median_of_run_medians": 0.0,
+          "min_run_median": 0.0,
+          "max_run_median": 0.0,
+          "run_median_mad": 0.0
+        },
+        "acquire_ns": {
+          "runs": 5,
+          "median_of_run_medians": 264000.0,
+          "min_run_median": 234000.0,
+          "max_run_median": 280000.0,
+          "run_median_mad": 15000.0
+        },
+        "draw_ns": {
+          "runs": 5,
+          "median_of_run_medians": 3081500.0,
+          "min_run_median": 2987000.0,
+          "max_run_median": 3141000.0,
+          "run_median_mad": 28000.0
+        },
+        "present_ns": {
+          "runs": 5,
+          "median_of_run_medians": 258000.0,
+          "min_run_median": 238000.0,
+          "max_run_median": 268000.0,
+          "run_median_mad": 5000.0
+        },
+        "interval_ns": {
+          "runs": 5,
+          "median_of_run_medians": 16667000.0,
+          "min_run_median": 16666000.0,
+          "max_run_median": 16668000.0,
+          "run_median_mad": 1000.0
+        },
+        "cpu_ns": {
+          "runs": 5,
+          "median_of_run_medians": 6532000.0,
+          "min_run_median": 6297500.0,
+          "max_run_median": 6705500.0,
+          "run_median_mad": 95500.0
+        },
+        "rss_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 233799680.0,
+          "min_run_median": 226918400.0,
+          "max_run_median": 245940224.0,
+          "run_median_mad": 3096576.0
+        },
+        "blocks": {
+          "runs": 5,
+          "median_of_run_medians": 30771.5,
+          "min_run_median": 30330.0,
+          "max_run_median": 31623.0,
+          "run_median_mad": 441.5
+        },
+        "live_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 27152952.0,
+          "min_run_median": 27119904.0,
+          "max_run_median": 27167528.0,
+          "run_median_mad": 7992.0
+        },
+        "startup_ns": {
+          "runs": 5,
+          "median_of_run_medians": 191204000.0,
+          "min_run_median": 141654000.0,
+          "max_run_median": 1192726000.0,
+          "run_median_mad": 49550000.0
+        }
+      },
+      "delayed_frames_total": 755
+    }
+  },
+  "quotes": {
+    "runs": [
+      {
+        "run": "quotes-run-01",
+        "csv": "quotes-run-01.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 1206,
+            "height": 2334
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 104
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 254000.0,
+              "p95": 384000.0,
+              "p99": 491000.0,
+              "mad": 6000.0,
+              "outliers": 82
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1828500.0,
+              "p95": 2020000.0,
+              "p99": 2183000.0,
+              "mad": 31000.0,
+              "outliers": 35
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 273500.0,
+              "p95": 314000.0,
+              "p99": 391000.0,
+              "mad": 9000.0,
+              "outliers": 34
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666000.0,
+              "p95": 16694000.0,
+              "p99": 16754000.0,
+              "mad": 7000.0,
+              "outliers": 44,
+              "delayed_frames": 145,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5430500.0,
+              "p95": 5903000.0,
+              "p99": 6707000.0,
+              "mad": 105500.0,
+              "outliers": 30
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235044864.0,
+              "p95": 235044864.0,
+              "p99": 235044864.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30481.0,
+              "p95": 30616.0,
+              "p99": 30616.0,
+              "mad": 90.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 28675376.0,
+              "p95": 28684016.0,
+              "p99": 28684016.0,
+              "mad": 5760.0,
+              "outliers": 90
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 188086000.0,
+              "p95": 188086000.0,
+              "p99": 188086000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "quotes-run-02",
+        "csv": "quotes-run-02.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 1206,
+            "height": 2334
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 115
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 280000.0,
+              "p95": 426000.0,
+              "p99": 629000.0,
+              "mad": 25000.0,
+              "outliers": 41
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1874500.0,
+              "p95": 2151000.0,
+              "p99": 2613000.0,
+              "mad": 48500.0,
+              "outliers": 44
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 285500.0,
+              "p95": 346000.0,
+              "p99": 477000.0,
+              "mad": 13500.0,
+              "outliers": 32
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666500.0,
+              "p95": 16709000.0,
+              "p99": 17635000.0,
+              "mad": 8500.0,
+              "outliers": 45,
+              "delayed_frames": 150,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5608500.0,
+              "p95": 6382000.0,
+              "p99": 8599000.0,
+              "mad": 161500.0,
+              "outliers": 40
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235323392.0,
+              "p95": 235323392.0,
+              "p99": 235323392.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30771.0,
+              "p95": 30906.0,
+              "p99": 30906.0,
+              "mad": 90.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 28671840.0,
+              "p95": 28680480.0,
+              "p99": 28680480.0,
+              "mad": 5760.0,
+              "outliers": 90
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 127963000.0,
+              "p95": 127963000.0,
+              "p99": 127963000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "quotes-run-03",
+        "csv": "quotes-run-03.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 1206,
+            "height": 2334
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 99
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 294500.0,
+              "p95": 480000.0,
+              "p99": 640000.0,
+              "mad": 37500.0,
+              "outliers": 28
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1916500.0,
+              "p95": 2335000.0,
+              "p99": 2602000.0,
+              "mad": 79500.0,
+              "outliers": 32
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 295000.0,
+              "p95": 382000.0,
+              "p99": 518000.0,
+              "mad": 21000.0,
+              "outliers": 26
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16667000.0,
+              "p95": 16695000.0,
+              "p99": 16720000.0,
+              "mad": 7000.0,
+              "outliers": 42,
+              "delayed_frames": 154,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5853000.0,
+              "p95": 7072000.0,
+              "p99": 7974000.0,
+              "mad": 238000.0,
+              "outliers": 38
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235192320.0,
+              "p95": 235192320.0,
+              "p99": 235192320.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30818.0,
+              "p95": 30928.0,
+              "p99": 30928.0,
+              "mad": 77.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 28682120.0,
+              "p95": 28689344.0,
+              "p99": 28689344.0,
+              "mad": 4344.0,
+              "outliers": 60
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 161880000.0,
+              "p95": 161880000.0,
+              "p99": 161880000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "quotes-run-04",
+        "csv": "quotes-run-04.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 1206,
+            "height": 2334
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 127
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 316500.0,
+              "p95": 593000.0,
+              "p99": 733000.0,
+              "mad": 35500.0,
+              "outliers": 40
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1961000.0,
+              "p95": 2314000.0,
+              "p99": 2628000.0,
+              "mad": 78500.0,
+              "outliers": 29
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 313000.0,
+              "p95": 407000.0,
+              "p99": 523000.0,
+              "mad": 23500.0,
+              "outliers": 23
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16668000.0,
+              "p95": 16693000.0,
+              "p99": 16724000.0,
+              "mad": 9000.0,
+              "outliers": 28,
+              "delayed_frames": 159,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5930000.0,
+              "p95": 7080000.0,
+              "p99": 8713000.0,
+              "mad": 219000.0,
+              "outliers": 38
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235061248.0,
+              "p95": 235061248.0,
+              "p99": 235061248.0,
+              "mad": 0.0,
+              "outliers": 30
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30806.0,
+              "p95": 30943.0,
+              "p99": 30943.0,
+              "mad": 92.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 28673752.0,
+              "p95": 28682576.0,
+              "p99": 28682576.0,
+              "mad": 5944.0,
+              "outliers": 90
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 147567000.0,
+              "p95": 147567000.0,
+              "p99": 147567000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      },
+      {
+        "run": "quotes-run-05",
+        "csv": "quotes-run-05.csv",
+        "summary": {
+          "frames": 360,
+          "discarded_warmup_frames": 60,
+          "measured_frames": 300,
+          "refresh_hz": 60,
+          "frame_budget_ns": 16666666.666666666,
+          "dimensions": {
+            "width": 1206,
+            "height": 2334
+          },
+          "metrics": {
+            "update_ns": {
+              "samples": 300,
+              "median": 0.0,
+              "p95": 1000.0,
+              "p99": 1000.0,
+              "mad": 0.0,
+              "outliers": 105
+            },
+            "acquire_ns": {
+              "samples": 300,
+              "median": 269000.0,
+              "p95": 442000.0,
+              "p99": 609000.0,
+              "mad": 18000.0,
+              "outliers": 57
+            },
+            "draw_ns": {
+              "samples": 300,
+              "median": 1868000.0,
+              "p95": 2191000.0,
+              "p99": 2371000.0,
+              "mad": 48000.0,
+              "outliers": 54
+            },
+            "present_ns": {
+              "samples": 300,
+              "median": 294500.0,
+              "p95": 351000.0,
+              "p99": 462000.0,
+              "mad": 17500.0,
+              "outliers": 17
+            },
+            "interval_ns": {
+              "samples": 300,
+              "median": 16666500.0,
+              "p95": 16695000.0,
+              "p99": 16720000.0,
+              "mad": 8500.0,
+              "outliers": 38,
+              "delayed_frames": 150,
+              "frame_budget_ns": 16666666.666666666
+            },
+            "cpu_ns": {
+              "samples": 300,
+              "median": 5628500.0,
+              "p95": 6614000.0,
+              "p99": 8348000.0,
+              "mad": 154000.0,
+              "outliers": 45
+            },
+            "rss_bytes": {
+              "samples": 300,
+              "median": 235175936.0,
+              "p95": 235175936.0,
+              "p99": 235175936.0,
+              "mad": 0.0,
+              "outliers": 0
+            },
+            "blocks": {
+              "samples": 300,
+              "median": 30747.0,
+              "p95": 30882.0,
+              "p99": 30882.0,
+              "mad": 90.0,
+              "outliers": 0
+            },
+            "live_bytes": {
+              "samples": 300,
+              "median": 28685136.0,
+              "p95": 28693776.0,
+              "p99": 28693776.0,
+              "mad": 5760.0,
+              "outliers": 90
+            },
+            "startup_ns": {
+              "samples": 300,
+              "median": 138563000.0,
+              "p95": 138563000.0,
+              "p99": 138563000.0,
+              "mad": 0.0,
+              "outliers": 0
+            }
+          }
+        }
+      }
+    ],
+    "across_runs": {
+      "refresh_hz": 60,
+      "metrics": {
+        "update_ns": {
+          "runs": 5,
+          "median_of_run_medians": 0.0,
+          "min_run_median": 0.0,
+          "max_run_median": 0.0,
+          "run_median_mad": 0.0
+        },
+        "acquire_ns": {
+          "runs": 5,
+          "median_of_run_medians": 280000.0,
+          "min_run_median": 254000.0,
+          "max_run_median": 316500.0,
+          "run_median_mad": 14500.0
+        },
+        "draw_ns": {
+          "runs": 5,
+          "median_of_run_medians": 1874500.0,
+          "min_run_median": 1828500.0,
+          "max_run_median": 1961000.0,
+          "run_median_mad": 42000.0
+        },
+        "present_ns": {
+          "runs": 5,
+          "median_of_run_medians": 294500.0,
+          "min_run_median": 273500.0,
+          "max_run_median": 313000.0,
+          "run_median_mad": 9000.0
+        },
+        "interval_ns": {
+          "runs": 5,
+          "median_of_run_medians": 16666500.0,
+          "min_run_median": 16666000.0,
+          "max_run_median": 16668000.0,
+          "run_median_mad": 500.0
+        },
+        "cpu_ns": {
+          "runs": 5,
+          "median_of_run_medians": 5628500.0,
+          "min_run_median": 5430500.0,
+          "max_run_median": 5930000.0,
+          "run_median_mad": 198000.0
+        },
+        "rss_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 235175936.0,
+          "min_run_median": 235044864.0,
+          "max_run_median": 235323392.0,
+          "run_median_mad": 114688.0
+        },
+        "blocks": {
+          "runs": 5,
+          "median_of_run_medians": 30771.0,
+          "min_run_median": 30481.0,
+          "max_run_median": 30818.0,
+          "run_median_mad": 35.0
+        },
+        "live_bytes": {
+          "runs": 5,
+          "median_of_run_medians": 28675376.0,
+          "min_run_median": 28671840.0,
+          "max_run_median": 28685136.0,
+          "run_median_mad": 3536.0
+        },
+        "startup_ns": {
+          "runs": 5,
+          "median_of_run_medians": 147567000.0,
+          "min_run_median": 127963000.0,
+          "max_run_median": 188086000.0,
+          "run_median_mad": 14313000.0
+        }
+      },
+      "delayed_frames_total": 758
+    }
+  }
+}

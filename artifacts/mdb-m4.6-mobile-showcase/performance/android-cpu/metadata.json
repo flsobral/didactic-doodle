@@ -1,0 +1,21 @@
+{
+  "platform": "android",
+  "device_id": "emulator-5588",
+  "backend": "cpu",
+  "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.2",
+  "collected_at_utc": "2026-12-14T01:21:14.568551+00:00",
+  "model": "sdk_gphone64_arm64",
+  "release": "16",
+  "sdk": "36",
+  "runs_per_scene": 5,
+  "scenes": [
+    "dashboard",
+    "gallery",
+    "quotes"
+  ],
+  "refresh_hz": 60,
+  "frames_per_run": 360,
+  "discarded_warmup_frames": 60,
+  "release_build_required": true
+}

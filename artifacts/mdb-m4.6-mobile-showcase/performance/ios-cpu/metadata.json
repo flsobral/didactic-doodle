@@ -1,0 +1,22 @@
+{
+  "platform": "ios",
+  "device_id": "496E72BA-E151-43C7-836D-03B12BB09265",
+  "backend": "cpu",
+  "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.2",
+  "collected_at_utc": "2026-12-14T01:02:28.568967+00:00",
+  "simulator_device": "496E72BA-E151-43C7-836D-03B12BB09265",
+  "simulator_name": "MDB-M46",
+  "simulator_runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+  "simulator_state": "Booted",
+  "runs_per_scene": 5,
+  "scenes": [
+    "dashboard",
+    "gallery",
+    "quotes"
+  ],
+  "refresh_hz": 60,
+  "frames_per_run": 360,
+  "discarded_warmup_frames": 60,
+  "release_build_required": true
+}
