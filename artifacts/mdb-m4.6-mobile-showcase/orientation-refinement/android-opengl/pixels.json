@@ -1,0 +1,104 @@
+{
+  "selector": {
+    "size": [
+      1080,
+      2400
+    ],
+    "bounds": [
+      0.0,
+      272.5,
+      1080.0,
+      2192.5
+    ],
+    "margin_pixels": 313920,
+    "peak": 0,
+    "reference": "android-cpu/selector.png",
+    "mae": 0.01475,
+    "pixels_over_16": 680
+  },
+  "quotes-list": {
+    "size": [
+      1080,
+      2400
+    ],
+    "bounds": [
+      0.0,
+      272.5,
+      1080.0,
+      2192.5
+    ],
+    "margin_pixels": 313920,
+    "peak": 0,
+    "reference": "android-opengl/quotes-list.png",
+    "mae": 0.00539,
+    "pixels_over_16": 0
+  },
+  "quotes-coffee-open": {
+    "size": [
+      1080,
+      2400
+    ],
+    "bounds": [
+      0.0,
+      272.5,
+      1080.0,
+      2192.5
+    ],
+    "margin_pixels": 313920,
+    "peak": 0,
+    "reference": "android-opengl/quotes-coffee-open.png",
+    "mae": 0.00472,
+    "pixels_over_16": 0
+  },
+  "dashboard-33": {
+    "size": [
+      2400,
+      1080
+    ],
+    "bounds": [
+      469.0,
+      63.0,
+      2059.0,
+      1017.0
+    ],
+    "margin_pixels": 648612,
+    "peak": 0,
+    "reference": "android-opengl/dashboard-33.png",
+    "mae": 0.03,
+    "pixels_over_16": 0
+  },
+  "gallery-0": {
+    "size": [
+      2400,
+      1080
+    ],
+    "bounds": [
+      500.79999999999995,
+      63.0,
+      2027.2,
+      1017.0
+    ],
+    "margin_pixels": 707760,
+    "peak": 0,
+    "reference": "android-opengl/gallery-0.png",
+    "mae": 0.03043,
+    "pixels_over_16": 134
+  },
+  "returned": {
+    "size": [
+      1080,
+      2400
+    ],
+    "bounds": [
+      0.0,
+      272.5,
+      1080.0,
+      2192.5
+    ],
+    "margin_pixels": 313920,
+    "peak": 0,
+    "reference": "android-cpu/selector.png",
+    "mae": 0.01475,
+    "pixels_over_16": 680
+  }
+}

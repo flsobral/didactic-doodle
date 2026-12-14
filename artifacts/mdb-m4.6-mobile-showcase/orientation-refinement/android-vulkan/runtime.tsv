@@ -1,0 +1,5 @@
+selector	vulkan Skia selector 1080 2209 1.000 surface_ns=137105791 context_ns=136828000 first_ns=1285725792 draw_ns=628598500 present_ns=14451875	3.296
+quotes-list	vulkan Skia quotes 1080 2209 1.000 surface_ns=148206959 context_ns=46915333 first_ns=742875584 draw_ns=380664833 present_ns=23316542	2.492
+quotes-coffee-open	vulkan Skia quotes 1080 2209 1.000 surface_ns=89120416 context_ns=55797125 first_ns=559762792 draw_ns=288063583 present_ns=30699334	1.587
+dashboard-33	vulkan Skia dashboard 2272 954 1.000 surface_ns=186075167 context_ns=53265875 first_ns=533159084 draw_ns=171198542 present_ns=36246167	1.757
+gallery-0	vulkan Skia gallery 2272 954 1.000 surface_ns=229984917 context_ns=59859792 first_ns=727628792 draw_ns=324121083 present_ns=20175625	2.115
