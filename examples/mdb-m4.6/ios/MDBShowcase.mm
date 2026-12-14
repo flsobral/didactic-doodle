@@ -10,14 +10,43 @@
 #include <string.h>
 #import <UIKit/UIKit.h>
 
+/* This single-window app keeps scene state across UIKit reconnects. The
+ * controller owns only the current attachment and its native resources. */
+@interface MDBSession : NSObject
+@property(nonatomic, readonly) Showcase *state;
+@property(nonatomic, copy) NSString *identifier;
+@property(nonatomic) BOOL paused;
+@end
+
+@implementation MDBSession
+- (instancetype)init {
+    self = [super init];
+    if (self) _state = showcase_create();
+    return self;
+}
+- (void)dealloc { showcase_destroy(_state); }
+@end
+
+@interface MDBShowcaseAppDelegate : UIResponder <UIApplicationDelegate>
+@property(nonatomic, strong) MDBSession *session;
+@end
+
 @interface MDBShowcaseViewController : UIViewController {
 @private
     BoardBackend *_backend;
     Showcase *_showcase;
     UIView *_boardView;
     UILabel *_failureLabel;
-    BOOL _paused;
+    MDBSession *_session;
+    BOOL _prefersLandscape;
+    BOOL _geometryRequestDeferred;
+    NSInteger _orientationOverride;
 }
+- (instancetype)initWithSession:(MDBSession *)session;
+- (void)shutdownShowcase;
+- (void)requestPreferredGeometry;
+- (void)updatePreferredLandscape:(BOOL)landscape;
+- (void)sceneDidBecomeActive;
 @end
 
 @interface MDBShowcaseSceneDelegate : UIResponder <UIWindowSceneDelegate>
@@ -40,11 +69,32 @@ static BOOL MDBArgumentEnabled(NSArray<NSString *> *arguments, NSString *name) {
            [value caseInsensitiveCompare:@"true"] == NSOrderedSame;
 }
 
-static NSString *MDBOrientationArgument(void) {
+typedef NS_ENUM(NSInteger, MDBOrientationOverride) {
+    MDBOrientationOverrideNone = 0,
+    MDBOrientationOverridePortrait,
+    MDBOrientationOverrideLandscape,
+    MDBOrientationOverrideFree
+};
+
+static MDBOrientationOverride MDBOrientationArgument(void) {
     NSString *orientation = MDBArgumentValue(NSProcessInfo.processInfo.arguments, @"-orientation");
+    if (!orientation) return MDBOrientationOverrideNone;
     if ([orientation caseInsensitiveCompare:@"landscape"] == NSOrderedSame ||
-        [orientation caseInsensitiveCompare:@"portrait"] == NSOrderedSame) return orientation.lowercaseString;
-    return nil;
+        [orientation caseInsensitiveCompare:@"portrait"] == NSOrderedSame) {
+        return [orientation caseInsensitiveCompare:@"landscape"] == NSOrderedSame
+            ? MDBOrientationOverrideLandscape : MDBOrientationOverridePortrait;
+    }
+    if ([orientation caseInsensitiveCompare:@"free"] == NSOrderedSame)
+        return MDBOrientationOverrideFree;
+    return MDBOrientationOverrideNone;
+}
+
+static void MDBShowcaseOrientationChanged(void *user, int landscape) {
+    if (!user) return;
+    MDBShowcaseViewController *controller = (__bridge MDBShowcaseViewController *)user;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [controller updatePreferredLandscape:(landscape != 0)];
+    });
 }
 
 static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *length) {
@@ -62,13 +112,77 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
 
 @implementation MDBShowcaseViewController
 
+- (instancetype)initWithSession:(MDBSession *)session {
+    self = [super initWithNibName:nil bundle:nil];
+    if (self) {
+        _session = session;
+        NSString *scene = MDBArgumentValue(NSProcessInfo.processInfo.arguments, @"-scene");
+        _orientationOverride = MDBOrientationArgument();
+        _prefersLandscape = showcase_prefers_landscape(session.state, scene.UTF8String) != 0;
+        if (_orientationOverride == MDBOrientationOverridePortrait) _prefersLandscape = NO;
+        else if (_orientationOverride == MDBOrientationOverrideLandscape) _prefersLandscape = YES;
+    }
+    return self;
+}
+
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
-    NSString *orientation = MDBOrientationArgument();
-    if ([orientation isEqualToString:@"landscape"])
-        return UIInterfaceOrientationMaskLandscape;
-    if ([orientation isEqualToString:@"portrait"])
+    if (_orientationOverride == MDBOrientationOverrideFree)
+        return UIInterfaceOrientationMaskPortrait | UIInterfaceOrientationMaskLandscape;
+    if (_orientationOverride == MDBOrientationOverridePortrait)
         return UIInterfaceOrientationMaskPortrait;
-    return UIInterfaceOrientationMaskPortrait | UIInterfaceOrientationMaskLandscape;
+    if (_orientationOverride == MDBOrientationOverrideLandscape)
+        return UIInterfaceOrientationMaskLandscape;
+    return _prefersLandscape ? UIInterfaceOrientationMaskLandscape : UIInterfaceOrientationMaskPortrait;
+}
+
+- (BOOL)shouldAutorotate { return YES; }
+
+- (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation {
+    if (_orientationOverride == MDBOrientationOverridePortrait) return UIInterfaceOrientationPortrait;
+    if (_orientationOverride == MDBOrientationOverrideLandscape) return UIInterfaceOrientationLandscapeLeft;
+    if (_orientationOverride == MDBOrientationOverrideFree) return UIInterfaceOrientationUnknown;
+    return _prefersLandscape ? UIInterfaceOrientationLandscapeLeft : UIInterfaceOrientationPortrait;
+}
+
+- (UIStatusBarStyle)preferredStatusBarStyle { return UIStatusBarStyleLightContent; }
+
+- (void)updatePreferredLandscape:(BOOL)landscape {
+    if (!_showcase || _orientationOverride != MDBOrientationOverrideNone || _prefersLandscape == landscape) return;
+    _prefersLandscape = landscape;
+    if (@available(iOS 16.0, *)) [self setNeedsUpdateOfSupportedInterfaceOrientations];
+    [self requestPreferredGeometry];
+}
+
+- (void)requestPreferredGeometry {
+    if (_orientationOverride != MDBOrientationOverrideNone) return;
+    if (@available(iOS 16.0, *)) {
+        UIWindowScene *windowScene = self.viewIfLoaded.window.windowScene;
+        if (!windowScene) return;
+        UIInterfaceOrientationMask mask = _prefersLandscape
+            ? (UIInterfaceOrientationMaskLandscapeLeft | UIInterfaceOrientationMaskLandscapeRight)
+            : UIInterfaceOrientationMaskPortrait;
+        UIWindowSceneGeometryPreferencesIOS *preferences =
+            [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask];
+        __weak MDBShowcaseViewController *weakSelf = self;
+        [windowScene requestGeometryUpdateWithPreferences:preferences errorHandler:^(NSError *error) {
+            MDBShowcaseViewController *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            strongSelf->_geometryRequestDeferred = YES;
+            NSLog(@"MDBShowcase: orientation geometry request deferred or rejected: %@", error.localizedDescription);
+        }];
+    } else {
+        /* Older UIKit can reevaluate the dynamic mask after a physical rotation,
+         * but has no public API for requesting a different scene geometry. */
+        [UIViewController attemptRotationToDeviceOrientation];
+    }
+}
+
+- (void)sceneDidBecomeActive {
+    [self setPaused:NO];
+    if (_geometryRequestDeferred) {
+        _geometryRequestDeferred = NO;
+        [self requestPreferredGeometry];
+    }
 }
 
 - (void)showInitializationFailure:(NSString *)message {
@@ -90,7 +204,7 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    self.view.backgroundColor = UIColor.blackColor;
 
     CGFloat scale = self.view.traitCollection.displayScale;
     if (scale <= 0) scale = 1.0;
@@ -114,6 +228,8 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
     }
     _boardView = (__bridge UIView *)nativeView;
     _boardView.translatesAutoresizingMaskIntoConstraints = NO;
+    _boardView.backgroundColor = UIColor.blackColor;
+    _boardView.opaque = YES;
     [self.view addSubview:_boardView];
     UILayoutGuide *safeArea = self.view.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
@@ -134,9 +250,12 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
         MDBArgumentEnabled(arguments, @"-movie"),
         MDBLaunchTimeNs,
         (__bridge void *)NSBundle.mainBundle,
-        MDBReadBundledAsset
+        MDBReadBundledAsset,
+        (__bridge void *)self,
+        MDBShowcaseOrientationChanged
     };
-    _showcase = showcase_create();
+    _showcase = _session.state;
+
 #if MDB_IOS_OPENGL
     MagicBackend magicBackend = MAGIC_BACKEND_OPENGL;
 #elif MDB_IOS_METAL
@@ -152,13 +271,12 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
 }
 
 - (void)setPaused:(BOOL)paused {
-    if (_paused == paused) return;
-    _paused = paused;
-    if (_showcase) showcase_pause(_showcase, paused ? 1 : 0);
+    if (!_showcase || _session.paused == paused) return;
+    _session.paused = paused;
+    showcase_pause(_showcase, paused ? 1 : 0);
 }
 
 - (void)sceneWillResignActive { [self setPaused:YES]; }
-- (void)sceneDidBecomeActive { [self setPaused:NO]; }
 
 - (void)shutdownShowcase {
     if (_boardView) {
@@ -167,7 +285,6 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
     }
     if (_showcase) {
         showcase_detach(_showcase);
-        showcase_destroy(_showcase);
         _showcase = NULL;
     }
     if (_backend) {
@@ -183,12 +300,26 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
 @implementation MDBShowcaseSceneDelegate
 
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
-    (void)session;
     (void)options;
     if (![scene isKindOfClass:UIWindowScene.class]) return;
     self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
-    self.window.rootViewController = [MDBShowcaseViewController new];
+    self.window.backgroundColor = UIColor.blackColor;
+    MDBShowcaseAppDelegate *app = (MDBShowcaseAppDelegate *)UIApplication.sharedApplication.delegate;
+    if (![app.session.identifier isEqualToString:session.persistentIdentifier]) {
+        app.session = [MDBSession new];
+        app.session.identifier = session.persistentIdentifier;
+    }
+    MDBShowcaseViewController *controller = [[MDBShowcaseViewController alloc] initWithSession:app.session];
+    self.window.rootViewController = controller;
     [self.window makeKeyAndVisible];
+    [controller loadViewIfNeeded];
+    [controller requestPreferredGeometry];
+}
+
+- (void)sceneDidDisconnect:(UIScene *)scene {
+    (void)scene;
+    [(MDBShowcaseViewController *)self.window.rootViewController shutdownShowcase];
+    self.window = nil;
 }
 
 - (void)sceneWillResignActive:(UIScene *)scene {
@@ -208,10 +339,13 @@ static uint8_t *MDBReadBundledAsset(void *assets, const char *name, uint64_t *le
 
 @end
 
-@interface MDBShowcaseAppDelegate : UIResponder <UIApplicationDelegate>
-@end
-
 @implementation MDBShowcaseAppDelegate
+- (void)application:(UIApplication *)application didDiscardSceneSessions:(NSSet<UISceneSession *> *)sessions {
+    (void)application;
+    for (UISceneSession *session in sessions)
+        if ([_session.identifier isEqualToString:session.persistentIdentifier]) self.session = nil;
+}
+
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
     (void)application;
     (void)options;

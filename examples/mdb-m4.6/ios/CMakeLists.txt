@@ -20,6 +20,31 @@ target_compile_definitions(MDBShowcase PRIVATE
   MDB_IOS_METAL=$<STREQUAL:${MAGIC_BACKEND},METAL>)
 target_compile_options(MDBShowcase PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
 
+set(_mdb_ios_launch_storyboard "${CMAKE_CURRENT_LIST_DIR}/MDBLaunchScreen.storyboard")
+if(CMAKE_GENERATOR STREQUAL "Xcode")
+  set_source_files_properties("${_mdb_ios_launch_storyboard}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  target_sources(MDBShowcase PRIVATE "${_mdb_ios_launch_storyboard}")
+else()
+  find_program(MDB_IOS_XCRUN_EXECUTABLE xcrun)
+  if(NOT MDB_IOS_XCRUN_EXECUTABLE)
+    message(FATAL_ERROR "MDBShowcase iOS requires xcrun to compile its black launch storyboard with ibtool.")
+  endif()
+  # A storyboardc is a directory. Compile into the bundle instead of
+  # treating it as a single file in CMake's resource copy rule.
+  set(_mdb_ios_compiled_storyboard "${CMAKE_CURRENT_BINARY_DIR}/MDBShowcase.app/MDBLaunchScreen.storyboardc")
+  add_custom_command(
+    OUTPUT "${_mdb_ios_compiled_storyboard}/Info.plist"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/MDBShowcase.app"
+    COMMAND "${MDB_IOS_XCRUN_EXECUTABLE}" ibtool --sdk "${CMAKE_OSX_SYSROOT}"
+            --minimum-deployment-target "${CMAKE_OSX_DEPLOYMENT_TARGET}"
+            --target-device iphone --target-device ipad
+            --compile "${_mdb_ios_compiled_storyboard}" "${_mdb_ios_launch_storyboard}"
+    DEPENDS "${_mdb_ios_launch_storyboard}"
+    VERBATIM)
+  add_custom_target(mdb_showcase_launch DEPENDS "${_mdb_ios_compiled_storyboard}/Info.plist")
+  add_dependencies(MDBShowcase mdb_showcase_launch)
+endif()
+
 set(_mdb_ios_assets_dir "${CMAKE_CURRENT_LIST_DIR}/../../mdb-m4.5/demos/assets")
 set(_mdb_ios_assets
   MDB-Bold.ttf
