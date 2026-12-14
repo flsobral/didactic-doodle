@@ -15,7 +15,9 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 
 - [x] (2026-12-14 00:45Z) Fetched origin/codex/mdb-m4.5-visual-fidelity. Both symmetric difference counts against dd658784e441f71e812306a38856c98b49169f82 were zero. Created and attached codex/mdb-m4.6-mobile-showcase. Left main and all existing worktrees alone.
 - [x] (2026-12-14 00:47Z) Inventoried SDKs, previous caches, reference hosts, scripts and packages. Release desktop C and Java fixtures passed. Started the six reference builds.
-- [ ] Verify extraction against the approved desktop pixels and events before platform work.
+- [x] (2026-12-14 00:52Z) fb8a641 added optional font loading. All 14 desktop CTest cases passed. Reference captures under artifacts/mdb-m4.6-mobile-showcase/reference show all six backends. Android debug metadata was API 24/36 arm64. Clean installed-package consumers linked for Android 24, simulator 14.0 and device 13.0. No signed device launch.
+- [x] (2026-12-14 00:54Z) c5a013f guarded the Android callback lifetime. API 36 reference stayed live over 20 rotation requests. edef5c6 added the high-effort benchmark collector. Six synthetic tests passed.
+- [x] (2026-12-14 00:56Z) 55c5d12 integrated foundation. Both fixtures passed. All 21 static C states and 21 SDL input and resize captures equaled approved desktop images. Both consumers rejected eight malformed files, cross-scene state and zero frame count. Started concurrent gpt-6-luna xhigh workers android (android/showcase and android/settings.gradle) and ios (examples/mdb-m4.6/ios) after the 21 static comparisons passed.
 - [ ] Integrate both CPU hosts, review visuals, lifecycle, touch and resource recovery.
 - [ ] Exercise accelerated paths, startup, benchmarks and available hardware.
 - [ ] Reconcile evidence, portability, installation guide and Editorial Report.
@@ -23,6 +25,8 @@ A developer should be able to install one app, choose Quotes, Embedded Dashboard
 ## Surprises & Discoveries
 
 The Android TextureView host has no touch forwarding. Board's iOS view already posts point coordinates. The weighted Skia layout only matches system families, which cannot select private APK assets. The simulator inventory includes iOS 27.2 and Android has arm64 API 24 and 36 images. adb devices and xctrace showed no physical phones. Available disk started at 15 GiB. Avoid accumulating uncompressed movies.
+
+The first API 36 reference launch overlapped the simulator cold boot and exited during an Activity relaunch. The repeated isolated boot completed in 19 s versus 133 s concurrently. All six reference scenes rendered. Metal was visible at both 4 and 16 seconds. No cause was established for the earlier blank capture. Code review found an independently unsafe pending Choreographer pointer. One installed message validator accepts the platform-qualified c5a013f title and the older depot validator rejects its comma. History is immutable here. Use single scopes subsequently.
 
 ## Decision Log
 
@@ -32,7 +36,7 @@ The Android TextureView host has no touch forwarding. Board's iOS view already p
 
 ## Outcomes & Retrospective
 
-Preparation established a clean dependency point. No mobile acceptance has been inferred from a build.
+The structure retained exact approved C pixels, including the SDL interaction cases. The shared demo uses memory-backed asset descriptions and leaves hosting to each client. The reference matrix is separate. Run one virtual device at a time to avoid memory pressure.
 
 ## Context and Orientation
 
