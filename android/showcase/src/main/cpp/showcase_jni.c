@@ -258,8 +258,8 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativeResize(
 
 JNIEXPORT void JNICALL
 Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativePostPointer(
-    JNIEnv *env, jclass type, jlong handle, jint action, jint pointer_id,
-    jfloat x, jfloat y) {
+    JNIEnv *env, jclass type, jlong handle, jlong event_time_ms,
+    jint action, jint pointer_id, jfloat x, jfloat y) {
     ShowcaseHost *host = showcase_host(handle);
     BoardEvent event;
     (void)env;
@@ -268,7 +268,8 @@ Java_com_amalgam_mdb_showcase_ShowcaseBoardView_nativePostPointer(
     memset(&event, 0, sizeof(event));
     event.struct_size = sizeof(event);
     event.abi_version = BOARD_ABI_VERSION;
-    event.timestamp_ns = showcase_now();
+    /* Gesture duration must exclude UI-thread and rendering delays. */
+    event.timestamp_ns = (uint64_t)event_time_ms * 1000000ULL;
     if (action == 0) event.type = BOARD_EVENT_POINTER_DOWN;
     else if (action == 1) event.type = BOARD_EVENT_POINTER_MOVE;
     else if (action == 2) event.type = BOARD_EVENT_POINTER_UP;

@@ -83,7 +83,8 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
                 break;
             case MotionEvent.ACTION_MOVE:
                 for (int i = 0; i < event.getPointerCount(); ++i) {
-                    nativePostPointer(showcaseHandle, 1, event.getPointerId(i), event.getX(i), event.getY(i));
+                    nativePostPointer(showcaseHandle, event.getEventTime(), 1, event.getPointerId(i),
+                            event.getX(i), event.getY(i));
                 }
                 return true;
             case MotionEvent.ACTION_UP:
@@ -92,12 +93,13 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
                 pointerIndex = event.getActionIndex();
                 break;
             case MotionEvent.ACTION_CANCEL:
-                nativePostPointer(showcaseHandle, 3, event.getPointerId(0), event.getX(0), event.getY(0));
+                nativePostPointer(showcaseHandle, event.getEventTime(), 3, event.getPointerId(0),
+                        event.getX(0), event.getY(0));
                 return true;
             default:
                 return false;
         }
-        nativePostPointer(showcaseHandle, boardAction, event.getPointerId(pointerIndex),
+        nativePostPointer(showcaseHandle, event.getEventTime(), boardAction, event.getPointerId(pointerIndex),
                 event.getX(pointerIndex), event.getY(pointerIndex));
         return true;
     }
@@ -122,5 +124,6 @@ final class ShowcaseBoardView extends FrameLayout implements TextureView.Surface
             ShowcaseActivity activity);
     private static native void nativeDetach(long showcaseHandle);
     private static native void nativeResize(long showcaseHandle);
-    private static native void nativePostPointer(long showcaseHandle, int action, int pointerId, float x, float y);
+    private static native void nativePostPointer(long showcaseHandle, long eventTimeMs, int action,
+            int pointerId, float x, float y);
 }
