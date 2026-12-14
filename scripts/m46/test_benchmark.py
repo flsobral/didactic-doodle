@@ -18,8 +18,8 @@ def make_rows(scene="dashboard", backend="cpu"):
         rows.append({
             "backend": backend,
             "scene": scene,
-            "width": "1080",
-            "height": "2400",
+            "width": "1080" if scene == "quotes" else "2400",
+            "height": "2400" if scene == "quotes" else "1080",
             "frame": str(frame),
             "update_ns": "1000",
             "acquire_ns": "2000",
@@ -63,6 +63,13 @@ class BenchmarkTests(unittest.TestCase):
             benchmark.validate_rows(rows)
         with self.assertRaisesRegex(benchmark.BenchmarkError, "backend mismatch"):
             benchmark.validate_rows(make_rows(), "metal", "dashboard")
+
+    def test_rejects_landscape_quotes(self):
+        rows = make_rows()
+        for row in rows:
+            row["scene"] = "quotes"
+        with self.assertRaisesRegex(benchmark.BenchmarkError, "orientation"):
+            benchmark.validate_rows(rows)
 
     def test_warmup_is_discarded_and_delay_and_outlier_counts_are_reported(self):
         validated = benchmark.validate_rows(make_rows())

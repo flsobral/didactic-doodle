@@ -61,9 +61,8 @@ class Runner:
 
     def rotate(self, landscape):
         if self.android:
-            self.adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
-            self.adb("shell", "settings", "put", "system", "user_rotation", str(int(landscape)))
-            time.sleep(0.8)
+            from rotation import rotate
+            rotate(self.device, landscape)
 
     def stop(self):
         if self.android:

@@ -84,9 +84,8 @@ def clear_app_csv(platform: str, device: str) -> None:
 
 def launch(platform: str, device: str, scene: str) -> None:
     if platform == "android":
-        adb(device, "shell", "settings", "put", "system", "accelerometer_rotation", "0")
-        adb(device, "shell", "settings", "put", "system", "user_rotation", "0" if scene == "quotes" else "1")
-        time.sleep(0.8)
+        from rotation import rotate
+        rotate(device, scene != "quotes")
         adb(device, "shell", "am", "start", "-W", "-n",
             PACKAGE + "/" + ANDROID_ACTIVITY,
             "--es", "scene", scene, "--es", "benchmark", "1", timeout=45)
@@ -173,6 +172,9 @@ def validate_rows(rows: list[dict[str, str]], backend: str | None = None,
     for field in ("backend", "scene", "width", "height"):
         if len({row[field] for row in result}) != 1:
             raise BenchmarkError(f"{field} changes within one run")
+    first = result[0]
+    if (first["width"] > first["height"]) != (first["scene"] != "quotes"):
+        raise BenchmarkError("unexpected scene orientation")
     return result
 
 
