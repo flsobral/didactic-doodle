@@ -1,42 +1,85 @@
 # Magic Doodle Board
 
-Magic Doodle Board is a small, C-first, cross-platform runtime for 2D applications. It separates native application hosting, graphics context management, and Canvas 2D rendering into three independently built layers with stable public C APIs.
+Magic Doodle Board is a small, C-first framework for building 2D applications across platforms. Board hosts native views and delivers input. Magic manages graphics contexts and presents frames. Doodle draws through a Canvas 2D API. Each layer has its own public C interface.
 
 ## Examples
 
-These M4.5 demos run in C11 and Java 17. We recorded both versions on macOS arm64 with Board SDL2, Magic CPU and Doodle Skia at 2× display scale. Select a preview to watch the full-size C recording, or compare both versions side by side at the same animation ticks.
+The same C code draws these three applications on macOS, Android and iOS. The native mobile apps share a scene selector. Tap a scene to open it, then press and hold to return. The Java 17 versions run on desktop and appear alongside C in the synchronized comparisons.
 
-[Build the demos](examples/mdb-m4.5/demos/README.md) · [Browse all 84 screenshots](artifacts/mdb-m4.5-visual-fidelity/screenshots/) · [Review the results](artifacts/mdb-m4.5-visual-fidelity/README.md) · [Frame costs on macOS](artifacts/mdb-m4.5-visual-fidelity/performance.md)
-
-[Run the native Android and iOS showcase](examples/mdb-m4.6/README.md) · [Review mobile captures and measurements](artifacts/mdb-m4.6-mobile-showcase/README.md)
+[Build the mobile apps](examples/mdb-m4.6/README.md) · [Build the desktop demos](examples/mdb-m4.5/demos/README.md) · [Platform qualification](#platform-qualification) · [Independent review index](artifacts/mdb-m4.6-mobile-showcase/independent-review.md)
 
 ### Quotes
 
-Scan seven-day price trends for four fictional products. Open Coffee to follow the animated sheet from the list to its 30-day chart, high and low.
+Scan seven-day price trends for four fictional products. Open Coffee to see its 30-day chart, high and low.
 
 <p align="center">
-  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/readme-previews/quotes.gif" width="432" alt="Quotes opens the Coffee price chart and returns to the product list"></a>
+  <a href="artifacts/mdb-m4.6-mobile-showcase/ios-cpu/quotes-coffee-open.png"><img src="artifacts/mdb-m4.6-mobile-showcase/ios-cpu/quotes-coffee-open.png" width="210" alt="Quotes on iOS with the Coffee detail sheet open over the product list"></a>
 </p>
 
-[Watch Quotes (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4)
+Watch [Android](artifacts/mdb-m4.6-mobile-showcase/presentations/android/quotes.mp4) · [iOS](artifacts/mdb-m4.6-mobile-showcase/presentations/ios/quotes.mp4) · [Desktop C](artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/quotes-c-java.mp4)
 
 ### Embedded Dashboard
 
 Follow simulated pressure on a segmented gauge and a rolling 30-second chart. Pause the readings, switch modes or reset the history.
 
-[![Embedded Dashboard showing the pressure gauge and history as readings change](artifacts/mdb-m4.5-visual-fidelity/readme-previews/dashboard.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4)
+<p align="center">
+  <a href="artifacts/mdb-m4.6-mobile-showcase/android-cpu/dashboard-33.png"><img src="artifacts/mdb-m4.6-mobile-showcase/android-cpu/dashboard-33.png" width="600" alt="Embedded Dashboard on Android showing 6.4 bar and a populated pressure history"></a>
+</p>
 
-[Watch Embedded Dashboard (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4)
+Watch [Android](artifacts/mdb-m4.6-mobile-showcase/presentations/android/dashboard.mp4) · [iOS](artifacts/mdb-m4.6-mobile-showcase/presentations/ios/dashboard.mp4) · [Desktop C](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/dashboard-c-java.mp4)
 
 ### Drawing Gallery
 
 Watch a yellow circle turn into a square behind translucent shapes and open outlines. Toggle Clip to reveal the hidden bands on the right.
 
-[![Drawing Gallery animates a yellow circle into a square and reveals clipped color bands](artifacts/mdb-m4.5-visual-fidelity/readme-previews/gallery.gif)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4)
+<p align="center">
+  <a href="artifacts/mdb-m4.6-mobile-showcase/ios-cpu/gallery-0.png"><img src="artifacts/mdb-m4.6-mobile-showcase/ios-cpu/gallery-0.png" width="600" alt="Drawing Gallery on iOS with a yellow circle, overlapping outlines and a pixel landscape"></a>
+</p>
 
-[Watch Drawing Gallery (MP4)](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4)
+Watch [Android](artifacts/mdb-m4.6-mobile-showcase/presentations/android/gallery.mp4) · [iOS](artifacts/mdb-m4.6-mobile-showcase/presentations/ios/gallery.mp4) · [Desktop C](artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4) · [Compare C and Java in sync](artifacts/mdb-m4.5-visual-fidelity/videos/gallery-c-java.mp4)
 
-For an interactive comparison with the original mockups and earlier renders, download [index.html](artifacts/mdb-m4.5-visual-fidelity/index.html) using **Download raw file** on GitHub and open it locally. The report includes all its images.
+**Eight-second seamless loop** — Watch two complete transformations on [Android](artifacts/mdb-m4.6-mobile-showcase/presentations/android/gallery-loop.mp4) or [iOS](artifacts/mdb-m4.6-mobile-showcase/presentations/ios/gallery-loop.mp4).
+
+### Platform qualification
+
+| Environment | Graphics paths exercised with Skia | Scope |
+| --- | --- | --- |
+| Android API 36 emulator | CPU, OpenGL ES, Vulkan | M4.6 CPU suite and accelerated smoke tests |
+| Android API 24 emulator | CPU | Installation, three scenes, touch and Back |
+| iOS 27.2 Simulator | CPU, OpenGL ES, Metal | M4.6 CPU suite and accelerated smoke tests |
+| macOS arm64 | SDL2 with Magic CPU | M4.5 desktop C and Java qualification |
+| Physical Android phones and iPhones | Pending | No device runs |
+
+The M4.6 CPU suite covered visual fidelity, input, lifecycle and frame timing. Accelerated tests checked backend selection, startup and six visual states. Virtual runs cannot establish physical GPU performance or production readiness. Independent technical review and physical-device qualification remain open.
+
+[Mobile results and screenshots](artifacts/mdb-m4.6-mobile-showcase/README.md) · [Portability](artifacts/mdb-m4.6-mobile-showcase/portability.md) · [Frame costs and raw data](artifacts/mdb-m4.6-mobile-showcase/performance.md) · [Metal startup](artifacts/mdb-m4.6-mobile-showcase/startup/README.md)
+
+To use the [M4.6 visual comparison](artifacts/mdb-m4.6-mobile-showcase/index.html), open the HTML file from a checkout of this branch. It loads the mobile screens, desktop captures and original mockups from neighboring directories.
+
+### M4.5 desktop showcase
+
+We recorded the C11 and Java 17 demos on macOS arm64 with Board SDL2, Magic CPU and Doodle Skia at 2× display scale. The desktop links above include both versions at matching animation ticks.
+
+[Browse all 84 screenshots](artifacts/mdb-m4.5-visual-fidelity/screenshots/) · [Review the results](artifacts/mdb-m4.5-visual-fidelity/README.md) · [Frame costs on macOS](artifacts/mdb-m4.5-visual-fidelity/performance.md)
+
+<details>
+<summary>Show animated desktop previews</summary>
+
+Select a preview to watch the full-size C recording.
+
+<p align="center">
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/quotes.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/readme-previews/quotes.gif" width="230" alt="Quotes opens the Coffee price chart and returns to the product list"></a>
+</p>
+<p align="center">
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/dashboard.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/readme-previews/dashboard.gif" width="540" alt="Embedded Dashboard showing the pressure gauge and history as readings change"></a>
+</p>
+<p align="center">
+  <a href="artifacts/mdb-m4.5-visual-fidelity/videos/gallery.mp4"><img src="artifacts/mdb-m4.5-visual-fidelity/readme-previews/gallery.gif" width="540" alt="Drawing Gallery animates a yellow circle into a square and reveals clipped color bands"></a>
+</p>
+
+</details>
+
+For an interactive comparison with the original mockups and earlier renders, download [the M4.5 report](artifacts/mdb-m4.5-visual-fidelity/index.html) using **Download raw file** on GitHub and open it locally. The report includes all its images.
 
 ## Current implementation status
 
