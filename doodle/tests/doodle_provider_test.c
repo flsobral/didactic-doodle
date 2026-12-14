@@ -26,6 +26,11 @@ static void count_destroy_image(void *state, void *image) {
  ++destroyed_images;
  doodle_recorder_provider()->canvas_ops->destroy_image(state, image);
 }
+static DoodleResult register_face(void *state, const char *family, const uint8_t *bytes, uint64_t length) {
+    (void)state;
+    return family[0] == 'A' && length == 1 && *bytes == 9 ? DOODLE_OK : DOODLE_ERROR_RENDERER;
+}
+
 static DoodleResult weighted_text(void *state, const char *text, DoodleTextStyle style, uint32_t weight, void **layout, DoodleTextMetrics *metrics) {
  if (weight != 400U && weight != 700U) return DOODLE_ERROR_INVALID_ARGUMENT;
  return doodle_recorder_provider()->canvas_ops->create_text_layout(state, text, style, layout, metrics);
@@ -182,6 +187,27 @@ int main(void) {
       polygon_calls != 1 || doodle_renderer_end_frame(renderer, canvas) != DOODLE_OK) return 9;
   doodle_text_layout_release(layout); doodle_renderer_destroy(renderer);
   if (doodle_renderer_capabilities(NULL) != 0) return 10;
+ }
+ {
+  DoodleRendererProvider provider = *doodle_recorder_provider();
+  DoodleRendererConfig config = {sizeof(config), DOODLE_ABI_VERSION, 0};
+  DoodleRendererExtensions ext = {offsetof(DoodleRendererExtensions, register_font),
+                                  DOODLE_ABI_VERSION, NULL, NULL, register_face};
+  DoodleRenderer *r = NULL;
+  const uint8_t data = 9;
+  provider.extensions = &ext;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &r) != DOODLE_OK ||
+      doodle_renderer_register_font(r, "A", &data, 1) != DOODLE_ERROR_UNAVAILABLE) return 20;
+  doodle_renderer_destroy(r);
+  ext.struct_size = sizeof(ext);
+  ext.abi_version++;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &r) != DOODLE_ERROR_VERSION) return 21;
+  ext.abi_version--;
+  if (doodle_renderer_create(&provider, (MagicContext *)1, &config, &r) != DOODLE_OK ||
+      doodle_renderer_capabilities(r) != DOODLE_RENDERER_CAP_FONT_DATA ||
+      doodle_renderer_register_font(r, "", &data, 1) != DOODLE_ERROR_INVALID_ARGUMENT ||
+      doodle_renderer_register_font(r, "A", &data, 1) != DOODLE_OK) return 22;
+  doodle_renderer_destroy(r);
  }
  {
   static const char *invalid_utf8[] = {

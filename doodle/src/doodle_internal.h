@@ -16,6 +16,8 @@ struct DoodleRenderer {
         DoodleTextMetrics *out_metrics);
     DoodleResult (*fill_polygon)(void *state, void *canvas,
         const DoodlePoint *points, uint32_t count, DoodleColor color);
+    DoodleResult (*register_font)(void *state, const char *family,
+        const uint8_t *bytes, uint64_t length);
     uint64_t capabilities;
     void *state;
     DoodleCanvas canvas;

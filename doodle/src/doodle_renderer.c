@@ -50,11 +50,15 @@ DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, Magi
             renderer->create_weighted_text_layout = extensions->create_weighted_text_layout;
         if (extensions->struct_size >= offsetof(DoodleRendererExtensions, fill_polygon) + sizeof(extensions->fill_polygon))
             renderer->fill_polygon = extensions->fill_polygon;
+        if (extensions->struct_size >= offsetof(DoodleRendererExtensions, register_font) + sizeof(extensions->register_font))
+            renderer->register_font = extensions->register_font;
     }
     if (renderer->create_weighted_text_layout)
         renderer->capabilities |= DOODLE_RENDERER_CAP_WEIGHTED_TEXT;
     if (renderer->fill_polygon)
         renderer->capabilities |= DOODLE_RENDERER_CAP_FILL_POLYGON;
+    if (renderer->register_font)
+        renderer->capabilities |= DOODLE_RENDERER_CAP_FONT_DATA;
     result = provider->create(magic, config, &renderer->state);
     if (result != DOODLE_OK) {
         if (renderer->state && provider->destroy) provider->destroy(renderer->state);
@@ -63,6 +67,15 @@ DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, Magi
     }
     *out_renderer = renderer;
     return DOODLE_OK;
+}
+
+DoodleResult doodle_renderer_register_font(DoodleRenderer *renderer, const char *family,
+                                           const uint8_t *bytes, uint64_t length) {
+    if (!renderer || !family || !*family || !bytes || !length || length > SIZE_MAX ||
+        renderer->active || atomic_load_explicit(&renderer->destroy_requested, memory_order_acquire))
+        return DOODLE_ERROR_INVALID_ARGUMENT;
+    if (!renderer->register_font) return DOODLE_ERROR_UNAVAILABLE;
+    return renderer->register_font(renderer->state, family, bytes, length);
 }
 
 void doodle_renderer_destroy(DoodleRenderer *renderer) {

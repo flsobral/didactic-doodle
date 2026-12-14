@@ -9,6 +9,13 @@ extern "C" {
 #endif
 #define DOODLE_RENDERER_CAP_WEIGHTED_TEXT (UINT64_C(1) << 0)
 #define DOODLE_RENDERER_CAP_FILL_POLYGON (UINT64_C(1) << 1)
+#define DOODLE_RENDERER_CAP_FONT_DATA (UINT64_C(1) << 2)
+/* Register one physical face per exact family for subsequent weighted layouts.
+ * Call on the renderer thread outside frames. Bytes are copied on success.
+ * A duplicate family or mismatched intrinsic name is invalid. Renderer-owned
+ * faces take precedence over system lookup and live until renderer teardown. */
+DoodleResult doodle_renderer_register_font(DoodleRenderer *renderer, const char *family,
+                                           const uint8_t *bytes, uint64_t length);
 DoodleResult doodle_renderer_create(const DoodleRendererProvider *provider, MagicContext *magic, const DoodleRendererConfig *config, DoodleRenderer **out_renderer);
 void doodle_renderer_destroy(DoodleRenderer *renderer);
 /* A successful begin lends the caller a canvas for this frame. End releases

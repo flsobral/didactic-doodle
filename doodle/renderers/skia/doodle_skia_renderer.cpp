@@ -52,6 +52,7 @@ struct DoodleSkiaState { sk_sp<SkSurface> surface; sk_sp<GrDirectContext> opengl
 #if defined(SK_VULKAN)
   sk_sp<GrDirectContext> vulkan; GrVkExtensions vulkan_extensions; std::unordered_map<uint64_t, sk_sp<SkSurface>> vulkan_surfaces; uint64_t vulkan_generation = 0; MagicVulkanInterop vulkan_frame{};
 #endif
+  std::unordered_map<std::string, sk_sp<SkTypeface>> faces;
   DoodleSkiaCanvas canvas; };
 static SkColor4f skia_color(DoodleColor color) { return { color.r, color.g, color.b, color.a }; }
 static SkPaint skia_paint(DoodlePaint paint) { SkPaint result; result.setColor4f(skia_color(paint.color), nullptr); result.setStyle(paint.style == DOODLE_PAINT_STROKE ? SkPaint::kStroke_Style : SkPaint::kFill_Style); result.setStrokeWidth(paint.stroke_width); result.setAntiAlias(true); return result; }
@@ -168,16 +169,40 @@ static DoodleResult skia_draw_text(void *, void *canvas, void *layout_value, flo
   c->native->drawSimpleText(layout->text.c_str(),layout->text.size(),SkTextEncoding::kUTF8,x,baseline_y,layout->font,layout->paint); return DOODLE_OK;
 }
 
-static DoodleResult skia_weighted_text_create(void *, const char *text,
+static DoodleResult skia_register_font(void *opaque, const char *family,
+                                       const uint8_t *bytes, uint64_t length) {
+  auto &faces = static_cast<DoodleSkiaState *>(opaque)->faces;
+  try {
+    auto data = SkData::MakeWithCopy(bytes, static_cast<size_t>(length));
+    if (!data) return DOODLE_ERROR_OUT_OF_MEMORY;
+    auto face = SkTypeface::MakeFromData(std::move(data));
+    if (!face) return DOODLE_ERROR_INVALID_ARGUMENT;
+    SkString actual;
+    face->getFamilyName(&actual);
+    if (std::strcmp(actual.c_str(), family) || !faces.emplace(family, std::move(face)).second)
+      return DOODLE_ERROR_INVALID_ARGUMENT;
+    return DOODLE_OK;
+  } catch (...) { return DOODLE_ERROR_OUT_OF_MEMORY; }
+}
+
+static DoodleResult skia_weighted_text_create(void *opaque, const char *text,
     DoodleTextStyle style, uint32_t weight, void **out_layout,
     DoodleTextMetrics *out_metrics) {
   if(!text||!style.family||!style.family[0]||!out_layout||!out_metrics||
      (weight!=400U&&weight!=700U)) return DOODLE_ERROR_INVALID_ARGUMENT;
-  auto manager=SkFontMgr::RefDefault();
-  if(!manager) return DOODLE_ERROR_UNAVAILABLE;
+  const auto &faces = static_cast<DoodleSkiaState *>(opaque)->faces;
   SkFontStyle font_style(weight==700U?SkFontStyle::kBold_Weight:SkFontStyle::kNormal_Weight,
                          SkFontStyle::kNormal_Width,SkFontStyle::kUpright_Slant);
-  sk_sp<SkTypeface> face(manager->matchFamilyStyle(style.family,font_style));
+  sk_sp<SkTypeface> face;
+  try {
+    auto found = faces.find(style.family);
+    if (found != faces.end()) face = found->second;
+    else {
+      auto manager = SkFontMgr::RefDefault();
+      if (!manager) return DOODLE_ERROR_UNAVAILABLE;
+      face.reset(manager->matchFamilyStyle(style.family, font_style));
+    }
+  } catch (...) { return DOODLE_ERROR_OUT_OF_MEMORY; }
   if(!face) return DOODLE_ERROR_UNAVAILABLE;
   SkString actual_family;face->getFamilyName(&actual_family);
   const size_t requested_size=std::strlen(style.family);
@@ -213,7 +238,7 @@ static DoodleResult skia_fill_polygon(void *, void *canvas,
 
 static const DoodleRendererExtensions extensions = {
   sizeof(DoodleRendererExtensions), DOODLE_ABI_VERSION,
-  skia_weighted_text_create, skia_fill_polygon
+  skia_weighted_text_create, skia_fill_polygon, skia_register_font
 };
 
 static const DoodleRendererCanvasOps canvas_ops = {
