@@ -1,0 +1,5 @@
+selector	opengl Skia selector 1206 2334 3.000 surface_ns=1278959000 context_ns=108227000 first_ns=2738256000 draw_ns=673494000 present_ns=12211000	6.19
+quotes-list	opengl Skia quotes 1206 2334 3.000 surface_ns=111675000 context_ns=13279000 first_ns=338299000 draw_ns=163980000 present_ns=11484000	2.256
+quotes-coffee-open	opengl Skia quotes 1206 2334 3.000 surface_ns=133618000 context_ns=15702000 first_ns=677657000 draw_ns=413101000 present_ns=43243000	2.616
+dashboard-33	opengl Skia dashboard 2250 960 3.000 surface_ns=105883000 context_ns=13804000 first_ns=353602000 draw_ns=175538000 present_ns=7847000	2.328
+gallery-0	opengl Skia gallery 2250 960 3.000 surface_ns=178969000 context_ns=14575000 first_ns=615571000 draw_ns=363990000 present_ns=7304000	3.012

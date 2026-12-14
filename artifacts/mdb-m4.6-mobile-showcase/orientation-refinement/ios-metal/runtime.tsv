@@ -1,0 +1,5 @@
+selector	metal Skia selector 1206 2334 3.000 surface_ns=789645000 context_ns=4053000 first_ns=3608382000 draw_ns=2411771000 present_ns=39000	6.091
+quotes-list	metal Skia quotes 1206 2334 3.000 surface_ns=128187000 context_ns=1877000 first_ns=741001000 draw_ns=579839000 present_ns=28000	2.486
+quotes-coffee-open	metal Skia quotes 1206 2334 3.000 surface_ns=82851000 context_ns=1946000 first_ns=750226000 draw_ns=601096000 present_ns=31000	2.46
+dashboard-33	metal Skia dashboard 2250 960 3.000 surface_ns=88236000 context_ns=1766000 first_ns=646628000 draw_ns=522955000 present_ns=26000	2.298
+gallery-0	metal Skia gallery 2250 960 3.000 surface_ns=92305000 context_ns=2588000 first_ns=1035578000 draw_ns=906456000 present_ns=32000	2.716

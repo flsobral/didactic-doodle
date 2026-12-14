@@ -1,0 +1,104 @@
+{
+  "selector": {
+    "size": [
+      1206,
+      2622
+    ],
+    "bounds": [
+      0.0,
+      281.0,
+      1206.0,
+      2425.0
+    ],
+    "margin_pixels": 232356,
+    "peak": 0,
+    "reference": "ios-cpu/selector.png",
+    "mae": 0.032,
+    "pixels_over_16": 2566
+  },
+  "quotes-list": {
+    "size": [
+      1206,
+      2622
+    ],
+    "bounds": [
+      0.0,
+      281.0,
+      1206.0,
+      2425.0
+    ],
+    "margin_pixels": 232356,
+    "peak": 0,
+    "reference": "ios-opengl/quotes-list.png",
+    "mae": 0.0,
+    "pixels_over_16": 0
+  },
+  "quotes-coffee-open": {
+    "size": [
+      1206,
+      2622
+    ],
+    "bounds": [
+      0.0,
+      281.0,
+      1206.0,
+      2425.0
+    ],
+    "margin_pixels": 232356,
+    "peak": 0,
+    "reference": "ios-opengl/quotes-coffee-open.png",
+    "mae": 0.0,
+    "pixels_over_16": 0
+  },
+  "dashboard-33": {
+    "size": [
+      2622,
+      1206
+    ],
+    "bounds": [
+      355.9999999999999,
+      0.0,
+      2266.0,
+      1146.0
+    ],
+    "margin_pixels": 385930,
+    "peak": 0,
+    "reference": "ios-opengl/dashboard-33.png",
+    "mae": 0.0,
+    "pixels_over_16": 0
+  },
+  "gallery-0": {
+    "size": [
+      2622,
+      1206
+    ],
+    "bounds": [
+      394.20000000000005,
+      0.0,
+      2227.8,
+      1146.0
+    ],
+    "margin_pixels": 474172,
+    "peak": 0,
+    "reference": "ios-opengl/gallery-0.png",
+    "mae": 0.0,
+    "pixels_over_16": 0
+  },
+  "returned": {
+    "size": [
+      1206,
+      2622
+    ],
+    "bounds": [
+      0.0,
+      281.0,
+      1206.0,
+      2425.0
+    ],
+    "margin_pixels": 232356,
+    "peak": 0,
+    "reference": "ios-cpu/selector.png",
+    "mae": 0.032,
+    "pixels_over_16": 2566
+  }
+}
